@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENESIS — 홈페이지 리뉴얼</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 전체 메뉴 드로어 (햄버거 버튼 클릭 시) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+  <aside class="nav-drawer" id="navDrawer" aria-label="전체 메뉴" aria-hidden="true">
+    <div class="nav-drawer__header">
+      <a href="#hero" class="brand-logo-box" aria-label="GENESIS 홈">
+        <img src="./assets/images/genesis_logo_header.png" alt="GENESIS" class="genesis-logo-img" />
+      </a>
+      <button type="button" class="drawer-close" id="drawerClose" aria-label="메뉴 닫기">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M5 5l14 14M19 5L5 19" />
+        </svg>
+      </button>
+    </div>
+    <nav class="nav-drawer__list">
+      <a href="#vehicle" class="drawer-link"><span>01</span>차량 추천 · 나에게 맞는 제네시스 찾기</a>
+      <a href="#brand" class="drawer-link"><span>02</span>브랜드 스토리 · GENESIS Brand Story</a>
+      <a href="#ownership" class="drawer-link"><span>03</span>오너십 · GENESIS Ownership</a>
+      <a href="#service" class="drawer-link"><span>04</span>고객 서비스 · Customer Support</a>
+      <a href="#membership" class="drawer-link"><span>05</span>멤버십 소개 · GENESIS Membership</a>
+      <a href="#support" class="drawer-link"><span>06</span>고객 지원 · FAQ 및 1:1 상담</a>
+    </nav>
+    <div class="nav-drawer__utility">
+      <a href="#brand" class="gold-underline-link">뉴스룸</a>
+      <a href="#membership" class="gold-underline-link">부티크</a>
+      <a href="#support" class="gold-underline-link">로그인</a>
+    </div>
+  </aside>
+
+  <!-- ==================== FIXED HEADER ==================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container site-header__inner">
+      <div class="site-header__left">
+        <button type="button" class="ham-btn" id="hamBtn" aria-label="전체 메뉴 열기" aria-expanded="false" aria-controls="navDrawer">
+          <img src="./assets/images/icon_hamburger.svg" alt="" width="28" height="19" />
+        </button>
+        <a href="#hero" class="brand-logo-box" aria-label="GENESIS 홈">
+          <img src="./assets/images/genesis_logo_header.png" alt="GENESIS" class="genesis-logo-img" />
+        </a>
+      </div>
+
+      <nav class="site-header__nav" aria-label="상단 유틸리티 메뉴">
+        <a href="#brand" class="gold-underline-link">뉴스룸</a>
+        <a href="#membership" class="gold-underline-link">부티크</a>
+        <a href="#support" class="gold-underline-link">로그인</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== HERO 300vh STICKY SCROLL TRACK ==================== -->
+  <section id="hero" class="hero-track" aria-label="대표 모델 히어로">
+    <div class="hero-sticky" id="heroSticky">
+
+      <!-- 3개 히어로 슬라이드: GV80 -> GV60 -> GV90 -->
+      <div class="hero-slides">
+        <article class="hero-slide is-active" data-hero-index="0" style="opacity: 1;">
+          <div class="hero__bg" aria-hidden="true">
+            <div class="hero__car-photo hero__car-photo--gv80"></div>
+            <div class="hero__gradient"></div>
+          </div>
+          <div class="container hero__content">
+            <p class="hero__eyebrow">GENESIS</p>
+            <p class="hero__subtitle">가장 감성적인 하이브리드의 시작</p>
+            <h1 class="hero__model">GV80</h1>
+            <div class="hero__cta-row">
+              <a href="#vehicle" class="gold-underline-link hero__cta">차량 자세히 보기</a>
+              <a href="#support" class="gold-underline-link hero__cta">견적 내기</a>
+              <a href="#support" class="gold-underline-link hero__cta">시승 신청</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="hero-slide" data-hero-index="1" style="opacity: 0;">
+          <div class="hero__bg" aria-hidden="true">
+            <div class="hero__car-photo hero__car-photo--gv60"></div>
+            <div class="hero__gradient"></div>
+          </div>
+          <div class="container hero__content">
+            <p class="hero__eyebrow">GENESIS</p>
+            <p class="hero__subtitle">Take Your Wonder Further</p>
+            <h2 class="hero__model">GV60</h2>
+            <div class="hero__cta-row">
+              <a href="#vehicle" class="gold-underline-link hero__cta">차량 자세히 보기</a>
+              <a href="#support" class="gold-underline-link hero__cta">견적 내기</a>
+              <a href="#support" class="gold-underline-link hero__cta">시승 신청</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="hero-slide" data-hero-index="2" style="opacity: 0;">
+          <div class="hero__bg" aria-hidden="true">
+            <div class="hero__car-photo hero__car-photo--gv90"></div>
+            <div class="hero__gradient"></div>
+          </div>
+          <div class="container hero__content">
+            <p class="hero__eyebrow">GENESIS</p>
+            <p class="hero__subtitle">시대를 앞선 선택을 위해</p>
+            <h2 class="hero__model">GV90</h2>
+            <div class="hero__cta-row">
+              <a href="#vehicle" class="gold-underline-link hero__cta">차량 자세히 보기</a>
+              <a href="#support" class="gold-underline-link hero__cta">견적 내기</a>
+              <a href="#support" class="gold-underline-link hero__cta">시승 신청</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 하단 스크롤 진행 인디케이터 -->
+      <div class="hero-progress" aria-label="히어로 모델 전환 인디케이터">
+        <div class="container hero-progress__inner">
+          <div class="hero-dots" role="tablist">
+            <button type="button" class="hero-dot is-active" data-slide-target="0" aria-selected="true">
+              <span class="hero-dot__num">01</span>
+              <span class="hero-dot__name">GV80</span>
+            </button>
+            <button type="button" class="hero-dot" data-slide-target="1" aria-selected="false">
+              <span class="hero-dot__num">02</span>
+              <span class="hero-dot__name">GV60</span>
+            </button>
+            <button type="button" class="hero-dot" data-slide-target="2" aria-selected="false">
+              <span class="hero-dot__num">03</span>
+              <span class="hero-dot__name">GV90</span>
+            </button>
+          </div>
+          <div class="hero-progress__bar" aria-hidden="true">
+            <span class="hero-progress__fill" id="heroProgressFill"></span>
+          </div>
+          <span class="hero-scroll-hint">SCROLL</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- ==================== SECTION 01: 차량 추천 ==================== -->
+    <section id="vehicle" class="section section--vehicle">
+      <div class="vehicle__photo" aria-hidden="true"></div>
+      <div class="vehicle__gradient" aria-hidden="true"></div>
+
+      <div class="container vehicle__inner">
+        <div class="section-head vehicle__head">
+          <p class="section-head__eyebrow">VEHICLE RECOMMENDATION</p>
+          <h2 class="section-head__title">나에게 맞는 제네시스 찾기</h2>
+          <p class="section-head__desc">당신의 라이프스타일, 그에 맞는 제네시스.</p>
+        </div>
+
+        <!-- 피그마 원본과 동일하게 배경 차량 아래 플로팅 라벨 배치 -->
+        <div class="vehicle-labels">
+          <div class="vehicle-label vehicle-label--left">
+            <span class="vehicle-label__tag">선택 차량</span>
+            <p class="vehicle-label__name" id="primaryCarName">G80 · 프리미엄 세단</p>
+          </div>
+          <div class="vehicle-label vehicle-label--right">
+            <span class="vehicle-label__tag">비교 추천 차량</span>
+            <p class="vehicle-label__name" id="compareCarName">GV70 · 프리미엄 SUV</p>
+          </div>
+        </div>
+
+        <!-- 피그마 Main_select 글래스 패널 (1280px) -->
+        <div class="vehicle-filter-panel">
+          <div class="vehicle-filter-panel__top">
+            <div>
+              <h3 class="vehicle-filter-panel__title">추천 기준</h3>
+              <p class="vehicle-filter-panel__sub">라이프 스타일에 맞춰서 선택해주세요.</p>
+            </div>
+            <button type="button" class="text-arrow-btn" id="openCompareModal">
+              <span>나에게 맞는 차량 비교하기</span>
+              <img src="./assets/images/icon_arrow_right_vehicle.svg" alt="" width="16" height="8" />
+            </button>
+          </div>
+
+          <div class="vehicle-filter-groups">
+            <div class="filter-group" data-filter-key="type">
+              <span class="filter-group__label">선호 차종</span>
+              <div class="filter-group__btns">
+                <button type="button" class="filter-btn" data-value="승용">승용</button>
+                <button type="button" class="filter-btn is-active" data-value="SUV">SUV</button>
+              </div>
+            </div>
+
+            <div class="filter-group" data-filter-key="purpose">
+              <span class="filter-group__label">주행 목적</span>
+              <div class="filter-group__btns">
+                <button type="button" class="filter-btn" data-value="출퇴근">출퇴근</button>
+                <button type="button" class="filter-btn is-active" data-value="패밀리카">패밀리카</button>
+                <button type="button" class="filter-btn" data-value="장거리">장거리</button>
+              </div>
+            </div>
+
+            <div class="filter-group" data-filter-key="fuel">
+              <span class="filter-group__label">선호 연료</span>
+              <div class="filter-group__btns">
+                <button type="button" class="filter-btn" data-value="가솔린">가솔린</button>
+                <button type="button" class="filter-btn is-active" data-value="HEV">HEV</button>
+                <button type="button" class="filter-btn" data-value="EV">EV</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 02: 브랜드 스토리 ==================== -->
+    <section id="brand" class="section section--brand">
+      <div class="brand__bg" aria-hidden="true"></div>
+      <div class="brand__blur" aria-hidden="true"></div>
+
+      <div class="container brand__inner">
+        <div class="section-head">
+          <p class="section-head__eyebrow">GENESIS Brand Story</p>
+          <h2 class="section-head__title">브랜드의 철학, 당신의 일상에 가치를 더하다</h2>
+          <p class="section-head__desc">제네시스가 추구하는 디자인과 혁신, 그 안에 담긴 특별한 이야기.</p>
+        </div>
+
+        <!-- 피그마 5카드 벤토: 제목 좌상단 / 자세히 보기 우하단 -->
+        <div class="brand-bento">
+          <article class="story-card story-card--large" tabindex="0">
+            <div class="story-card__bg story-card__bg--1"></div>
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
+              <h3 class="story-card__title">제네시스의 탄생 배경</h3>
+            </div>
+            <div class="story-card__bottom">
+              <span class="story-card__more">자세히 보기 <span>→</span></span>
+            </div>
+          </article>
+
+          <article class="story-card" tabindex="0">
+            <div class="story-card__bg story-card__bg--2"></div>
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
+              <h3 class="story-card__title">제네시스의 방향성</h3>
+            </div>
+            <div class="story-card__bottom">
+              <span class="story-card__more">자세히 보기 <span>→</span></span>
+            </div>
+          </article>
+
+          <article class="story-card" tabindex="0">
+            <div class="story-card__bg story-card__bg--3"></div>
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
+              <h3 class="story-card__title">기술로 완성하는 새로운 감성</h3>
+            </div>
+            <div class="story-card__bottom">
+              <span class="story-card__more">자세히 보기 <span>→</span></span>
+            </div>
+          </article>
+
+          <article class="story-card" tabindex="0">
+            <div class="story-card__bg story-card__bg--4"></div>
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
+              <h3 class="story-card__title">일상에 더 특별한 여정을</h3>
+            </div>
+            <div class="story-card__bottom">
+              <span class="story-card__more">자세히 보기 <span>→</span></span>
+            </div>
+          </article>
+
+          <article class="story-card" tabindex="0">
+            <div class="story-card__bg story-card__bg--5"></div>
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
+              <h3 class="story-card__title">더 나은 미래를 향한 여정</h3>
+            </div>
+            <div class="story-card__bottom">
+              <span class="story-card__more">자세히 보기 <span>→</span></span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 03: 오너십 ==================== -->
+    <section id="ownership" class="section section--ownership">
+      <div class="ownership-banner">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-head__eyebrow">GENESIS Ownership</p>
+            <h2 class="section-head__title">일상을 완성하는 제네시스만의 특별한 케어</h2>
+            <p class="section-head__desc">차량 관리부터 멤버십 혜택까지 소유하는 모든 순간을 특별하고 편리하게</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ownership-body">
+        <div class="ownership-wrap">
+          <div class="ownership-subhead">
+            <h3>제네시스와 함께하는 특별한 오너십</h3>
+            <a href="#service" class="ownership-all-link">제네시스 오너십 전체 보기 →</a>
+          </div>
+
+          <!-- 피그마 원본: 여백 없는 4열 밀착 직사각형 카드, 상단 중앙 번호+제목 -->
+          <div class="ownership-accordion" id="ownershipAccordion">
+            <article class="ownership-card" tabindex="0">
+              <div class="ownership-card__bg ownership-card__bg--1"></div>
+              <div class="ownership-card__overlay"></div>
+              <div class="ownership-card__top">
+                <span class="ownership-card__num">01</span>
+                <h4 class="ownership-card__title">차량 상태 관리</h4>
+              </div>
+              <div class="ownership-card__detail">
+                <p>차량 상태를 꼼꼼하게 확인하고 관리해<br />매일의 드라이빙을 더욱 안전하게 시작하세요.</p>
+                <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
+              </div>
+            </article>
+
+            <article class="ownership-card" tabindex="0">
+              <div class="ownership-card__bg ownership-card__bg--2"></div>
+              <div class="ownership-card__overlay"></div>
+              <div class="ownership-card__top">
+                <span class="ownership-card__num">02</span>
+                <h4 class="ownership-card__title">차량 정비 서비스</h4>
+              </div>
+              <div class="ownership-card__detail">
+                <p>전문 테크니션의 세심한 점검과 정비로<br />언제나 최상의 드라이빙 컨디션을 유지하세요.</p>
+                <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
+              </div>
+            </article>
+
+            <article class="ownership-card" tabindex="0">
+              <div class="ownership-card__bg ownership-card__bg--3"></div>
+              <div class="ownership-card__overlay"></div>
+              <div class="ownership-card__top">
+                <span class="ownership-card__num">03</span>
+                <h4 class="ownership-card__title">정비 예약 서비스</h4>
+              </div>
+              <div class="ownership-card__detail">
+                <p>원하는 날짜와 시간을 선택해<br />편리하게 정비 서비스를 예약하세요.</p>
+                <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
+              </div>
+            </article>
+
+            <article class="ownership-card" tabindex="0">
+              <div class="ownership-card__bg ownership-card__bg--4"></div>
+              <div class="ownership-card__overlay"></div>
+              <div class="ownership-card__top">
+                <span class="ownership-card__num">04</span>
+                <h4 class="ownership-card__title">디지털 서비스</h4>
+              </div>
+              <div class="ownership-card__detail">
+                <p>차량과 일상을 스마트하게 연결하는<br />다양한 디지털 서비스를 경험해 보세요.</p>
+                <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 04: 고객 서비스 ==================== -->
+    <section id="service" class="section section--service">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-head__eyebrow">GENESIS Customer Support</p>
+          <h2 class="section-head__title">일상을 완성하는 제네시스만의 특별한 케어</h2>
+          <p class="section-head__desc">당신에게 필요한 순간마다 편리하고 차별화된 서비스를 제공합니다.</p>
+        </div>
+
+        <!-- 피그마 원본: 3x2 카드, 좌상단 제목·부제 / 우하단 자세히 보기 -->
+        <div class="service-grid">
+          <a href="#support" class="service-card" data-inquiry-type="차량 관련 문의">
+            <div class="service-card__bg service-card__bg--1"></div>
+            <div class="service-card__overlay"></div>
+            <div class="service-card__top">
+              <h3>차량 관련 문의</h3>
+              <p>차량 제원 및 기능 안내</p>
+            </div>
+            <div class="service-card__bottom">
+              <span>자세히 보기 →</span>
+            </div>
+          </a>
+
+          <a href="#support" class="service-card" data-inquiry-type="정비 및 서비스">
+            <div class="service-card__bg service-card__bg--2"></div>
+            <div class="service-card__overlay"></div>
+            <div class="service-card__top">
+              <h3>정비 서비스</h3>
+              <p>정비 및 서비스 안내</p>
+            </div>
+            <div class="service-card__bottom">
+              <span>자세히 보기 →</span>
+            </div>
+          </a>
+
+          <a href="#support" class="service-card" data-inquiry-type="구매 및 견적">
+            <div class="service-card__bg service-card__bg--3"></div>
+            <div class="service-card__overlay"></div>
+            <div class="service-card__top">
+              <h3>거점 찾기</h3>
+              <p>가까운 전시장 찾기</p>
+            </div>
+            <div class="service-card__bottom">
+              <span>자세히 보기 →</span>
+            </div>
+          </a>
+
+          <a href="#support" class="service-card" data-inquiry-type="멤버십 문의">
+            <div class="service-card__bg service-card__bg--4"></div>
+            <div class="service-card__overlay"></div>
+            <div class="service-card__top">
+              <h3>멤버십 문의</h3>
+              <p>멤버십 및 혜택 안내</p>
+            </div>
+            <div class="service-card__bottom">
+              <span>자세히 보기 →</span>
+            </div>
+          </a>
+
+          <a href="#support" class="service-card" data-inquiry-type="차량 관련 문의">
+            <div class="service-card__bg service-card__bg--5"></div>
+            <div class="service-card__overlay"></div>
+            <div class="service-card__top">
+              <h3>MY GENESIS</h3>
+              <p>제네시스 연동 앱 안내</p>
+            </div>
+            <div class="service-card__bottom">
+              <span>자세히 보기 →</span>
+            </div>
+          </a>
+
+          <a href="#support" class="service-card" data-inquiry-type="정비 및 서비스">
+            <div class="service-card__bg service-card__bg--6"></div>
+            <div class="service-card__overlay"></div>
+            <div class="service-card__top">
+              <h3>블루링크</h3>
+              <p>커넥티드 서비스 안내</p>
+            </div>
+            <div class="service-card__bottom">
+              <span>자세히 보기 →</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 03(멤버십): 멤버십 소개 ==================== -->
+    <section id="membership" class="section section--membership">
+      <!-- 피그마 원본: 순수 블랙 배경 우측에 4대 멤버십 이미지 자연스럽게 크로스페이드 -->
+      <div class="membership-photo-wrap" id="membershipVisual" data-theme="01" aria-hidden="true">
+        <img src="./assets/images/sec03_membership_01_vehicle.png" alt="" class="membership-photo is-active" data-photo="01" />
+        <img src="./assets/images/sec03_membership_02_lifestyle.png" alt="" class="membership-photo" data-photo="02" />
+        <img src="./assets/images/sec03_membership_03_dining.png" alt="" class="membership-photo" data-photo="03" />
+        <img src="./assets/images/sec03_membership_04_exclusive.png" alt="" class="membership-photo" data-photo="04" />
+        <div class="membership-photo-fade"></div>
+      </div>
+
+      <div class="container membership__inner">
+        <div class="section-head">
+          <p class="section-head__eyebrow">GENESIS Membership</p>
+          <h2 class="section-head__title">일상에 특별함을 더하는 제네시스 멤버십</h2>
+          <p class="section-head__desc">당신의 라이프 스타일을 완성하는 특별한 혜택을 만나보세요.</p>
+        </div>
+
+        <div class="membership-bottom-info">
+          <a href="#support" class="membership-cta">멤버십 자세히 보기 →</a>
+          <p class="membership-desc" id="membershipDesc">
+            차량 관리부터 정비 서비스까지, 제네시스 오너를 위한 세심한 케어를 제공합니다.
+          </p>
+        </div>
+
+        <div class="membership-divider"></div>
+
+        <div class="membership-tabs" role="tablist" aria-label="제네시스 멤버십 카테고리">
+          <button type="button" class="membership-tab is-active" role="tab" aria-selected="true" data-tab="01">
+            <span class="membership-tab__num">01</span>
+            <svg class="membership-tab__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3.6 17.4H2.4C1.76348 17.4 1.15303 17.1471 0.702944 16.6971C0.252856 16.247 0 15.6365 0 15V11.4L2.4 9M3.6 17.4H20.4M3.6 17.4V19.8M2.4 9L4.8 4.2H19.2L21.6 9M2.4 9H21.6M21.6 9L24 11.4V15C24 15.6365 23.7471 16.247 23.2971 16.6971C22.847 17.1471 22.2365 17.4 21.6 17.4H20.4M20.4 17.4V19.8M4.8 13.8H7.2M16.8 13.8H19.2" stroke="currentColor" stroke-width="1.375" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="membership-tab__title">VEHICLE CARE</span>
+          </button>
+
+          <button type="button" class="membership-tab" role="tab" aria-selected="false" data-tab="02">
+            <span class="membership-tab__num">02</span>
+            <svg class="membership-tab__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M0.75 23.25H23.25M3.25 23.25V7H8.25M15.75 7H20.75V23.25M8.25 23.25V0.75H15.75V23.25M12 23.25V19.5M12 5.75H12.0125M12 10.75H12.0125M12 15.75H12.0125M5.75 12H5.7625M5.75 17H5.7625M18.25 12H18.2625M18.25 17H18.2625" stroke="currentColor" stroke-width="1.375" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="membership-tab__title">LIFESTYLE</span>
+          </button>
+
+          <button type="button" class="membership-tab" role="tab" aria-selected="false" data-tab="03">
+            <span class="membership-tab__num">03</span>
+            <svg class="membership-tab__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M2.625 0.75V7C2.625 7.99456 3.02009 8.94839 3.72335 9.65165C4.42661 10.3549 5.38044 10.75 6.375 10.75M6.375 10.75C7.36956 10.75 8.32339 10.3549 9.02665 9.65165C9.72991 8.94839 10.125 7.99456 10.125 7V0.75M6.375 10.75V0.75M6.375 10.75V23.25M21.375 13.25V0.75C19.8413 1.28931 18.5244 2.31236 17.6226 3.66506C16.7208 5.01776 16.2829 6.62686 16.375 8.25V13.25H21.375ZM21.375 13.25V23.25" stroke="currentColor" stroke-width="1.375" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="membership-tab__title">DINING &amp; CULTURE</span>
+          </button>
+
+          <button type="button" class="membership-tab" role="tab" aria-selected="false" data-tab="04">
+            <span class="membership-tab__num">04</span>
+            <svg class="membership-tab__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15.6 1.8H19.2L24 7.8L12 22.2L0 7.8L4.8 1.8H8.4M8.4 1.8H15.6M8.4 1.8L6 7.8M15.6 1.8L18 7.8M24 7.8H18M12 22.2L6 7.8M12 22.2L18 7.8M0 7.8H6M6 7.8H18" stroke="currentColor" stroke-width="1.375" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="membership-tab__title">EXCLUSIVE</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 05: 고객 지원 ==================== -->
+    <section id="support" class="section section--support">
+      <div class="support__bg" aria-hidden="true"></div>
+      <div class="support__gradient" aria-hidden="true"></div>
+
+      <div class="container support__inner">
+        <div class="section-head support__head">
+          <p class="section-head__eyebrow">GENESIS Customer Support</p>
+          <h2 class="section-head__title">무엇을 도와드릴까요?</h2>
+          <p class="section-head__desc">상담부터 서비스 안내까지, 필요한 순간마다 제네시스가 함께합니다.</p>
+        </div>
+
+        <!-- 피그마 원본: 실크 웨이브 배경이 그대로 비치는 투명 2단 패널 -->
+        <div class="support-panel">
+          <div class="support-panel__left">
+            <div class="support-block">
+              <div class="support-block__head">
+                <h3>자주 찾는 질문</h3>
+                <button type="button" class="support-more-btn" id="faqAllBtn">전체 보기 →</button>
+              </div>
+              <div class="faq-list">
+                <div class="faq-item">
+                  <button type="button" class="faq-item__trigger" aria-expanded="false">
+                    <span>차량 보증 기간 확인</span>
+                    <img src="./assets/images/icon_arrow_right_md.svg" alt="" width="18" height="18" class="faq-arrow" />
+                  </button>
+                  <div class="faq-item__answer">
+                    제네시스 전 차종은 차체 및 일반 부품 5년/10만km, 동력전달 계통 5년/10만km 보증을 기본 제공합니다.
+                  </div>
+                </div>
+
+                <div class="faq-item">
+                  <button type="button" class="faq-item__trigger" aria-expanded="false">
+                    <span>정비 서비스 예약</span>
+                    <img src="./assets/images/icon_arrow_right_md.svg" alt="" width="18" height="18" class="faq-arrow" />
+                  </button>
+                  <div class="faq-item__answer">
+                    MY GENESIS 앱 또는 고객센터를 통해 희망 날짜·거점·픽업&amp;딜리버리 서비스를 간편하게 예약하실 수 있습니다.
+                  </div>
+                </div>
+
+                <div class="faq-item">
+                  <button type="button" class="faq-item__trigger" aria-expanded="false">
+                    <span>멤버십 혜택 확인</span>
+                    <img src="./assets/images/icon_arrow_right_md.svg" alt="" width="18" height="18" class="faq-arrow" />
+                  </button>
+                  <div class="faq-item__answer">
+                    제네시스 멤버십 회원은 모빌리티 케어, 프리미엄 다이닝, 호텔·골프 라이프스타일 제휴 혜택을 이용하실 수 있습니다.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="support-block">
+              <div class="support-block__head">
+                <h3>최근 문의 내역</h3>
+                <span class="support-count" id="inquiryCount">총 2건</span>
+              </div>
+              <ul class="inquiry-list" id="inquiryList"></ul>
+            </div>
+          </div>
+
+          <div class="support-panel__divider" aria-hidden="true"></div>
+
+          <div class="support-panel__right">
+            <div class="consult-head">
+              <h3>1:1 상담</h3>
+              <p>문의 내용을 남겨주시면 자세히 안내해 드리겠습니다.</p>
+            </div>
+
+            <form class="consult-form" id="consultForm" novalidate>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="inputName">이름</label>
+                  <input type="text" id="inputName" name="name" placeholder="홍길동" required />
+                </div>
+                <div class="form-field">
+                  <label for="inputPhone">연락처</label>
+                  <input type="tel" id="inputPhone" name="phone" placeholder="010-1234-1234" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="inputModel">차종</label>
+                  <input type="text" id="inputModel" name="model" placeholder="GV70" />
+                </div>
+                <div class="form-field">
+                  <label for="inputPlate">차량번호</label>
+                  <input type="text" id="inputPlate" name="plate" placeholder="123가 5678" />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="inputEmail">이메일</label>
+                <input type="email" id="inputEmail" name="email" placeholder="Genesis@naver.com" required />
+              </div>
+
+              <div class="form-field">
+                <span class="field-label">문의 유형</span>
+                <div class="inquiry-type-pills" id="inquiryTypePills">
+                  <button type="button" class="type-pill is-active" data-type="차량 관련 문의">✓ 차량 관련 문의</button>
+                  <button type="button" class="type-pill" data-type="정비 및 서비스">정비 및 서비스</button>
+                  <button type="button" class="type-pill" data-type="멤버십 문의">멤버십 문의</button>
+                  <button type="button" class="type-pill" data-type="구매 및 견적">구매 및 견적</button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="inputContent">문의 내용</label>
+                <textarea id="inputContent" name="content" rows="4" placeholder="문의 내용을 입력해 주세요." required></textarea>
+              </div>
+
+              <label class="consent-check">
+                <input type="checkbox" id="inputConsent" required />
+                <span>개인정보 수집 및 이용 동의 <em>필수</em></span>
+              </label>
+
+              <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
+
+              <button type="submit" class="submit-btn">문의하기</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-col">
+          <h4>GENESIS Information</h4>
+          <ul class="footer-links">
+            <li><a href="#brand">브랜드 소개</a></li>
+            <li><a href="#brand">뉴스룸</a></li>
+            <li><a href="#support">채용 정보</a></li>
+            <li><a href="#support">제휴 문의</a></li>
+            <li><a href="#hero">글로벌 사이트</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Follow GENESIS</h4>
+          <div class="footer-sns">
+            <a href="#hero" aria-label="Instagram">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4a3.9 3.9 0 01-1.4-.9c-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1.1-.4-2.2-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4 1.3-.1 1.6-.1 4.9-.1M12 0C8.7 0 8.3 0 7.1.1 5.8.1 4.9.3 4.1.6c-.8.3-1.5.7-2.2 1.4C1.2 2.7.8 3.4.5 4.2.2 5 .1 5.9 0 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.1 1.3.2 2.1.5 2.9.3.8.7 1.5 1.4 2.2.7.7 1.4 1.1 2.2 1.4.8.3 1.7.5 2.9.5 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c1.3-.1 2.1-.2 2.9-.5.8-.3 1.5-.7 2.2-1.4.7-.7 1.1-1.4 1.4-2.2.3-.8.5-1.7.5-2.9.1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.1-1.3-.2-2.1-.5-2.9-.3-.8-.7-1.5-1.4-2.2-.7-.7-1.4-1.1-2.2-1.4-.8-.3-1.7-.5-2.9-.5C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zM12 16a4 4 0 110-8 4 4 0 010 8zm6.4-11.8a1.44 1.44 0 100 2.88 1.44 1.44 0 000-2.88z"/></svg>
+            </a>
+            <a href="#hero" aria-label="YouTube">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            </a>
+            <a href="#hero" aria-label="Facebook">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.1C24 5.4 18.6 0 12 0S0 5.4 0 12.1C0 18.1 4.4 23.1 10.1 24v-8.4H7.1v-3.5h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9v2.3h3.3l-.5 3.5h-2.8V24C19.6 23.1 24 18.1 24 12.1z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-logo-box">
+          <img src="./assets/images/genesis_logo_header.png" alt="GENESIS" class="genesis-logo-img genesis-logo-img--footer" />
+        </div>
+      </div>
+
+      <div class="footer-divider"></div>
+
+      <div class="footer-bottom">
+        <ul class="footer-policy">
+          <li><a href="#hero">사이트맵</a></li>
+          <li><a href="#hero">쿠키 정책</a></li>
+          <li><a href="#hero">이용약관</a></li>
+          <li><a href="#hero"><strong>개인정보 처리방침</strong></a></li>
+          <li><a href="#hero">법적 고지</a></li>
+        </ul>
+        <p class="footer-copy">© Copyright 2026 Hyundai Motor Company. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 차량 비교 모달 -->
+  <div class="modal-backdrop" id="compareModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+      <div class="modal-dialog__head">
+        <h3 id="compareModalTitle">추천 차량 비교</h3>
+        <button type="button" class="modal-close" id="closeCompareModal" aria-label="닫기">×</button>
+      </div>
+      <div class="compare-grid" id="compareGrid"></div>
+    </div>
+  </div>
+
+  <!-- 문의 상세 보기 모달 -->
+  <div class="modal-backdrop" id="inquiryModal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--light" role="dialog" aria-modal="true" aria-labelledby="inquiryModalTitle">
+      <div class="modal-dialog__head">
+        <div>
+          <span class="inquiry-modal__meta" id="inquiryModalMeta">접수일 2026.10.22 · 구매 및 견적</span>
+          <h3 id="inquiryModalTitle">문의 상세</h3>
+        </div>
+        <button type="button" class="modal-close modal-close--dark" id="closeInquiryModal" aria-label="닫기">×</button>
+      </div>
+      <div class="inquiry-modal__status-row" id="inquiryModalStatus"></div>
+      <div class="inquiry-modal__section">
+        <h4>문의 내용</h4>
+        <p id="inquiryModalContent"></p>
+      </div>
+      <div class="inquiry-modal__section inquiry-modal__reply" id="inquiryModalReplyWrap" hidden>
+        <h4>제네시스 전담 컨시어지 답변</h4>
+        <p id="inquiryModalReply"></p>
+      </div>
+      <div class="inquiry-modal__actions">
+        <button type="button" class="modal-btn modal-btn--primary" id="inquiryModalConfirm">확인</button>
+        <button type="button" class="modal-btn modal-btn--secondary" id="inquiryModalFollowUp" hidden>추가 문의하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
