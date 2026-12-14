@@ -232,20 +232,135 @@ textarea {
   top: 0;
   left: 0;
   bottom: 0;
-  width: min(460px, 92vw);
+  width: min(1040px, 95vw);
   background: #101210;
   border-right: 1px solid rgba(198, 164, 119, 0.25);
   z-index: 70;
-  padding: 36px 40px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 400px 1fr;
   transform: translateX(-100%);
   transition: transform 0.4s var(--ease);
 }
 
 .nav-drawer.is-open {
   transform: translateX(0);
+}
+
+.nav-drawer__main {
+  padding: 36px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.nav-drawer__models {
+  padding: 36px 40px;
+  overflow-y: auto;
+  background: #141514;
+}
+
+.drawer-models__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.drawer-models__head span {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--accent-gold);
+}
+
+.drawer-models__head strong {
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(245, 242, 238, 0.65);
+}
+
+.drawer-models__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+}
+
+.drawer-model-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.drawer-model-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(198, 164, 119, 0.45);
+  transform: translateY(-2px);
+}
+
+.drawer-model-card__name {
+  font-size: 17px;
+  font-weight: 500;
+  color: #f5f2ee;
+  letter-spacing: 0.02em;
+}
+
+.drawer-model-card__img {
+  width: 100%;
+  height: 92px;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.35s var(--ease);
+}
+
+.drawer-model-card:hover .drawer-model-card__img {
+  transform: scale(1.04);
+}
+
+.drawer-model-card__badges {
+  display: flex;
+  gap: 6px;
+}
+
+.fuel-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+.fuel-badge--selectable {
+  cursor: pointer;
+}
+
+.fuel-badge--selectable:hover {
+  color: #d9cbb8;
+  border-color: #d9cbb8;
+  background: rgba(217, 203, 184, 0.1);
+}
+
+.fuel-badge--selectable.is-selected {
+  color: #d9cbb8;
+  border-color: #d9cbb8;
+  background: rgba(217, 203, 184, 0.14);
+  font-weight: 500;
 }
 
 .nav-drawer__header {
@@ -273,23 +388,45 @@ textarea {
 
 .drawer-link {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  align-items: baseline;
+  gap: 8px;
   font-size: 18px;
-  color: var(--text-muted-dark);
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  transition: color 0.25s var(--ease), padding-left 0.25s var(--ease);
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: padding-left 0.25s var(--ease), border-color 0.25s var(--ease);
 }
 
-.drawer-link span {
+.drawer-link__num {
   font-size: 13px;
   color: var(--accent-gold);
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.drawer-link__ko {
+  color: #f5f2ee;
+  font-weight: 500;
+  transition: color 0.25s var(--ease);
+}
+
+.drawer-link__en {
+  color: rgba(245, 242, 238, 0.65);
+  font-size: 15px;
+  font-weight: 400;
+  transition: color 0.25s var(--ease);
 }
 
 .drawer-link:hover {
-  color: var(--text-white);
   padding-left: 8px;
+  border-bottom-color: rgba(198, 164, 119, 0.35);
+}
+
+.drawer-link:hover .drawer-link__ko {
+  color: #ffffff;
+}
+
+.drawer-link:hover .drawer-link__en {
+  color: rgba(245, 242, 238, 0.9);
 }
 
 .nav-drawer__utility {
@@ -358,17 +495,18 @@ textarea {
 
 .hero__car-photo--gv80 {
   background-image: url('./assets/images/hero_gv80_bg.png');
-  background-position: 66% 65%;
+  background-position: 66% 72%;
 }
 
 .hero__car-photo--gv60 {
   background-image: url('./assets/images/hero_gv60_bg.png');
-  background-position: right center;
+  background-position: right bottom;
+  bottom: 56px;
 }
 
 .hero__car-photo--gv90 {
   background-image: url('./assets/images/hero_gv90_bg.png');
-  background-position: right center;
+  background-position: right 75%;
 }
 
 .hero__gradient {
@@ -376,7 +514,7 @@ textarea {
   inset: 0;
   background:
     linear-gradient(270deg, rgba(11, 17, 14, 0) 56%, rgb(11, 17, 14) 90%),
-    linear-gradient(180deg, rgb(11, 17, 14) 12%, rgba(6, 9, 6, 0) 38%, rgba(7, 11, 8, 0.78) 100%);
+    linear-gradient(180deg, rgb(11, 17, 14) 12%, rgba(6, 9, 6, 0) 38%, rgba(7, 11, 8, 0) 76%, rgb(7, 11, 8) 95%);
 }
 
 .hero__content {
@@ -503,8 +641,81 @@ textarea {
   left: 0;
   top: 0;
   width: 100%;
-  height: 122.3%;
-  background: url('./assets/images/sec01_vehicle_bg.png') center top / cover no-repeat;
+  height: 100%;
+  background: url('./assets/images/sec01_road_bg.jpg') center / cover no-repeat;
+}
+
+/* 좌·우 차량 스테이지 슬롯 (투명 PNG + 타이어 접지 그림자) */
+.vehicle-stage-cars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stage-car {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: opacity 0.35s var(--ease), transform 0.45s var(--ease);
+}
+
+.stage-car::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 4%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0) 76%);
+  filter: blur(8px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.stage-car--left {
+  left: 14%;
+  top: 32.5%;
+  width: 34%;
+}
+
+.stage-car--right {
+  right: 13%;
+  top: 31%;
+  width: 34%;
+}
+
+.stage-car__img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.78));
+  transition: opacity 0.28s var(--ease), transform 0.38s var(--ease);
+}
+
+/* 좌측 슬롯: 전면부가 좌측을 향하도록 반전 */
+.stage-car--left .stage-car__img {
+  transform: scaleX(-1);
+}
+
+.stage-car--left.is-switching .stage-car__img {
+  opacity: 0;
+  transform: scaleX(-1) translateX(-14px);
+}
+
+/* 우측 슬롯: 전면부가 우측을 향하도록 유지 */
+.stage-car--right .stage-car__img {
+  transform: scaleX(1);
+}
+
+.stage-car--right.is-switching .stage-car__img {
+  opacity: 0;
+  transform: translateX(14px);
 }
 
 .vehicle__gradient {
@@ -722,8 +933,8 @@ textarea {
   max-width: 1407px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  grid-template-rows: 337px 337px;
+  grid-template-columns: 679.68fr 337.45fr 337.45fr;
+  grid-template-rows: auto auto;
   gap: 26px;
 }
 
@@ -737,24 +948,29 @@ textarea {
   justify-content: space-between;
   padding: 22px 22px 20px;
   background-color: var(--bg-dark-warm);
+  aspect-ratio: 337.45 / 336.58;
 }
 
 .story-card--large {
   grid-row: 1 / 3;
+  aspect-ratio: auto;
+  height: 100%;
   padding: 28px 28px 26px;
 }
 
 .story-card__bg {
   position: absolute;
   inset: 0;
+  background-size: cover;
+  background-repeat: no-repeat;
   transition: transform 0.6s var(--ease);
 }
 
-.story-card__bg--1 { background: url('./assets/images/sec02_brand_card01_origin.png') center / cover no-repeat; }
-.story-card__bg--2 { background: url('./assets/images/sec02_brand_card02_design.png') center / cover no-repeat; }
-.story-card__bg--3 { background: url('./assets/images/sec02_brand_card03_emotion.png') center / cover no-repeat; }
-.story-card__bg--4 { background: url('./assets/images/sec02_brand_card04_journey.png') center / cover no-repeat; }
-.story-card__bg--5 { background: url('./assets/images/sec02_brand_card05_future.png') center / cover no-repeat; }
+.story-card__bg--1 { background-image: url('./assets/images/sec02_brand_card01_origin.png'); background-position: 45% 65%; }
+.story-card__bg--2 { background-image: url('./assets/images/sec02_brand_card02_design.png'); background-position: center 45%; }
+.story-card__bg--3 { background-image: url('./assets/images/sec02_brand_card03_emotion.png'); background-position: 28% center; }
+.story-card__bg--4 { background-image: url('./assets/images/sec02_brand_card04_journey.png'); background-position: 56% 62%; }
+.story-card__bg--5 { background-image: url('./assets/images/sec02_brand_card05_future.png'); background-position: 54% 65%; }
 
 .story-card__overlay {
   position: absolute;
@@ -1709,6 +1925,13 @@ textarea {
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.compare-box__img {
+  width: 100%;
+  height: 96px;
+  object-fit: contain;
+  margin-bottom: 14px;
+}
+
 .compare-box h4 {
   font-size: 20px;
   color: var(--accent-champagne);
@@ -1879,6 +2102,17 @@ textarea {
   }
 }
 
+@media (max-width: 960px) {
+  .nav-drawer {
+    grid-template-columns: 1fr;
+    width: min(460px, 92vw);
+  }
+
+  .nav-drawer__models {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   .container,
   .ownership-wrap {
@@ -1905,7 +2139,25 @@ textarea {
 
   .vehicle__head {
     position: static;
-    margin-bottom: 180px;
+    margin-bottom: 24px;
+  }
+
+  .vehicle-stage-cars {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .stage-car {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
   }
 
   .vehicle-labels {

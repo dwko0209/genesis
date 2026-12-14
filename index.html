@@ -14,28 +14,120 @@
   <!-- 전체 메뉴 드로어 (햄버거 버튼 클릭 시) -->
   <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
   <aside class="nav-drawer" id="navDrawer" aria-label="전체 메뉴" aria-hidden="true">
-    <div class="nav-drawer__header">
-      <a href="#hero" class="brand-logo-box" aria-label="GENESIS 홈">
-        <img src="./assets/images/genesis_logo_header.png" alt="GENESIS" class="genesis-logo-img" />
-      </a>
-      <button type="button" class="drawer-close" id="drawerClose" aria-label="메뉴 닫기">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M5 5l14 14M19 5L5 19" />
-        </svg>
-      </button>
+    <div class="nav-drawer__main">
+      <div class="nav-drawer__header">
+        <a href="#hero" class="brand-logo-box" aria-label="GENESIS 홈">
+          <img src="./assets/images/genesis_logo_header.png" alt="GENESIS" class="genesis-logo-img" />
+        </a>
+        <button type="button" class="drawer-close" id="drawerClose" aria-label="메뉴 닫기">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
+        </button>
+      </div>
+      <nav class="nav-drawer__list">
+        <a href="#hero" class="drawer-link is-active" data-drawer-models="true">
+          <span class="drawer-link__num">01</span>
+          <span class="drawer-link__ko">모델 라인업</span>
+          <span class="drawer-link__en">· Models</span>
+        </a>
+        <a href="#brand" class="drawer-link">
+          <span class="drawer-link__num">02</span>
+          <span class="drawer-link__ko">전동화 비전</span>
+          <span class="drawer-link__en">· Electrified</span>
+        </a>
+        <a href="#vehicle" class="drawer-link">
+          <span class="drawer-link__num">03</span>
+          <span class="drawer-link__ko">맞춤 구매</span>
+          <span class="drawer-link__en">· Bespoke &amp; Purchase</span>
+        </a>
+        <a href="#ownership" class="drawer-link">
+          <span class="drawer-link__num">04</span>
+          <span class="drawer-link__ko">오너십 케어</span>
+          <span class="drawer-link__en">· Ownership &amp; Care</span>
+        </a>
+        <a href="#membership" class="drawer-link">
+          <span class="drawer-link__num">05</span>
+          <span class="drawer-link__ko">브랜드 경험</span>
+          <span class="drawer-link__en">· Genesis Experience</span>
+        </a>
+        <a href="#service" class="drawer-link">
+          <span class="drawer-link__num">06</span>
+          <span class="drawer-link__ko">거점 안내</span>
+          <span class="drawer-link__en">· Spaces &amp; Showrooms</span>
+        </a>
+      </nav>
+      <div class="nav-drawer__utility">
+        <a href="#brand" class="gold-underline-link">뉴스룸</a>
+        <a href="#membership" class="gold-underline-link">부티크</a>
+        <a href="#support" class="gold-underline-link">로그인</a>
+      </div>
     </div>
-    <nav class="nav-drawer__list">
-      <a href="#vehicle" class="drawer-link"><span>01</span>차량 추천 · 나에게 맞는 제네시스 찾기</a>
-      <a href="#brand" class="drawer-link"><span>02</span>브랜드 스토리 · GENESIS Brand Story</a>
-      <a href="#ownership" class="drawer-link"><span>03</span>오너십 · GENESIS Ownership</a>
-      <a href="#service" class="drawer-link"><span>04</span>고객 서비스 · Customer Support</a>
-      <a href="#membership" class="drawer-link"><span>05</span>멤버십 소개 · GENESIS Membership</a>
-      <a href="#support" class="drawer-link"><span>06</span>고객 지원 · FAQ 및 1:1 상담</a>
-    </nav>
-    <div class="nav-drawer__utility">
-      <a href="#brand" class="gold-underline-link">뉴스룸</a>
-      <a href="#membership" class="gold-underline-link">부티크</a>
-      <a href="#support" class="gold-underline-link">로그인</a>
+
+    <!-- 우측 모델 라인업 8종 패널 (피그마 2680:1462 원본 이미지) -->
+    <div class="nav-drawer__models" aria-label="제네시스 전체 모델 라인업">
+      <div class="drawer-models__head">
+        <span>MODELS LINEUP</span>
+        <strong>전체 모델 8종</strong>
+      </div>
+      <div class="drawer-models__grid">
+        <div class="drawer-model-card" role="button" tabindex="0" data-model-type="승용" data-model-fuel="가솔린" data-model-name="G90">
+          <span class="drawer-model-card__name">G90</span>
+          <img src="./assets/images/model_g90.png" alt="G90" class="drawer-model-card__img" />
+          <div class="drawer-model-card__badges"><span class="fuel-badge">Gasoline</span></div>
+        </div>
+
+        <div class="drawer-model-card" role="button" tabindex="0" data-model-type="SUV" data-model-fuel="EV" data-model-name="GV90">
+          <span class="drawer-model-card__name">GV90</span>
+          <img src="./assets/images/model_gv90.png" alt="GV90" class="drawer-model-card__img" />
+          <div class="drawer-model-card__badges"><span class="fuel-badge">EV</span></div>
+        </div>
+
+        <div class="drawer-model-card" role="button" tabindex="0" data-model-type="승용" data-model-fuel="가솔린" data-model-name="G80">
+          <span class="drawer-model-card__name">G80</span>
+          <img src="./assets/images/model_g80.png" alt="G80" class="drawer-model-card__img" />
+          <div class="drawer-model-card__badges">
+            <button type="button" class="fuel-badge fuel-badge--selectable" data-fuel-value="EV">EV</button>
+            <button type="button" class="fuel-badge fuel-badge--selectable is-selected" data-fuel-value="가솔린">Gasoline</button>
+          </div>
+        </div>
+
+        <div class="drawer-model-card" role="button" tabindex="0" data-model-type="SUV" data-model-fuel="HEV" data-model-name="GV80">
+          <span class="drawer-model-card__name">GV80</span>
+          <img src="./assets/images/model_gv80.png" alt="GV80" class="drawer-model-card__img" />
+          <div class="drawer-model-card__badges">
+            <button type="button" class="fuel-badge fuel-badge--selectable" data-fuel-value="가솔린">Gasoline</button>
+            <button type="button" class="fuel-badge fuel-badge--selectable is-selected" data-fuel-value="HEV">HEV</button>
+          </div>
+        </div>
+
+        <div class="drawer-model-card" role="button" tabindex="0" data-model-type="승용" data-model-fuel="가솔린" data-model-name="G70">
+          <span class="drawer-model-card__name">G70</span>
+          <img src="./assets/images/model_g70.png" alt="G70" class="drawer-model-card__img" />
+          <div class="drawer-model-card__badges"><span class="fuel-badge">Gasoline</span></div>
+        </div>
+
+        <div class="drawer-model-card" role="button" tabindex="0" data-model-type="SUV" data-model-fuel="가솔린" data-model-name="GV70">
+          <span class="drawer-model-card__name">GV70</span>
+          <img src="./assets/images/model_gv70.png" alt="GV70" class="drawer-model-card__img" />
+          <div class="drawer-model-card__badges">
+            <button type="button" class="fuel-badge fuel-badge--selectable" data-fuel-value="EV">EV</button>
+            <button type="button" class="fuel-badge fuel-badge--selectable is-selected" data-fuel-value="가솔린">Gasoline</button>
+          </div>
+        </div>
+
+        <div class="drawer-model-card" role="button" tabindex="0" data-model-type="SUV" data-model-fuel="EV" data-model-name="GV60 MAGMA">
+          <span class="drawer-model-card__name">GV60 MAGMA</span>
+          <img src="./assets/images/model_gv60_magma.png" alt="GV60 MAGMA" class="drawer-model-card__img" />
+          <div class="drawer-model-card__badges"><span class="fuel-badge">EV</span></div>
+        </div>
+
+        <div class="drawer-model-card" role="button" tabindex="0" data-model-type="SUV" data-model-fuel="EV" data-model-name="GV60">
+          <span class="drawer-model-card__name">GV60</span>
+          <img src="./assets/images/model_gv60.png" alt="GV60" class="drawer-model-card__img" />
+          <div class="drawer-model-card__badges"><span class="fuel-badge">EV</span></div>
+        </div>
+      </div>
     </div>
   </aside>
 
@@ -156,11 +248,21 @@
           <p class="section-head__desc">당신의 라이프스타일, 그에 맞는 제네시스.</p>
         </div>
 
+        <!-- 분리된 좌·우 차량 스테이지 슬롯 (투명 PNG + 접지 그림자) -->
+        <div class="vehicle-stage-cars" aria-live="polite">
+          <div class="stage-car stage-car--left" id="stage-car-left">
+            <img src="./assets/images/model_gv80.png" alt="GV80 HEV · 감성 하이브리드 SUV" class="stage-car__img" id="stageCarLeftImg" />
+          </div>
+          <div class="stage-car stage-car--right" id="stage-car-right">
+            <img src="./assets/images/model_gv70.png" alt="GV70 · 프리미엄 SUV" class="stage-car__img" id="stageCarRightImg" />
+          </div>
+        </div>
+
         <!-- 피그마 원본과 동일하게 배경 차량 아래 플로팅 라벨 배치 -->
         <div class="vehicle-labels">
           <div class="vehicle-label vehicle-label--left">
             <span class="vehicle-label__tag">선택 차량</span>
-            <p class="vehicle-label__name" id="primaryCarName">G80 · 프리미엄 세단</p>
+            <p class="vehicle-label__name" id="primaryCarName">GV80 HEV · 감성 하이브리드 SUV</p>
           </div>
           <div class="vehicle-label vehicle-label--right">
             <span class="vehicle-label__tag">비교 추천 차량</span>

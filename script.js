@@ -85,7 +85,23 @@
   hamBtn.addEventListener('click', () => setDrawer(true));
   drawerClose.addEventListener('click', () => setDrawer(false));
   drawerBackdrop.addEventListener('click', () => setDrawer(false));
-  drawerLinks.forEach((link) => link.addEventListener('click', () => setDrawer(false)));
+  drawerLinks.forEach((link) =>
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          setDrawer(false);
+          setTimeout(() => {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 180);
+          return;
+        }
+      }
+      setDrawer(false);
+    })
+  );
 
   // 2. Section 01: 차량 추천 필터 & 비교 모달
   const filterState = {
@@ -96,44 +112,101 @@
 
   const vehicleCatalog = {
     '승용:가솔린': {
-      primary: { name: 'G80 · 프리미엄 세단', meta: '2.5 터보 가솔린 · 복합연비 10.6km/L', price: '5,890만 원~', power: '304마력', drive: '후륜 / AWD' },
-      compare: { name: 'GV70 · 프리미엄 SUV', meta: '2.5 터보 가솔린 · 다이내믹 SUV', price: '5,380만 원~', power: '304마력', drive: 'AWD 선택' },
+      primary: { name: 'G80 · 프리미엄 세단', img: './assets/images/model_g80.png', meta: '2.5 터보 가솔린 · 복합연비 10.6km/L', price: '5,890만 원~', power: '304마력', drive: '후륜 / AWD' },
+      compare: { name: 'GV70 · 프리미엄 SUV', img: './assets/images/model_gv70.png', meta: '2.5 터보 가솔린 · 다이내믹 SUV', price: '5,380만 원~', power: '304마력', drive: 'AWD 선택' },
     },
     '승용:HEV': {
-      primary: { name: 'G80 HEV · 럭셔리 하이브리드', meta: '정숙한 하이브리드 세단 · 장거리 특화', price: '6,490만 원~', power: '330마력(시스템)', drive: 'AWD' },
-      compare: { name: 'G90 · 플래그십 세단', meta: '최상위 쇼퍼드리븐 승차감', price: '9,540만 원~', power: '380마력', drive: 'AWD' },
+      primary: { name: 'G80 HEV · 럭셔리 하이브리드', img: './assets/images/model_g80.png', meta: '정숙한 하이브리드 세단 · 장거리 특화', price: '6,490만 원~', power: '330마력(시스템)', drive: 'AWD' },
+      compare: { name: 'G90 · 플래그십 세단', img: './assets/images/model_g90.png', meta: '최상위 쇼퍼드리븐 승차감', price: '9,540만 원~', power: '380마력', drive: 'AWD' },
     },
     '승용:EV': {
-      primary: { name: 'Electrified G80 · 전동화 세단', meta: '1회 충전 475km · 초급속 충전', price: '8,390만 원~', power: '370마력', drive: 'AWD' },
-      compare: { name: 'GV60 · 럭셔리 전기 SUV', meta: 'E-GMP 전용 전기차 · 민첩한 도심 주행', price: '6,433만 원~', power: '228~490마력', drive: 'RWD / AWD' },
+      primary: { name: 'Electrified G80 · 전동화 세단', img: './assets/images/model_g80.png', meta: '1회 충전 475km · 초급속 충전', price: '8,390만 원~', power: '370마력', drive: 'AWD' },
+      compare: { name: 'GV60 · 럭셔리 전기 SUV', img: './assets/images/model_gv60.png', meta: 'E-GMP 전용 전기차 · 민첩한 도심 주행', price: '6,433만 원~', power: '228~490마력', drive: 'RWD / AWD' },
     },
     'SUV:가솔린': {
-      primary: { name: 'GV70 · 프리미엄 SUV', meta: '역동적 주행감 · 패밀리/도심 올라운더', price: '5,380만 원~', power: '304마력', drive: 'AWD 선택' },
-      compare: { name: 'GV80 · 플래그십 SUV', meta: '여유로운 실내 공간 · 3열 선택 가능', price: '6,930만 원~', power: '304~380마력', drive: 'AWD' },
+      primary: { name: 'GV70 · 프리미엄 SUV', img: './assets/images/model_gv70.png', meta: '역동적 주행감 · 패밀리/도심 올라운더', price: '5,380만 원~', power: '304마력', drive: 'AWD 선택' },
+      compare: { name: 'GV80 · 플래그십 SUV', img: './assets/images/model_gv80.png', meta: '여유로운 실내 공간 · 3열 선택 가능', price: '6,930만 원~', power: '304~380마력', drive: 'AWD' },
     },
     'SUV:HEV': {
-      primary: { name: 'GV80 HEV · 감성 하이브리드 SUV', meta: '장거리·패밀리카 최적 효율과 정숙성', price: '7,480만 원~', power: '362마력(시스템)', drive: 'AWD' },
-      compare: { name: 'GV70 · 프리미엄 SUV', meta: '민첩한 차체와 세련된 실내', price: '5,380만 원~', power: '304마력', drive: 'AWD 선택' },
+      primary: { name: 'GV80 HEV · 감성 하이브리드 SUV', img: './assets/images/model_gv80.png', meta: '장거리·패밀리카 최적 효율과 정숙성', price: '7,480만 원~', power: '362마력(시스템)', drive: 'AWD' },
+      compare: { name: 'GV70 · 프리미엄 SUV', img: './assets/images/model_gv70.png', meta: '민첩한 차체와 세련된 실내', price: '5,380만 원~', power: '304마력', drive: 'AWD 선택' },
     },
     'SUV:EV': {
-      primary: { name: 'Electrified GV70 · 전동화 SUV', meta: '부스트 모드 490마력 · 정숙한 패밀리 EV', price: '7,332만 원~', power: '490마력', drive: 'AWD' },
-      compare: { name: 'GV60 · 럭셔리 전기 SUV', meta: '컴팩트 프리미엄 EV · 페이스 커넥트', price: '6,433만 원~', power: '228~490마력', drive: 'RWD / AWD' },
+      primary: { name: 'Electrified GV70 · 전동화 SUV', img: './assets/images/model_gv70.png', meta: '부스트 모드 490마력 · 정숙한 패밀리 EV', price: '7,332만 원~', power: '490마력', drive: 'AWD' },
+      compare: { name: 'GV60 · 럭셔리 전기 SUV', img: './assets/images/model_gv60.png', meta: '컴팩트 프리미엄 EV · 페이스 커넥트', price: '6,433만 원~', power: '228~490마력', drive: 'RWD / AWD' },
     },
   };
 
   const primaryCarName = document.getElementById('primaryCarName');
   const compareCarName = document.getElementById('compareCarName');
+  const stageCarLeft = document.getElementById('stage-car-left');
+  const stageCarRight = document.getElementById('stage-car-right');
+  const stageCarLeftImg = document.getElementById('stageCarLeftImg');
+  const stageCarRightImg = document.getElementById('stageCarRightImg');
 
   const getCurrentRecommendation = () => {
+    // 주행 목적에 따른 세부 분기 포함
+    if (filterState.type === '승용' && filterState.fuel === '가솔린' && filterState.purpose === '장거리') {
+      return {
+        primary: { name: 'G90 · 플래그십 세단', img: './assets/images/model_g90.png', meta: '최상위 장거리 쇼퍼드리븐 세단', price: '9,540만 원~', power: '380마력', drive: 'AWD' },
+        compare: { name: 'G80 · 프리미엄 세단', img: './assets/images/model_g80.png', meta: '2.5 터보 가솔린 · 균형 잡힌 투어링', price: '5,890만 원~', power: '304마력', drive: '후륜 / AWD' },
+      };
+    }
+    if (filterState.type === '승용' && filterState.fuel === '가솔린' && filterState.purpose === '출퇴근') {
+      return {
+        primary: { name: 'G70 · 스포츠 세단', img: './assets/images/model_g70.png', meta: '민첩한 도심 주행 · 2.5 터보', price: '4,347만 원~', power: '304마력', drive: '후륜 / AWD' },
+        compare: { name: 'G80 · 프리미엄 세단', img: './assets/images/model_g80.png', meta: '2.5 터보 가솔린 · 복합연비 10.6km/L', price: '5,890만 원~', power: '304마력', drive: '후륜 / AWD' },
+      };
+    }
+    if (filterState.type === 'SUV' && filterState.fuel === 'EV' && filterState.purpose === '장거리') {
+      return {
+        primary: { name: 'GV90 · 플래그십 전기 SUV', img: './assets/images/model_gv90.png', meta: '초대형 전동화 플래그십 · 장거리 투어링', price: '예정', power: '듀얼 모터 AWD', drive: 'AWD' },
+        compare: { name: 'Electrified GV70 · 전동화 SUV', img: './assets/images/model_gv70.png', meta: '부스트 모드 490마력 · 정숙한 패밀리 EV', price: '7,332만 원~', power: '490마력', drive: 'AWD' },
+      };
+    }
+    if (filterState.type === 'SUV' && filterState.fuel === 'EV' && filterState.purpose === '출퇴근') {
+      return {
+        primary: { name: 'GV60 · 럭셔리 전기 SUV', img: './assets/images/model_gv60.png', meta: '컴팩트 프리미엄 EV · 도심 출퇴근 최적', price: '6,433만 원~', power: '228~490마력', drive: 'RWD / AWD' },
+        compare: { name: 'GV60 MAGMA · 고성능 EV', img: './assets/images/model_gv60_magma.png', meta: '마그마 퍼포먼스 전동화 SUV', price: '예정', power: '고출력 AWD', drive: 'AWD' },
+      };
+    }
     const key = `${filterState.type}:${filterState.fuel}`;
     return vehicleCatalog[key] || vehicleCatalog['SUV:HEV'];
   };
 
-  const renderRecommendation = () => {
+  let carSwapTimer = null;
+  const renderRecommendation = (animate = true) => {
     const rec = getCurrentRecommendation();
     primaryCarName.textContent = rec.primary.name;
     compareCarName.textContent = rec.compare.name;
+
+    if (!stageCarLeftImg || !stageCarRightImg) return;
+    const applyImages = () => {
+      stageCarLeftImg.src = rec.primary.img;
+      stageCarLeftImg.alt = rec.primary.name;
+      stageCarRightImg.src = rec.compare.img;
+      stageCarRightImg.alt = rec.compare.name;
+    };
+
+    if (!animate) {
+      applyImages();
+      return;
+    }
+
+    clearTimeout(carSwapTimer);
+    stageCarLeft.classList.add('is-switching');
+    stageCarRight.classList.add('is-switching');
+
+    carSwapTimer = setTimeout(() => {
+      applyImages();
+      requestAnimationFrame(() => {
+        stageCarLeft.classList.remove('is-switching');
+        stageCarRight.classList.remove('is-switching');
+      });
+    }, 180);
   };
+
+  renderRecommendation(false);
 
   document.querySelectorAll('.filter-group').forEach((group) => {
     const key = group.dataset.filterKey;
@@ -145,6 +218,52 @@
         filterState[key] = btn.dataset.value;
         renderRecommendation();
       });
+    });
+  });
+
+  // 드로어 우측 모델 카드 내 2개 이상 연료 버튼 선택 처리
+  document.querySelectorAll('.drawer-model-card').forEach((card) => {
+    const fuelBtns = card.querySelectorAll('.fuel-badge--selectable');
+    fuelBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fuelBtns.forEach((b) => b.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+        if (btn.dataset.fuelValue) {
+          card.dataset.modelFuel = btn.dataset.fuelValue;
+        }
+      });
+    });
+
+    const activateCard = () => {
+      const mType = card.dataset.modelType;
+      const mFuel = card.dataset.modelFuel;
+      if (mType && mFuel) {
+        filterState.type = mType;
+        filterState.fuel = mFuel;
+        document.querySelectorAll('.filter-group').forEach((group) => {
+          const key = group.dataset.filterKey;
+          if (key === 'type' || key === 'fuel') {
+            group.querySelectorAll('.filter-btn').forEach((btn) => {
+              btn.classList.toggle('is-active', btn.dataset.value === filterState[key]);
+            });
+          }
+        });
+        renderRecommendation();
+      }
+      setDrawer(false);
+      const vehicleSec = document.getElementById('vehicle');
+      if (vehicleSec) {
+        setTimeout(() => vehicleSec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 180);
+      }
+    };
+
+    card.addEventListener('click', activateCard);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activateCard();
+      }
     });
   });
 
@@ -161,6 +280,7 @@
         .map(
           (car, idx) => `
           <div class="compare-box">
+            ${car.img ? `<img src="${car.img}" alt="${car.name}" class="compare-box__img" />` : ''}
             <h4>${idx === 0 ? '선택 차량' : '비교 추천 차량'} · ${car.name}</h4>
             <ul>
               <li><strong>특징:</strong> ${car.meta}</li>
