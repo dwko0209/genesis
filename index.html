@@ -232,14 +232,108 @@
           <span class="hero-scroll-hint">SCROLL</span>
         </div>
       </div>
+      <div class="section_edge_fade_bottom" aria-hidden="true"></div>
     </div>
   </section>
 
   <main>
-    <!-- ==================== SECTION 01: 차량 추천 ==================== -->
+    <!-- ==================== SECTION 01: 브랜드 스토리 ==================== -->
+    <section id="brand" class="section section--brand">
+      <img
+        src="./assets/images/sec02_brand_bg.jpg?v=1"
+        alt=""
+        class="brand_bg_img"
+        decoding="async"
+        aria-hidden="true"
+      />
+      <div class="brand_light_rays" aria-hidden="true">
+        <div class="brand_light_ray brand_light_ray_1"></div>
+        <div class="brand_light_ray brand_light_ray_2"></div>
+        <div class="brand_light_ray brand_light_ray_3"></div>
+        <div class="brand_floor_pool"></div>
+      </div>
+      <canvas id="brand_particles_canvas" class="brand_particles_canvas" aria-hidden="true"></canvas>
+      <div class="section_edge_fade_top" aria-hidden="true"></div>
+      <div class="section_edge_fade_bottom" aria-hidden="true"></div>
+
+      <div class="container brand__inner">
+        <div class="section-head brand_reveal_item" style="--reveal-delay: 0ms;">
+          <p class="section-head__eyebrow">GENESIS Brand Story</p>
+          <h2 class="section-head__title">브랜드의 철학, 당신의 일상에 가치를 더하다</h2>
+          <p class="section-head__desc">제네시스가 추구하는 디자인과 혁신, 그 안에 담긴 특별한 이야기.</p>
+        </div>
+
+        <!-- 피그마 5카드 벤토: 제목 좌상단 / 자세히 보기 우하단 + 스태거 등장 -->
+        <div class="brand-bento">
+          <article class="story-card story-card--large brand_reveal_item" style="--reveal-delay: 120ms;" tabindex="0">
+            <div class="story-card__bg story-card__bg--1"></div>
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
+              <h3 class="story-card__title">제네시스의 탄생 배경</h3>
+            </div>
+            <div class="story-card__bottom">
+              <span class="story-card__more">자세히 보기 <span>→</span></span>
+            </div>
+          </article>
+
+          <article class="story-card brand_reveal_item" style="--reveal-delay: 240ms;" tabindex="0">
+            <div class="story-card__bg story-card__bg--2"></div>
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
+              <h3 class="story-card__title">제네시스의 방향성</h3>
+            </div>
+            <div class="story-card__bottom">
+              <span class="story-card__more">자세히 보기 <span>→</span></span>
+            </div>
+          </article>
+
+          <article class="story-card brand_reveal_item" style="--reveal-delay: 340ms;" tabindex="0">
+            <div class="story-card__bg story-card__bg--3"></div>
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
+              <h3 class="story-card__title">기술로 완성하는 새로운 감성</h3>
+            </div>
+            <div class="story-card__bottom">
+              <span class="story-card__more">자세히 보기 <span>→</span></span>
+            </div>
+          </article>
+
+          <article class="story-card brand_reveal_item" style="--reveal-delay: 400ms;" tabindex="0">
+            <div class="story-card__bg story-card__bg--4"></div>
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
+              <h3 class="story-card__title">일상에 더 특별한 여정을</h3>
+            </div>
+            <div class="story-card__bottom">
+              <span class="story-card__more">자세히 보기 <span>→</span></span>
+            </div>
+          </article>
+
+          <article class="story-card brand_reveal_item" style="--reveal-delay: 480ms;" tabindex="0">
+            <div class="story-card__bg story-card__bg--5"></div>
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
+              <h3 class="story-card__title">더 나은 미래를 향한 여정</h3>
+            </div>
+            <div class="story-card__bottom">
+              <span class="story-card__more">자세히 보기 <span>→</span></span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 02: 차량 추천 ==================== -->
     <section id="vehicle" class="section section--vehicle">
       <div class="vehicle__photo" aria-hidden="true"></div>
       <div class="vehicle__gradient" aria-hidden="true"></div>
+      <div class="section_edge_fade_top" aria-hidden="true"></div>
+      <div class="section_edge_fade_bottom" aria-hidden="true"></div>
 
       <div class="container vehicle__inner">
         <div class="section-head vehicle__head">
@@ -248,25 +342,51 @@
           <p class="section-head__desc">당신의 라이프스타일, 그에 맞는 제네시스.</p>
         </div>
 
-        <!-- 분리된 좌·우 차량 스테이지 슬롯 (투명 PNG + 접지 그림자) -->
-        <div class="vehicle-stage-cars" aria-live="polite">
+        <!-- 각도 전환 컨트롤 (정측면 보기 <-> 측면 보기) -->
+        <div class="vehicle-angle-toggle" id="vehicleAngleToggle" role="tablist" aria-label="차량 각도 전환">
+          <button type="button" class="angle-toggle-btn is-active" role="tab" aria-selected="true" data-angle="threeQuarter">정측면 보기</button>
+          <button type="button" class="angle-toggle-btn" role="tab" aria-selected="false" data-angle="side">측면 보기</button>
+        </div>
+
+        <!-- 분리된 좌·우 차량 스테이지 슬롯 (flex items-end justify-between 동일 수평 접지선) -->
+        <div class="vehicle-stage-cars" id="vehicleStageCars" data-angle="threeQuarter" aria-live="polite">
           <div class="stage-car stage-car--left" id="stage-car-left">
-            <img src="./assets/images/model_gv80.png" alt="GV80 HEV · 감성 하이브리드 SUV" class="stage-car__img" id="stageCarLeftImg" />
+            <div class="stage-car__visual" id="stageCarLeftVisual">
+              <img src="./assets/images/gv70-left.png?v=2" alt="Electrified GV70 · 전동화 SUV" class="stage-car__img" id="stageCarLeftImg" />
+            </div>
           </div>
           <div class="stage-car stage-car--right" id="stage-car-right">
-            <img src="./assets/images/model_gv70.png" alt="GV70 · 프리미엄 SUV" class="stage-car__img" id="stageCarRightImg" />
+            <div class="stage-car__visual" id="stageCarRightVisual">
+              <img src="./assets/images/gv60-right.png" alt="GV60 · 럭셔리 전기 SUV" class="stage-car__img" id="stageCarRightImg" />
+            </div>
           </div>
         </div>
 
-        <!-- 피그마 원본과 동일하게 배경 차량 아래 플로팅 라벨 배치 -->
+        <!-- 하단 차량 캡션 및 좌·우 드롭다운 -->
         <div class="vehicle-labels">
           <div class="vehicle-label vehicle-label--left">
             <span class="vehicle-label__tag">선택 차량</span>
-            <p class="vehicle-label__name" id="primaryCarName">GV80 HEV · 감성 하이브리드 SUV</p>
+            <div class="compare-select-wrap" id="primarySelectWrap">
+              <button type="button" class="compare-select-trigger" id="primarySelectTrigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="vehicle-label__name" id="primaryCarName">Electrified GV70 · 전동화 SUV</span>
+                <svg class="compare-select-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <ul class="compare-select-menu" id="primarySelectMenu" role="listbox" hidden></ul>
+            </div>
           </div>
           <div class="vehicle-label vehicle-label--right">
             <span class="vehicle-label__tag">비교 추천 차량</span>
-            <p class="vehicle-label__name" id="compareCarName">GV70 · 프리미엄 SUV</p>
+            <div class="compare-select-wrap" id="compareSelectWrap">
+              <button type="button" class="compare-select-trigger" id="compareSelectTrigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="vehicle-label__name" id="compareCarName">GV60 · 럭셔리 전기 SUV</span>
+                <svg class="compare-select-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <ul class="compare-select-menu" id="compareSelectMenu" role="listbox" hidden></ul>
+            </div>
           </div>
         </div>
 
@@ -314,86 +434,10 @@
       </div>
     </section>
 
-    <!-- ==================== SECTION 02: 브랜드 스토리 ==================== -->
-    <section id="brand" class="section section--brand">
-      <div class="brand__bg" aria-hidden="true"></div>
-      <div class="brand__blur" aria-hidden="true"></div>
-
-      <div class="container brand__inner">
-        <div class="section-head">
-          <p class="section-head__eyebrow">GENESIS Brand Story</p>
-          <h2 class="section-head__title">브랜드의 철학, 당신의 일상에 가치를 더하다</h2>
-          <p class="section-head__desc">제네시스가 추구하는 디자인과 혁신, 그 안에 담긴 특별한 이야기.</p>
-        </div>
-
-        <!-- 피그마 5카드 벤토: 제목 좌상단 / 자세히 보기 우하단 -->
-        <div class="brand-bento">
-          <article class="story-card story-card--large" tabindex="0">
-            <div class="story-card__bg story-card__bg--1"></div>
-            <div class="story-card__overlay"></div>
-            <div class="story-card__top">
-              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
-              <h3 class="story-card__title">제네시스의 탄생 배경</h3>
-            </div>
-            <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span>→</span></span>
-            </div>
-          </article>
-
-          <article class="story-card" tabindex="0">
-            <div class="story-card__bg story-card__bg--2"></div>
-            <div class="story-card__overlay"></div>
-            <div class="story-card__top">
-              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
-              <h3 class="story-card__title">제네시스의 방향성</h3>
-            </div>
-            <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span>→</span></span>
-            </div>
-          </article>
-
-          <article class="story-card" tabindex="0">
-            <div class="story-card__bg story-card__bg--3"></div>
-            <div class="story-card__overlay"></div>
-            <div class="story-card__top">
-              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
-              <h3 class="story-card__title">기술로 완성하는 새로운 감성</h3>
-            </div>
-            <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span>→</span></span>
-            </div>
-          </article>
-
-          <article class="story-card" tabindex="0">
-            <div class="story-card__bg story-card__bg--4"></div>
-            <div class="story-card__overlay"></div>
-            <div class="story-card__top">
-              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
-              <h3 class="story-card__title">일상에 더 특별한 여정을</h3>
-            </div>
-            <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span>→</span></span>
-            </div>
-          </article>
-
-          <article class="story-card" tabindex="0">
-            <div class="story-card__bg story-card__bg--5"></div>
-            <div class="story-card__overlay"></div>
-            <div class="story-card__top">
-              <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
-              <h3 class="story-card__title">더 나은 미래를 향한 여정</h3>
-            </div>
-            <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span>→</span></span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <!-- ==================== SECTION 03: 오너십 ==================== -->
     <section id="ownership" class="section section--ownership">
       <div class="ownership-banner">
+        <div class="section_edge_fade_top" aria-hidden="true"></div>
         <div class="container">
           <div class="section-head">
             <p class="section-head__eyebrow">GENESIS Ownership</p>

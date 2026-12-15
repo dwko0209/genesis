@@ -1,5 +1,5 @@
 :root {
-  --bg-hero: #070b08;
+  --bg-hero: #0b0b0c;
   --bg-dark-deep: #1a1a1a;
   --bg-dark-btn: #1c1b19;
   --bg-dark-warm: #242321;
@@ -47,11 +47,15 @@ html {
 
 body {
   font-family: var(--font-body);
-  background-color: var(--bg-hero);
+  background-color: #0b0b0c;
   color: var(--text-white);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+}
+
+main {
+  background-color: #0b0b0c;
 }
 
 a {
@@ -75,6 +79,39 @@ textarea {
 /* ==================== 공통 섹션 헤더 ==================== */
 .section {
   position: relative;
+}
+
+/* ==================== 섹션 상·하단 경계 페이드 블렌딩 (#0B0B0C) ==================== */
+.section_edge_fade_top,
+.section_edge_fade_bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 164px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.section_edge_fade_top {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    #0b0b0c 0%,
+    rgba(11, 11, 12, 0.85) 35%,
+    rgba(11, 11, 12, 0.35) 70%,
+    rgba(11, 11, 12, 0) 100%
+  );
+}
+
+.section_edge_fade_bottom {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    #0b0b0c 0%,
+    rgba(11, 11, 12, 0.85) 35%,
+    rgba(11, 11, 12, 0.35) 70%,
+    rgba(11, 11, 12, 0) 100%
+  );
 }
 
 .section-head {
@@ -513,13 +550,13 @@ textarea {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(270deg, rgba(11, 17, 14, 0) 56%, rgb(11, 17, 14) 90%),
-    linear-gradient(180deg, rgb(11, 17, 14) 12%, rgba(6, 9, 6, 0) 38%, rgba(7, 11, 8, 0) 76%, rgb(7, 11, 8) 95%);
+    linear-gradient(270deg, rgba(11, 11, 12, 0) 56%, rgb(11, 11, 12) 90%),
+    linear-gradient(180deg, rgb(11, 11, 12) 12%, rgba(11, 11, 12, 0) 38%, rgba(11, 11, 12, 0) 76%, rgb(11, 11, 12) 95%);
 }
 
 .hero__content {
   position: relative;
-  z-index: 2;
+  z-index: 30;
   padding-top: 64px;
 }
 
@@ -564,7 +601,7 @@ textarea {
   left: 0;
   right: 0;
   bottom: 42px;
-  z-index: 10;
+  z-index: 30;
 }
 
 .hero-progress__inner {
@@ -633,7 +670,7 @@ textarea {
   aspect-ratio: 16 / 9;
   min-height: 760px;
   overflow: hidden;
-  background-color: #242321;
+  background-color: #0b0b0c;
 }
 
 .vehicle__photo {
@@ -645,91 +682,111 @@ textarea {
   background: url('./assets/images/sec01_road_bg.jpg') center / cover no-repeat;
 }
 
-/* 좌·우 차량 스테이지 슬롯 (투명 PNG + 타이어 접지 그림자) */
+/* 좌·우 차량 스테이지 슬롯 (flex items-end justify-between + origin-bottom + 12종 동일 전장·동일 접지선) */
 .vehicle-stage-cars {
   position: absolute;
-  inset: 0;
+  left: 11%;
+  right: 11%;
+  bottom: 47.5%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3%;
   pointer-events: none;
   z-index: 2;
 }
 
 .stage-car {
-  position: absolute;
+  position: relative;
+  flex: 0 0 47.5%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transition: opacity 0.35s var(--ease), transform 0.45s var(--ease);
 }
 
-.stage-car::after {
-  content: '';
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: 4%;
-  height: 22%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0) 76%);
-  filter: blur(8px);
-  z-index: 0;
-  pointer-events: none;
+/* 차량 비주얼 래퍼: origin-bottom 기준으로 정규화 스케일 + 타이어 접지선(%) 보정 */
+.stage-car__visual {
+  position: relative;
+  width: 100%;
+  transform-origin: bottom center;
+  transform: translateY(var(--car-shift-y, 0%)) scale(var(--car-scale, 1));
+  transition: opacity 0.3s ease, transform 0.35s var(--ease);
 }
 
-.stage-car--left {
-  left: 14%;
-  top: 32.5%;
-  width: 34%;
-}
-
-.stage-car--right {
-  right: 13%;
-  top: 31%;
-  width: 34%;
+.stage-car.is-switching .stage-car__visual {
+  opacity: 0;
 }
 
 .stage-car__img {
   position: relative;
-  z-index: 1;
   width: 100%;
   height: auto;
   display: block;
   object-fit: contain;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.78));
-  transition: opacity 0.28s var(--ease), transform 0.38s var(--ease);
+  filter: brightness(0.95);
+  transition: opacity 0.3s ease, transform 0.35s var(--ease);
 }
 
-/* 좌측 슬롯: 전면부가 좌측을 향하도록 반전 */
-.stage-car--left .stage-car__img {
+/* 방향 자동 대칭 반전 제어 */
+.stage-car__img[data-flip="true"] {
   transform: scaleX(-1);
 }
 
-.stage-car--left.is-switching .stage-car__img {
-  opacity: 0;
-  transform: scaleX(-1) translateX(-14px);
-}
-
-/* 우측 슬롯: 전면부가 우측을 향하도록 유지 */
-.stage-car--right .stage-car__img {
+.stage-car__img[data-flip="false"] {
   transform: scaleX(1);
-}
-
-.stage-car--right.is-switching .stage-car__img {
-  opacity: 0;
-  transform: translateX(14px);
 }
 
 .vehicle__gradient {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(270deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.26) 98.7%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.28) 100%);
+    linear-gradient(180deg, rgba(7, 11, 8, 0.56) 0%, rgba(7, 11, 8, 0.16) 32%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.34) 100%),
+    linear-gradient(270deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.28) 98.7%);
   pointer-events: none;
+}
+
+/* 각도 전환 글래스모피즘 세그먼트 토글 (정측면 보기 <-> 측면 보기) */
+.vehicle-angle-toggle {
+  position: absolute;
+  right: 8.33%;
+  top: 13.5%;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.angle-toggle-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.angle-toggle-btn:hover {
+  color: #ffffff;
+}
+
+.angle-toggle-btn.is-active {
+  background-color: #d9cbb8;
+  color: #141414;
 }
 
 .vehicle__inner {
   position: relative;
-  z-index: 2;
+  z-index: 30;
   width: 100%;
   max-width: none;
   height: 100%;
@@ -739,8 +796,9 @@ textarea {
 .vehicle__head {
   position: absolute;
   left: 8.33%;
-  top: 13.05%;
+  top: 10.8%;
   margin-bottom: 0;
+  z-index: 5;
 }
 
 .vehicle__head .section-head__eyebrow {
@@ -773,13 +831,83 @@ textarea {
 }
 
 .vehicle-label--left {
-  left: 36.67%;
-  top: 52.3%;
+  left: 19%;
+  top: 54.4%;
+  z-index: 6;
 }
 
 .vehicle-label--right {
-  left: 58.44%;
-  top: 52.0%;
+  left: 58%;
+  top: 54.4%;
+  z-index: 6;
+}
+
+.compare-select-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.compare-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text-white);
+  cursor: pointer;
+  text-align: left;
+  transition: opacity 0.2s var(--ease);
+}
+
+.compare-select-trigger:hover {
+  opacity: 0.85;
+}
+
+.compare-select-chevron {
+  color: #d9cbb8;
+  transition: transform 0.25s var(--ease);
+}
+
+.compare-select-trigger[aria-expanded="true"] .compare-select-chevron {
+  transform: rotate(180deg);
+}
+
+.compare-select-menu {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 10px);
+  min-width: 280px;
+  list-style: none;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  z-index: 30;
+}
+
+.compare-select-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #e6e2dc;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.compare-select-option:hover,
+.compare-select-option.is-active {
+  background: rgba(217, 203, 184, 0.16);
+  color: #d9cbb8;
 }
 
 .vehicle-label__tag {
@@ -799,7 +927,7 @@ textarea {
 .vehicle-filter-panel {
   position: absolute;
   left: 50%;
-  top: 61.2%;
+  top: 63.0%;
   transform: translateX(-50%);
   width: 66.67%;
   max-width: 1280px;
@@ -903,26 +1031,181 @@ textarea {
   min-height: 1080px;
   padding: 64px 0 80px;
   overflow: hidden;
-  background-color: var(--bg-dark-warm);
+  background-color: #0b0b0c;
 }
 
-.brand__bg {
+.brand_bg_img {
   position: absolute;
   inset: 0;
-  background: url('./assets/images/sec02_brand_bg.png') center / cover no-repeat;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
   opacity: 0.9;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
 }
 
-.brand__blur {
+.brand_light_rays {
   position: absolute;
   inset: 0;
-  background: rgba(43, 43, 43, 0.35);
-  backdrop-filter: blur(25px);
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+  contain: layout style paint;
+  z-index: 10;
+}
+
+.brand_light_ray {
+  position: absolute;
+  top: -24%;
+  transform-origin: top center;
+  will-change: transform, opacity;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.85) 36%,
+    rgba(0, 0, 0, 0.34) 68%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.85) 36%,
+    rgba(0, 0, 0, 0.34) 68%,
+    transparent 100%
+  );
+}
+
+.brand_light_ray_1 {
+  left: 11%;
+  width: 28%;
+  height: 150%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 225, 160, 0.14) 22%,
+    rgba(255, 232, 178, 0.44) 50%,
+    rgba(255, 225, 160, 0.14) 78%,
+    transparent 100%
+  );
+  animation: brandRaySweep1 3.2s ease-in-out infinite alternate;
+}
+
+.brand_light_ray_2 {
+  left: 20%;
+  width: 22%;
+  height: 146%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 240, 200, 0.12) 24%,
+    rgba(255, 245, 215, 0.36) 50%,
+    rgba(255, 240, 200, 0.12) 76%,
+    transparent 100%
+  );
+  animation: brandRaySweep2 4.1s ease-in-out -1.2s infinite alternate;
+}
+
+.brand_light_ray_3 {
+  left: 28%;
+  width: 24%;
+  height: 142%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 225, 160, 0.12) 22%,
+    rgba(255, 232, 180, 0.38) 50%,
+    rgba(255, 225, 160, 0.12) 78%,
+    transparent 100%
+  );
+  animation: brandRaySweep3 4.8s ease-in-out -2.2s infinite alternate;
+}
+
+.brand_floor_pool {
+  position: absolute;
+  left: 40%;
+  bottom: -6%;
+  width: 48%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 220, 155, 0.24) 0%,
+    rgba(255, 215, 150, 0.11) 40%,
+    rgba(255, 215, 150, 0.03) 64%,
+    transparent 78%
+  );
+  will-change: transform, opacity;
+  animation: brandFloorPoolPulse 4.1s ease-in-out infinite alternate;
+}
+
+@keyframes brandRaySweep1 {
+  0% {
+    transform: translate3d(-85px, 0, 0) rotate(-39deg) scaleX(0.68);
+    opacity: 0.25;
+  }
+  100% {
+    transform: translate3d(105px, 0, 0) rotate(-28deg) scaleX(1.32);
+    opacity: 0.98;
+  }
+}
+
+@keyframes brandRaySweep2 {
+  0% {
+    transform: translate3d(95px, 0, 0) rotate(-26deg) scaleX(1.3);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(-80px, 0, 0) rotate(-38deg) scaleX(0.68);
+    opacity: 0.25;
+  }
+}
+
+@keyframes brandRaySweep3 {
+  0% {
+    transform: translate3d(-75px, 0, 0) rotate(-38deg) scaleX(0.66);
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate3d(105px, 0, 0) rotate(-27deg) scaleX(1.34);
+    opacity: 0.95;
+  }
+}
+
+@keyframes brandFloorPoolPulse {
+  0% {
+    transform: translate3d(-50px, 0, 0) scale(0.9);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(60px, 0, 0) scale(1.14);
+    opacity: 0.96;
+  }
+}
+
+.brand_particles_canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  z-index: 20;
+}
+
+.section--brand .section_edge_fade_top,
+.section--brand .section_edge_fade_bottom {
+  height: 176px;
+  z-index: 22;
 }
 
 .brand__inner {
   position: relative;
-  z-index: 2;
+  z-index: 30;
 }
 
 .brand__inner .section-head {
@@ -948,7 +1231,57 @@ textarea {
   justify-content: space-between;
   padding: 22px 22px 20px;
   background-color: var(--bg-dark-warm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   aspect-ratio: 337.45 / 336.58;
+}
+
+.story-card:hover,
+.story-card:focus-visible {
+  border-color: rgba(255, 255, 255, 0.3);
+  outline: none;
+}
+
+/* 스크롤 트리거 스태거 등장 애니메이션 (화면 밖에서는 즉시 초기화, 재진입 시 스태거 재생) */
+.brand_reveal_item {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: border-color 0.25s ease 0ms;
+  will-change: opacity, transform;
+}
+
+.section--brand.is_visible .brand_reveal_item {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    border-color 0.25s ease 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand_reveal_item {
+    opacity: 1;
+    transform: none;
+    transition: border-color 0.25s ease 0ms;
+  }
+
+  .brand_light_ray,
+  .brand_floor_pool {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .brand_light_ray_1 {
+    transform: translate3d(0, 0, 0) rotate(-34deg);
+  }
+
+  .brand_light_ray_2 {
+    transform: translate3d(0, 0, 0) rotate(-33deg);
+  }
+
+  .brand_light_ray_3 {
+    transform: translate3d(0, 0, 0) rotate(-32deg);
+  }
 }
 
 .story-card--large {
@@ -963,14 +1296,14 @@ textarea {
   inset: 0;
   background-size: cover;
   background-repeat: no-repeat;
-  transition: transform 0.6s var(--ease);
+  transition: transform 0.5s ease-out;
 }
 
-.story-card__bg--1 { background-image: url('./assets/images/sec02_brand_card01_origin.png'); background-position: 45% 65%; }
-.story-card__bg--2 { background-image: url('./assets/images/sec02_brand_card02_design.png'); background-position: center 45%; }
-.story-card__bg--3 { background-image: url('./assets/images/sec02_brand_card03_emotion.png'); background-position: 28% center; }
+.story-card__bg--1 { background-image: url('./assets/images/sec02_brand_card01_origin.png?v=2'); background-position: center center; }
+.story-card__bg--2 { background-image: url('./assets/images/sec02_brand_card02_design.png?v=2'); background-position: center center; }
+.story-card__bg--3 { background-image: url('./assets/images/sec02_brand_card03_emotion.png?v=2'); background-position: center center; }
 .story-card__bg--4 { background-image: url('./assets/images/sec02_brand_card04_journey.png'); background-position: 56% 62%; }
-.story-card__bg--5 { background-image: url('./assets/images/sec02_brand_card05_future.png'); background-position: 54% 65%; }
+.story-card__bg--5 { background-image: url('./assets/images/sec02_brand_card05_future.png'); background-position: 41% 65%; }
 
 .story-card__overlay {
   position: absolute;
@@ -1032,16 +1365,26 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: color 0.25s var(--ease), gap 0.25s var(--ease);
+  transition: color 0.25s var(--ease);
+}
+
+.story-card__more span {
+  display: inline-block;
+  transition: transform 0.3s ease-out;
 }
 
 .story-card--large .story-card__more {
   font-size: 18px;
 }
 
-.story-card:hover .story-card__more {
+.story-card:hover .story-card__more,
+.story-card:focus-visible .story-card__more {
   color: var(--accent-champagne);
-  gap: 12px;
+}
+
+.story-card:hover .story-card__more span,
+.story-card:focus-visible .story-card__more span {
+  transform: translateX(6px);
 }
 
 /* ==================== SECTION 03: 오너십 ==================== */
@@ -1051,11 +1394,19 @@ textarea {
 }
 
 .ownership-banner {
+  position: relative;
+  overflow: hidden;
   padding: 96px 0 88px;
   background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.88) 100%),
-    linear-gradient(270deg, rgba(217, 217, 217, 0) 0%, rgba(24, 24, 24, 0.9) 100%),
+    linear-gradient(180deg, rgba(11, 11, 12, 0.25) 0%, rgba(11, 11, 12, 0.88) 100%),
+    linear-gradient(270deg, rgba(217, 217, 217, 0) 0%, rgba(11, 11, 12, 0.9) 100%),
     url('./assets/images/sec03_ownership_banner_bg.png') center / cover no-repeat;
+  background-color: #0b0b0c;
+}
+
+.ownership-banner .container {
+  position: relative;
+  z-index: 30;
 }
 
 .ownership-body {
@@ -1200,7 +1551,7 @@ textarea {
 /* ==================== SECTION 04: 고객 서비스 ==================== */
 .section--service {
   padding: 88px 0 110px;
-  background: linear-gradient(0deg, rgb(0, 0, 0) 27.36%, rgb(52, 52, 52) 115.93%);
+  background: linear-gradient(0deg, #0b0b0c 27.36%, rgb(46, 46, 48) 115.93%);
 }
 
 .section--service .section-head {
@@ -1296,8 +1647,8 @@ textarea {
   min-height: 1080px;
   padding: 68px 0 64px;
   background:
-    linear-gradient(-37deg, rgba(0, 0, 0, 0.2) 59%, rgba(114, 114, 114, 0.14) 85%),
-    #000000;
+    linear-gradient(-37deg, rgba(11, 11, 12, 0.2) 59%, rgba(114, 114, 114, 0.14) 85%),
+    #0b0b0c;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1333,9 +1684,9 @@ textarea {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #000000 0%, rgba(0, 0, 0, 0) 35%),
-    linear-gradient(270deg, #000000 2%, rgba(0, 0, 0, 0) 45%),
-    linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0) 80%, #000000 100%);
+    linear-gradient(90deg, #0b0b0c 0%, rgba(11, 11, 12, 0) 35%),
+    linear-gradient(270deg, #0b0b0c 2%, rgba(11, 11, 12, 0) 45%),
+    linear-gradient(180deg, #0b0b0c 0%, rgba(11, 11, 12, 0) 20%, rgba(11, 11, 12, 0) 80%, #0b0b0c 100%);
 }
 
 .membership__inner {
@@ -2139,7 +2490,12 @@ textarea {
 
   .vehicle__head {
     position: static;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
+  }
+
+  .vehicle-angle-toggle {
+    position: static;
+    margin-bottom: 18px;
   }
 
   .vehicle-stage-cars {

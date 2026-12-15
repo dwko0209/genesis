@@ -103,102 +103,215 @@
     })
   );
 
-  // 2. Section 01: 차량 추천 필터 & 비교 모달
+  // 2. Section 01: 차량 추천 (6종 정측면+측면 12개 에셋 알파 바운딩 박스 기반 동일 전장·동일 접지선 정규화)
+  // 각 PNG의 실제 불투명 차체(Alpha > 180) fillW 및 타이어 하단 여백(padBot)을 측정해
+  // targetFillW = 0.80 기준으로 모든 차량이 동일한 시각적 전장과 0px 오차 수평 접지선을 갖도록 정규화
+  const VEHICLE_DATA = [
+    {
+      id: 'g80',
+      name: 'G80 · 프리미엄 세단',
+      threeQuarter: './assets/images/g80-left.png',
+      defaultFacing: 'left',
+      side: './assets/images/g80-side-left.png',
+      sideFacing: 'left',
+      normalizeScale: { threeQuarter: 1.095, side: 0.950 },
+      shiftY: { threeQuarter: '18.68%', side: '23.03%' },
+      meta: '2.5 터보 가솔린 · 복합연비 10.6km/L',
+      price: '5,890만 원~',
+      power: '304마력',
+      drive: '후륜 / AWD',
+    },
+    {
+      id: 'g90',
+      name: 'G90 · 플래그십 세단',
+      threeQuarter: './assets/images/g90-left.png',
+      defaultFacing: 'left',
+      side: './assets/images/g90-side-left.png',
+      sideFacing: 'left',
+      normalizeScale: { threeQuarter: 1.150, side: 0.920 },
+      shiftY: { threeQuarter: '21.72%', side: '22.43%' },
+      meta: '최상위 쇼퍼드리븐 플래그십 세단',
+      price: '9,540만 원~',
+      power: '380마력',
+      drive: 'AWD',
+    },
+    {
+      id: 'gv70',
+      name: 'Electrified GV70 · 전동화 SUV',
+      threeQuarter: './assets/images/gv70-left.png?v=2',
+      defaultFacing: 'left',
+      side: './assets/images/gv70-side-left.png',
+      sideFacing: 'left',
+      normalizeScale: { threeQuarter: 0.891, side: 0.900 },
+      shiftY: { threeQuarter: '7.74%', side: '17.70%' },
+      meta: '부스트 모드 490마력 · 정숙한 전동화 SUV',
+      price: '7,332만 원~',
+      power: '490마력',
+      drive: 'AWD',
+    },
+    {
+      id: 'gv90',
+      name: 'GV90 · 플래그십 전기 SUV',
+      threeQuarter: './assets/images/gv90-left.png',
+      defaultFacing: 'right',
+      side: './assets/images/gv90-side-left.png',
+      sideFacing: 'left',
+      normalizeScale: { threeQuarter: 0.947, side: 0.922 },
+      shiftY: { threeQuarter: '10.71%', side: '18.38%' },
+      meta: '초대형 전동화 플래그십 SUV',
+      price: '예정',
+      power: '듀얼 모터 AWD',
+      drive: 'AWD',
+    },
+    {
+      id: 'gv60',
+      name: 'GV60 · 럭셔리 전기 SUV',
+      threeQuarter: './assets/images/gv60-right.png',
+      defaultFacing: 'right',
+      side: './assets/images/gv60-side-right.png',
+      sideFacing: 'right',
+      normalizeScale: { threeQuarter: 0.911, side: 0.912 },
+      shiftY: { threeQuarter: '8.15%', side: '15.68%' },
+      meta: 'E-GMP 전용 전기차 · 민첩한 도심 주행',
+      price: '6,433만 원~',
+      power: '228~490마력',
+      drive: 'RWD / AWD',
+    },
+    {
+      id: 'gv60_magma',
+      name: 'GV60 Magma · 고성능 럭셔리 전기 SUV',
+      threeQuarter: './assets/images/gv60-magma-right.png',
+      defaultFacing: 'right',
+      side: './assets/images/gv60-magma-side-right.png',
+      sideFacing: 'right',
+      normalizeScale: { threeQuarter: 1.062, side: 0.921 },
+      shiftY: { threeQuarter: '17.00%', side: '18.23%' },
+      meta: '마그마 퍼포먼스 고성능 전동화 SUV',
+      price: '예정',
+      power: '고출력 듀얼 모터 AWD',
+      drive: 'AWD',
+    },
+  ];
+
+  const getVehicleById = (id) => VEHICLE_DATA.find((v) => v.id === id) || VEHICLE_DATA[0];
+
   const filterState = {
     type: 'SUV',
     purpose: '패밀리카',
     fuel: 'HEV',
   };
 
-  const vehicleCatalog = {
-    '승용:가솔린': {
-      primary: { name: 'G80 · 프리미엄 세단', img: './assets/images/model_g80.png', meta: '2.5 터보 가솔린 · 복합연비 10.6km/L', price: '5,890만 원~', power: '304마력', drive: '후륜 / AWD' },
-      compare: { name: 'GV70 · 프리미엄 SUV', img: './assets/images/model_gv70.png', meta: '2.5 터보 가솔린 · 다이내믹 SUV', price: '5,380만 원~', power: '304마력', drive: 'AWD 선택' },
-    },
-    '승용:HEV': {
-      primary: { name: 'G80 HEV · 럭셔리 하이브리드', img: './assets/images/model_g80.png', meta: '정숙한 하이브리드 세단 · 장거리 특화', price: '6,490만 원~', power: '330마력(시스템)', drive: 'AWD' },
-      compare: { name: 'G90 · 플래그십 세단', img: './assets/images/model_g90.png', meta: '최상위 쇼퍼드리븐 승차감', price: '9,540만 원~', power: '380마력', drive: 'AWD' },
-    },
-    '승용:EV': {
-      primary: { name: 'Electrified G80 · 전동화 세단', img: './assets/images/model_g80.png', meta: '1회 충전 475km · 초급속 충전', price: '8,390만 원~', power: '370마력', drive: 'AWD' },
-      compare: { name: 'GV60 · 럭셔리 전기 SUV', img: './assets/images/model_gv60.png', meta: 'E-GMP 전용 전기차 · 민첩한 도심 주행', price: '6,433만 원~', power: '228~490마력', drive: 'RWD / AWD' },
-    },
-    'SUV:가솔린': {
-      primary: { name: 'GV70 · 프리미엄 SUV', img: './assets/images/model_gv70.png', meta: '역동적 주행감 · 패밀리/도심 올라운더', price: '5,380만 원~', power: '304마력', drive: 'AWD 선택' },
-      compare: { name: 'GV80 · 플래그십 SUV', img: './assets/images/model_gv80.png', meta: '여유로운 실내 공간 · 3열 선택 가능', price: '6,930만 원~', power: '304~380마력', drive: 'AWD' },
-    },
-    'SUV:HEV': {
-      primary: { name: 'GV80 HEV · 감성 하이브리드 SUV', img: './assets/images/model_gv80.png', meta: '장거리·패밀리카 최적 효율과 정숙성', price: '7,480만 원~', power: '362마력(시스템)', drive: 'AWD' },
-      compare: { name: 'GV70 · 프리미엄 SUV', img: './assets/images/model_gv70.png', meta: '민첩한 차체와 세련된 실내', price: '5,380만 원~', power: '304마력', drive: 'AWD 선택' },
-    },
-    'SUV:EV': {
-      primary: { name: 'Electrified GV70 · 전동화 SUV', img: './assets/images/model_gv70.png', meta: '부스트 모드 490마력 · 정숙한 패밀리 EV', price: '7,332만 원~', power: '490마력', drive: 'AWD' },
-      compare: { name: 'GV60 · 럭셔리 전기 SUV', img: './assets/images/model_gv60.png', meta: '컴팩트 프리미엄 EV · 페이스 커넥트', price: '6,433만 원~', power: '228~490마력', drive: 'RWD / AWD' },
-    },
-  };
+  let viewAngle = 'threeQuarter'; // 기본값: 정측면 보기 ('threeQuarter' | 'side')
+  let leftCarId = 'gv70';         // 기본값: Electrified GV70
+  let rightCarId = 'gv60';        // 기본값: GV60
 
   const primaryCarName = document.getElementById('primaryCarName');
   const compareCarName = document.getElementById('compareCarName');
+  const vehicleStageCars = document.getElementById('vehicleStageCars');
   const stageCarLeft = document.getElementById('stage-car-left');
   const stageCarRight = document.getElementById('stage-car-right');
+  const stageCarLeftVisual = document.getElementById('stageCarLeftVisual');
+  const stageCarRightVisual = document.getElementById('stageCarRightVisual');
   const stageCarLeftImg = document.getElementById('stageCarLeftImg');
   const stageCarRightImg = document.getElementById('stageCarRightImg');
+  const angleToggleBtns = document.querySelectorAll('.angle-toggle-btn');
+  const primarySelectTrigger = document.getElementById('primarySelectTrigger');
+  const primarySelectMenu = document.getElementById('primarySelectMenu');
+  const compareSelectTrigger = document.getElementById('compareSelectTrigger');
+  const compareSelectMenu = document.getElementById('compareSelectMenu');
 
-  const getCurrentRecommendation = () => {
-    // 주행 목적에 따른 세부 분기 포함
-    if (filterState.type === '승용' && filterState.fuel === '가솔린' && filterState.purpose === '장거리') {
-      return {
-        primary: { name: 'G90 · 플래그십 세단', img: './assets/images/model_g90.png', meta: '최상위 장거리 쇼퍼드리븐 세단', price: '9,540만 원~', power: '380마력', drive: 'AWD' },
-        compare: { name: 'G80 · 프리미엄 세단', img: './assets/images/model_g80.png', meta: '2.5 터보 가솔린 · 균형 잡힌 투어링', price: '5,890만 원~', power: '304마력', drive: '후륜 / AWD' },
-      };
+  const getCurrentRecommendation = () => ({
+    primary: getVehicleById(leftCarId),
+    compare: getVehicleById(rightCarId),
+  });
+
+  const resolveByFilters = () => {
+    if (filterState.type === '승용') {
+      if (filterState.purpose === '장거리') {
+        leftCarId = 'g90';
+        rightCarId = 'g80';
+      } else if (filterState.fuel === 'EV') {
+        leftCarId = 'g80';
+        rightCarId = 'gv60';
+      } else {
+        leftCarId = 'g80';
+        rightCarId = 'g90';
+      }
+    } else {
+      if (filterState.fuel === 'EV' && filterState.purpose === '장거리') {
+        leftCarId = 'gv90';
+        rightCarId = 'gv70';
+      } else if (filterState.fuel === 'EV' && filterState.purpose === '출퇴근') {
+        leftCarId = 'gv60';
+        rightCarId = 'gv60_magma';
+      } else if (filterState.fuel === 'EV') {
+        leftCarId = 'gv70';
+        rightCarId = 'gv60';
+      } else {
+        leftCarId = 'gv90';
+        rightCarId = 'gv70';
+      }
     }
-    if (filterState.type === '승용' && filterState.fuel === '가솔린' && filterState.purpose === '출퇴근') {
-      return {
-        primary: { name: 'G70 · 스포츠 세단', img: './assets/images/model_g70.png', meta: '민첩한 도심 주행 · 2.5 터보', price: '4,347만 원~', power: '304마력', drive: '후륜 / AWD' },
-        compare: { name: 'G80 · 프리미엄 세단', img: './assets/images/model_g80.png', meta: '2.5 터보 가솔린 · 복합연비 10.6km/L', price: '5,890만 원~', power: '304마력', drive: '후륜 / AWD' },
-      };
-    }
-    if (filterState.type === 'SUV' && filterState.fuel === 'EV' && filterState.purpose === '장거리') {
-      return {
-        primary: { name: 'GV90 · 플래그십 전기 SUV', img: './assets/images/model_gv90.png', meta: '초대형 전동화 플래그십 · 장거리 투어링', price: '예정', power: '듀얼 모터 AWD', drive: 'AWD' },
-        compare: { name: 'Electrified GV70 · 전동화 SUV', img: './assets/images/model_gv70.png', meta: '부스트 모드 490마력 · 정숙한 패밀리 EV', price: '7,332만 원~', power: '490마력', drive: 'AWD' },
-      };
-    }
-    if (filterState.type === 'SUV' && filterState.fuel === 'EV' && filterState.purpose === '출퇴근') {
-      return {
-        primary: { name: 'GV60 · 럭셔리 전기 SUV', img: './assets/images/model_gv60.png', meta: '컴팩트 프리미엄 EV · 도심 출퇴근 최적', price: '6,433만 원~', power: '228~490마력', drive: 'RWD / AWD' },
-        compare: { name: 'GV60 MAGMA · 고성능 EV', img: './assets/images/model_gv60_magma.png', meta: '마그마 퍼포먼스 전동화 SUV', price: '예정', power: '고출력 AWD', drive: 'AWD' },
-      };
-    }
-    const key = `${filterState.type}:${filterState.fuel}`;
-    return vehicleCatalog[key] || vehicleCatalog['SUV:HEV'];
   };
 
   let carSwapTimer = null;
-  const renderRecommendation = (animate = true) => {
+  const renderRecommendation = (animate = true, slot = 'both') => {
     const rec = getCurrentRecommendation();
     primaryCarName.textContent = rec.primary.name;
     compareCarName.textContent = rec.compare.name;
 
-    if (!stageCarLeftImg || !stageCarRightImg) return;
-    const applyImages = () => {
-      stageCarLeftImg.src = rec.primary.img;
-      stageCarLeftImg.alt = rec.primary.name;
-      stageCarRightImg.src = rec.compare.img;
-      stageCarRightImg.alt = rec.compare.name;
+    if (vehicleStageCars) {
+      vehicleStageCars.dataset.angle = viewAngle;
+    }
+
+    const applyCarToSlot = (visualEl, imgEl, car, targetDirection) => {
+      if (!imgEl || !car) return;
+      const isSide = viewAngle === 'side';
+      const src = isSide ? car.side : car.threeQuarter;
+      const naturalFacing = isSide ? car.sideFacing : car.defaultFacing;
+      const shouldFlip = naturalFacing !== targetDirection;
+      const normScale = isSide ? (car.normalizeScale?.side ?? 1) : (car.normalizeScale?.threeQuarter ?? 1);
+      const shiftY = isSide ? (car.shiftY?.side ?? '0%') : (car.shiftY?.threeQuarter ?? '0%');
+
+      imgEl.src = src;
+      imgEl.alt = car.name;
+      imgEl.dataset.flip = String(shouldFlip);
+      if (visualEl) {
+        visualEl.style.setProperty('--car-scale', String(normScale));
+        visualEl.style.setProperty('--car-shift-y', shiftY);
+      }
+    };
+
+    const applyTarget = () => {
+      if (slot === 'both' || slot === 'left') {
+        applyCarToSlot(stageCarLeftVisual, stageCarLeftImg, rec.primary, 'left');
+      }
+      if (slot === 'both' || slot === 'right') {
+        applyCarToSlot(stageCarRightVisual, stageCarRightImg, rec.compare, 'right');
+      }
+      renderDropdownOptions(primarySelectMenu, leftCarId, (id) => {
+        leftCarId = id;
+        setDropdownState('primary', false);
+        renderRecommendation(true, 'left');
+      });
+      renderDropdownOptions(compareSelectMenu, rightCarId, (id) => {
+        rightCarId = id;
+        setDropdownState('compare', false);
+        renderRecommendation(true, 'right');
+      });
     };
 
     if (!animate) {
-      applyImages();
+      applyTarget();
       return;
     }
 
     clearTimeout(carSwapTimer);
-    stageCarLeft.classList.add('is-switching');
-    stageCarRight.classList.add('is-switching');
+    if (slot === 'both' || slot === 'left') stageCarLeft.classList.add('is-switching');
+    if (slot === 'both' || slot === 'right') stageCarRight.classList.add('is-switching');
 
     carSwapTimer = setTimeout(() => {
-      applyImages();
+      applyTarget();
       requestAnimationFrame(() => {
         stageCarLeft.classList.remove('is-switching');
         stageCarRight.classList.remove('is-switching');
@@ -206,7 +319,75 @@
     }, 180);
   };
 
-  renderRecommendation(false);
+  // 각도 전환 토글 (정측면 보기 <-> 측면 보기)
+  angleToggleBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextAngle = btn.dataset.angle;
+      if (!nextAngle || nextAngle === viewAngle) return;
+      viewAngle = nextAngle;
+      angleToggleBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      renderRecommendation(true, 'both');
+    });
+  });
+
+  window.addEventListener('resize', () => renderRecommendation(false, 'both'), { passive: true });
+
+  // 좌·우 공통 드롭다운 렌더러
+  function renderDropdownOptions(menuEl, selectedId, onSelect) {
+    if (!menuEl) return;
+    menuEl.innerHTML = '';
+    VEHICLE_DATA.forEach((car) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `compare-select-option${car.id === selectedId ? ' is-active' : ''}`;
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', String(car.id === selectedId));
+      btn.textContent = car.name;
+      btn.addEventListener('click', () => onSelect(car.id));
+      li.appendChild(btn);
+      menuEl.appendChild(li);
+    });
+  }
+
+  const setDropdownState = (which, open) => {
+    const trigger = which === 'primary' ? primarySelectTrigger : compareSelectTrigger;
+    const menu = which === 'primary' ? primarySelectMenu : compareSelectMenu;
+    if (!trigger || !menu) return;
+    trigger.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+  };
+
+  if (primarySelectTrigger) {
+    primarySelectTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = primarySelectTrigger.getAttribute('aria-expanded') === 'true';
+      setDropdownState('compare', false);
+      setDropdownState('primary', !isOpen);
+    });
+  }
+
+  if (compareSelectTrigger) {
+    compareSelectTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = compareSelectTrigger.getAttribute('aria-expanded') === 'true';
+      setDropdownState('primary', false);
+      setDropdownState('compare', !isOpen);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const pWrap = document.getElementById('primarySelectWrap');
+    const cWrap = document.getElementById('compareSelectWrap');
+    if (pWrap && !pWrap.contains(e.target)) setDropdownState('primary', false);
+    if (cWrap && !cWrap.contains(e.target)) setDropdownState('compare', false);
+  });
+
+  renderRecommendation(false, 'both');
 
   document.querySelectorAll('.filter-group').forEach((group) => {
     const key = group.dataset.filterKey;
@@ -216,7 +397,8 @@
         btns.forEach((b) => b.classList.remove('is-active'));
         btn.classList.add('is-active');
         filterState[key] = btn.dataset.value;
-        renderRecommendation();
+        resolveByFilters();
+        renderRecommendation(true, 'both');
       });
     });
   });
@@ -249,7 +431,8 @@
             });
           }
         });
-        renderRecommendation();
+        resolveByFilters();
+        renderRecommendation(true);
       }
       setDrawer(false);
       const vehicleSec = document.getElementById('vehicle');
@@ -278,9 +461,11 @@
       const rec = getCurrentRecommendation();
       compareGrid.innerHTML = [rec.primary, rec.compare]
         .map(
-          (car, idx) => `
+          (car, idx) => {
+            const imgSrc = viewAngle === 'side' ? car.side : car.threeQuarter;
+            return `
           <div class="compare-box">
-            ${car.img ? `<img src="${car.img}" alt="${car.name}" class="compare-box__img" />` : ''}
+            ${imgSrc ? `<img src="${imgSrc}" alt="${car.name}" class="compare-box__img" />` : ''}
             <h4>${idx === 0 ? '선택 차량' : '비교 추천 차량'} · ${car.name}</h4>
             <ul>
               <li><strong>특징:</strong> ${car.meta}</li>
@@ -288,7 +473,8 @@
               <li><strong>최고 출력:</strong> ${car.power}</li>
               <li><strong>구동 방식:</strong> ${car.drive}</li>
             </ul>
-          </div>`
+          </div>`;
+          }
         )
         .join('');
     }
@@ -309,6 +495,29 @@
       if (typeof setInquiryModal === 'function') setInquiryModal(false);
     }
   });
+
+  // 2-1. Section 02: 브랜드 스토리 스크롤 트리거 스태거 등장 (뷰포트 20% 재진입 시마다 반복 재생)
+  const brandSection = document.getElementById('brand');
+  if (brandSection) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      brandSection.classList.add('is_visible');
+    } else {
+      const handleBrandIntersect = (entries) => {
+        entries.forEach((entry) => {
+          if (entry.intersectionRatio >= 0.2) {
+            brandSection.classList.add('is_visible');
+          } else if (!entry.isIntersecting) {
+            brandSection.classList.remove('is_visible');
+          }
+        });
+      };
+      const brandRevealObserver = new IntersectionObserver(handleBrandIntersect, {
+        threshold: [0, 0.2],
+      });
+      brandRevealObserver.observe(brandSection);
+    }
+  }
 
   // 3. Section 03: 오너십 카드 호버/클릭 확장
   const ownershipCards = document.querySelectorAll('#ownershipAccordion .ownership-card');
@@ -587,4 +796,238 @@
     consultForm.reset();
     selectInquiryType('차량 관련 문의');
   });
+
+  // ------------------------------------------------------------------
+  // 8. 브랜드 스토리 섹션 금빛 입자(Dust Particles) 초경량 스프라이트 캔버스
+  // ------------------------------------------------------------------
+  const initBrandParticles = () => {
+    const brandSection = document.getElementById('brand');
+    const brandParticlesCanvas = document.getElementById('brand_particles_canvas');
+    if (!brandSection || !brandParticlesCanvas) return;
+
+    const ctx = brandParticlesCanvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+
+    const TOTAL_PARTICLES = 80;
+    const BOKEH_COUNT = 26;
+    const BEAM_RATIO = 0.8; // 전체 80%를 대각선 빛줄기 통로에 집중 배치
+    const SPRITE_SIZE = 32;
+
+    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    let animationFrameId = null;
+    let isBrandInView = false;
+    const particles = [];
+
+    // 오프스크린 32x32 스프라이트 텍스처 1회 사전 렌더링 (shadowBlur/그라데이션 프레임 연산 제거)
+    const createParticleSprite = (coreColor, midColor, outerColor, coreStop) => {
+      const spriteCanvas = document.createElement('canvas');
+      spriteCanvas.width = SPRITE_SIZE;
+      spriteCanvas.height = SPRITE_SIZE;
+      const spriteCtx = spriteCanvas.getContext('2d');
+      if (!spriteCtx) return spriteCanvas;
+
+      const half = SPRITE_SIZE / 2;
+      const grad = spriteCtx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, coreColor);
+      grad.addColorStop(coreStop, midColor);
+      grad.addColorStop(0.72, outerColor);
+      grad.addColorStop(1, 'rgba(255, 210, 120, 0)');
+      spriteCtx.fillStyle = grad;
+      spriteCtx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+      return spriteCanvas;
+    };
+
+    const bokehSprite = createParticleSprite(
+      '#FFFDF7',
+      'rgba(255, 224, 152, 0.72)',
+      'rgba(255, 210, 120, 0.22)',
+      0.34
+    );
+    const sparkleGoldSprite = createParticleSprite(
+      '#FFFFFF',
+      'rgba(255, 230, 168, 0.85)',
+      'rgba(255, 210, 125, 0.25)',
+      0.24
+    );
+    const sparkleIvorySprite = createParticleSprite(
+      '#FFFDF7',
+      'rgba(255, 244, 216, 0.82)',
+      'rgba(255, 218, 145, 0.2)',
+      0.22
+    );
+
+    const getBeamBaseX = (yRatio, laneOffset) => {
+      const centerAtTop = canvasWidth * 0.27;
+      const centerAtBottom = canvasWidth * 0.62;
+      const corridorWidth = canvasWidth * (0.22 + yRatio * 0.16);
+      const center = centerAtTop + (centerAtBottom - centerAtTop) * yRatio;
+      return center + laneOffset * corridorWidth;
+    };
+
+    const resetParticlePosition = (p, isInitialSpawn) => {
+      if (p.isInBeam) {
+        p.laneOffset = (Math.random() - 0.5) * 1.15;
+        p.baseY = isInitialSpawn
+          ? Math.random() * canvasHeight
+          : -16 - Math.random() * 36;
+        p.baseX = getBeamBaseX(Math.max(0, p.baseY) / Math.max(1, canvasHeight), p.laneOffset);
+      } else if (isInitialSpawn) {
+        p.baseX = Math.random() * canvasWidth;
+        p.baseY = Math.random() * canvasHeight;
+      } else {
+        p.baseX = Math.random() * canvasWidth;
+        p.baseY = canvasHeight + 16 + Math.random() * 28;
+      }
+    };
+
+    const createParticle = (index) => {
+      const isBokeh = index < BOKEH_COUNT;
+      const isInBeam = Math.random() < BEAM_RATIO;
+      const speed = 0.2 + Math.random() * 0.28; // 0.20 ~ 0.48 px/frame (고요한 갤러리 먼지 부유 속도)
+
+      const beamAngle = Math.atan2(canvasHeight || 1080, (canvasWidth || 1920) * 0.35);
+      const vx = isInBeam ? Math.cos(beamAngle) * speed : (Math.random() - 0.5) * 0.14;
+      const vy = isInBeam ? Math.sin(beamAngle) * speed : -(0.14 + Math.random() * 0.2);
+
+      // 시각적 반지름 3px ~ 9px (글로우 여백 포함 스프라이트 출력 크기 8px ~ 22px)
+      const visualRadius = isBokeh
+        ? 5.5 + Math.random() * 3.5
+        : 3.0 + Math.random() * 3.0;
+      const drawSize = visualRadius * 2.4;
+
+      const particle = {
+        isInBeam,
+        sprite: isBokeh
+          ? bokehSprite
+          : (index % 2 === 0 ? sparkleGoldSprite : sparkleIvorySprite),
+        laneOffset: 0,
+        baseX: 0,
+        baseY: 0,
+        vx,
+        vy,
+        drawSize,
+        halfSize: drawSize * 0.5,
+        swayAmp: 16 + Math.random() * 18,
+        swaySpeed: 0.00038 + Math.random() * 0.00042,
+        swayPhase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.001 + Math.random() * 0.0014,
+        twinklePhase: Math.random() * Math.PI * 2,
+      };
+
+      resetParticlePosition(particle, true);
+      return particle;
+    };
+
+    const handleBrandCanvasResize = () => {
+      const rect = brandSection.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvasWidth = Math.max(1, Math.floor(rect.width));
+      canvasHeight = Math.max(1, Math.floor(rect.height));
+
+      brandParticlesCanvas.width = Math.floor(canvasWidth * dpr);
+      brandParticlesCanvas.height = Math.floor(canvasHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (particles.length === 0) {
+        for (let i = 0; i < TOTAL_PARTICLES; i += 1) {
+          particles.push(createParticle(i));
+        }
+      } else {
+        for (let i = 0; i < particles.length; i += 1) {
+          const p = particles[i];
+          if (p.baseX > canvasWidth + 60 || p.baseY > canvasHeight + 60) {
+            resetParticlePosition(p, true);
+          }
+        }
+      }
+    };
+
+    const drawParticlesFrame = (timestamp) => {
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = 0; i < particles.length; i += 1) {
+        const p = particles[i];
+
+        if (!isReducedMotion) {
+          p.baseX += p.vx;
+          p.baseY += p.vy;
+
+          if (p.isInBeam) {
+            if (p.baseY > canvasHeight + 24 || p.baseX > canvasWidth + 60) {
+              resetParticlePosition(p, false);
+            }
+          } else {
+            if (p.baseY < -24) {
+              p.baseY = canvasHeight + 16;
+              p.baseX = Math.random() * canvasWidth;
+            }
+            if (p.baseX < -40) p.baseX = canvasWidth + 32;
+            if (p.baseX > canvasWidth + 40) p.baseX = -32;
+          }
+        }
+
+        const drawX = p.baseX + Math.sin(timestamp * p.swaySpeed + p.swayPhase) * p.swayAmp;
+        const drawY = p.baseY;
+        const twinkle = 0.5 + 0.5 * Math.sin(timestamp * p.twinkleSpeed + p.twinklePhase);
+        ctx.globalAlpha = 0.08 + 0.92 * (twinkle * twinkle);
+        ctx.drawImage(p.sprite, drawX - p.halfSize, drawY - p.halfSize, p.drawSize, p.drawSize);
+      }
+
+      ctx.globalAlpha = 1;
+    };
+
+    const animateBrandParticles = (timestamp) => {
+      if (!isBrandInView) {
+        animationFrameId = null;
+        return;
+      }
+      drawParticlesFrame(timestamp);
+      animationFrameId = window.requestAnimationFrame(animateBrandParticles);
+    };
+
+    const startParticlesLoop = () => {
+      if (isReducedMotion) {
+        drawParticlesFrame(0);
+        return;
+      }
+      if (animationFrameId === null) {
+        animationFrameId = window.requestAnimationFrame(animateBrandParticles);
+      }
+    };
+
+    const stopParticlesLoop = () => {
+      if (animationFrameId !== null) {
+        window.cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    };
+
+    handleBrandCanvasResize();
+    window.addEventListener('resize', handleBrandCanvasResize, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      const particleObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            isBrandInView = entry.isIntersecting;
+            if (isBrandInView) {
+              startParticlesLoop();
+            } else {
+              stopParticlesLoop();
+            }
+          });
+        },
+        { threshold: 0.02 }
+      );
+      particleObserver.observe(brandSection);
+    } else {
+      isBrandInView = true;
+      startParticlesLoop();
+    }
+  };
+
+  initBrandParticles();
 })();
