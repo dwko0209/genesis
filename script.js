@@ -116,6 +116,16 @@
       sideFacing: 'left',
       normalizeScale: { threeQuarter: 1.095, side: 0.950 },
       shiftY: { threeQuarter: '18.68%', side: '23.03%' },
+      wheels: {
+        threeQuarter: [
+          { cx: 52.3, cy: 68.6, rx: 3.1, ry: 8.8 },
+          { cx: 81.8, cy: 59.4, rx: 2.1, ry: 6.0 },
+        ],
+        side: [
+          { cx: 21.7, cy: 64.8, rx: 3.9, ry: 6.9, outerRy: 10.2 },
+          { cx: 74.6, cy: 64.8, rx: 3.9, ry: 6.9, outerRy: 10.2 },
+        ],
+      },
       meta: '2.5 터보 가솔린 · 복합연비 10.6km/L',
       price: '5,890만 원~',
       power: '304마력',
@@ -130,6 +140,16 @@
       sideFacing: 'left',
       normalizeScale: { threeQuarter: 1.150, side: 0.920 },
       shiftY: { threeQuarter: '21.72%', side: '22.43%' },
+      wheels: {
+        threeQuarter: [
+          { cx: 47.9, cy: 66.6, rx: 3.1, ry: 8.5 },
+          { cx: 79.7, cy: 58.6, rx: 2.1, ry: 5.9 },
+        ],
+        side: [
+          { cx: 20.6, cy: 64.6, rx: 3.9, ry: 6.9, outerRy: 10.2 },
+          { cx: 75.6, cy: 64.6, rx: 3.9, ry: 6.9, outerRy: 10.2 },
+        ],
+      },
       meta: '최상위 쇼퍼드리븐 플래그십 세단',
       price: '9,540만 원~',
       power: '380마력',
@@ -144,6 +164,16 @@
       sideFacing: 'left',
       normalizeScale: { threeQuarter: 0.891, side: 0.900 },
       shiftY: { threeQuarter: '7.74%', side: '17.70%' },
+      wheels: {
+        threeQuarter: [
+          { cx: 50.8, cy: 71.2, rx: 3.6, ry: 10.2 },
+          { cx: 89.2, cy: 62.0, rx: 2.5, ry: 7.2 },
+        ],
+        side: [
+          { cx: 21.1, cy: 67.5, rx: 4.4, ry: 7.8, outerRy: 12.0 },
+          { cx: 77.6, cy: 67.5, rx: 4.4, ry: 7.8, outerRy: 12.0 },
+        ],
+      },
       meta: '부스트 모드 490마력 · 정숙한 전동화 SUV',
       price: '7,332만 원~',
       power: '490마력',
@@ -158,6 +188,16 @@
       sideFacing: 'left',
       normalizeScale: { threeQuarter: 0.947, side: 0.922 },
       shiftY: { threeQuarter: '10.71%', side: '18.38%' },
+      wheels: {
+        threeQuarter: [
+          { cx: 13.8, cy: 62.0, rx: 2.5, ry: 7.4 },
+          { cx: 49.3, cy: 71.2, rx: 3.7, ry: 10.3 },
+        ],
+        side: [
+          { cx: 21.5, cy: 67.6, rx: 4.3, ry: 7.6, outerRy: 11.6 },
+          { cx: 75.6, cy: 67.6, rx: 4.3, ry: 7.6, outerRy: 11.6 },
+        ],
+      },
       meta: '초대형 전동화 플래그십 SUV',
       price: '예정',
       power: '듀얼 모터 AWD',
@@ -172,6 +212,16 @@
       sideFacing: 'right',
       normalizeScale: { threeQuarter: 0.911, side: 0.912 },
       shiftY: { threeQuarter: '8.15%', side: '15.68%' },
+      wheels: {
+        threeQuarter: [
+          { cx: 11.2, cy: 62.4, rx: 2.5, ry: 7.4 },
+          { cx: 51.4, cy: 73.8, rx: 3.8, ry: 10.4 },
+        ],
+        side: [
+          { cx: 20.8, cy: 68.8, rx: 4.6, ry: 8.2, outerRy: 12.6 },
+          { cx: 78.2, cy: 68.8, rx: 4.6, ry: 8.2, outerRy: 12.6 },
+        ],
+      },
       meta: 'E-GMP 전용 전기차 · 민첩한 도심 주행',
       price: '6,433만 원~',
       power: '228~490마력',
@@ -186,6 +236,16 @@
       sideFacing: 'right',
       normalizeScale: { threeQuarter: 1.062, side: 0.921 },
       shiftY: { threeQuarter: '17.00%', side: '18.23%' },
+      wheels: {
+        threeQuarter: [
+          { cx: 16.6, cy: 63.2, rx: 2.4, ry: 6.9 },
+          { cx: 48.1, cy: 69.8, rx: 3.3, ry: 9.2 },
+        ],
+        side: [
+          { cx: 22.0, cy: 67.5, rx: 4.3, ry: 7.6, outerRy: 11.8 },
+          { cx: 77.2, cy: 67.5, rx: 4.3, ry: 7.6, outerRy: 11.8 },
+        ],
+      },
       meta: '마그마 퍼포먼스 고성능 전동화 SUV',
       price: '예정',
       power: '고출력 듀얼 모터 AWD',
@@ -254,7 +314,33 @@
     }
   };
 
-  let carSwapTimer = null;
+  // 부드러운 차량 전환 (미세 수평 슬라이드 + 크로스페이드)
+  const SWITCH_EXIT_MS = 230;
+  const SWITCH_ENTER_MS = 460;
+  const isVehicleReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let carExitTimer = null;
+  let carEnterTimer = null;
+  let isTransitioning = false;
+  let pendingTransitionSlot = null;
+
+  const applyCarToSlot = (visualEl, imgEl, car, targetDirection) => {
+    if (!imgEl || !car) return;
+    const isSide = viewAngle === 'side';
+    const src = isSide ? car.side : car.threeQuarter;
+    const naturalFacing = isSide ? car.sideFacing : car.defaultFacing;
+    const shouldFlip = naturalFacing !== targetDirection;
+    const normScale = isSide ? (car.normalizeScale?.side ?? 1) : (car.normalizeScale?.threeQuarter ?? 1);
+    const shiftY = isSide ? (car.shiftY?.side ?? '0%') : (car.shiftY?.threeQuarter ?? '0%');
+
+    imgEl.src = src;
+    imgEl.alt = car.name;
+    imgEl.dataset.flip = String(shouldFlip);
+    if (visualEl) {
+      visualEl.style.setProperty('--car-scale', String(normScale));
+      visualEl.style.setProperty('--car-shift-y', shiftY);
+    }
+  };
+
   const renderRecommendation = (animate = true, slot = 'both') => {
     const rec = getCurrentRecommendation();
     primaryCarName.textContent = rec.primary.name;
@@ -264,29 +350,11 @@
       vehicleStageCars.dataset.angle = viewAngle;
     }
 
-    const applyCarToSlot = (visualEl, imgEl, car, targetDirection) => {
-      if (!imgEl || !car) return;
-      const isSide = viewAngle === 'side';
-      const src = isSide ? car.side : car.threeQuarter;
-      const naturalFacing = isSide ? car.sideFacing : car.defaultFacing;
-      const shouldFlip = naturalFacing !== targetDirection;
-      const normScale = isSide ? (car.normalizeScale?.side ?? 1) : (car.normalizeScale?.threeQuarter ?? 1);
-      const shiftY = isSide ? (car.shiftY?.side ?? '0%') : (car.shiftY?.threeQuarter ?? '0%');
-
-      imgEl.src = src;
-      imgEl.alt = car.name;
-      imgEl.dataset.flip = String(shouldFlip);
-      if (visualEl) {
-        visualEl.style.setProperty('--car-scale', String(normScale));
-        visualEl.style.setProperty('--car-shift-y', shiftY);
-      }
-    };
-
-    const applyTarget = () => {
-      if (slot === 'both' || slot === 'left') {
+    const applyTarget = (targetSlot = slot) => {
+      if (targetSlot === 'both' || targetSlot === 'left') {
         applyCarToSlot(stageCarLeftVisual, stageCarLeftImg, rec.primary, 'left');
       }
-      if (slot === 'both' || slot === 'right') {
+      if (targetSlot === 'both' || targetSlot === 'right') {
         applyCarToSlot(stageCarRightVisual, stageCarRightImg, rec.compare, 'right');
       }
       renderDropdownOptions(primarySelectMenu, leftCarId, (id) => {
@@ -301,22 +369,51 @@
       });
     };
 
-    if (!animate) {
-      applyTarget();
+    if (!animate || isVehicleReducedMotion) {
+      applyTarget(slot);
       return;
     }
 
-    clearTimeout(carSwapTimer);
-    if (slot === 'both' || slot === 'left') stageCarLeft.classList.add('is-switching');
-    if (slot === 'both' || slot === 'right') stageCarRight.classList.add('is-switching');
+    if (isTransitioning) {
+      pendingTransitionSlot = pendingTransitionSlot === 'both' || pendingTransitionSlot !== slot ? 'both' : slot;
+      return;
+    }
 
-    carSwapTimer = setTimeout(() => {
-      applyTarget();
-      requestAnimationFrame(() => {
-        stageCarLeft.classList.remove('is-switching');
-        stageCarRight.classList.remove('is-switching');
+    const targetCars = [];
+    if ((slot === 'both' || slot === 'left') && stageCarLeft) targetCars.push(stageCarLeft);
+    if ((slot === 'both' || slot === 'right') && stageCarRight) targetCars.push(stageCarRight);
+    if (targetCars.length === 0) {
+      applyTarget(slot);
+      return;
+    }
+
+    isTransitioning = true;
+    clearTimeout(carExitTimer);
+    clearTimeout(carEnterTimer);
+
+    targetCars.forEach((el) => {
+      el.classList.remove('is_switching_in_prep');
+      el.classList.add('is_switching_out');
+    });
+
+    carExitTimer = setTimeout(() => {
+      applyTarget(slot);
+      targetCars.forEach((el) => {
+        el.classList.remove('is_switching_out');
+        el.classList.add('is_switching_in_prep');
+        void el.offsetWidth;
+        el.classList.remove('is_switching_in_prep');
       });
-    }, 180);
+
+      carEnterTimer = setTimeout(() => {
+        isTransitioning = false;
+        if (pendingTransitionSlot) {
+          const nextSlot = pendingTransitionSlot;
+          pendingTransitionSlot = null;
+          renderRecommendation(true, nextSlot);
+        }
+      }, SWITCH_ENTER_MS);
+    }, SWITCH_EXIT_MS);
   };
 
   // 각도 전환 토글 (정측면 보기 <-> 측면 보기)
@@ -456,27 +553,77 @@
   const openCompareModal = document.getElementById('openCompareModal');
   const closeCompareModal = document.getElementById('closeCompareModal');
 
+  const handleCompareActionClick = (actionType, carName) => {
+    const cleanModel = carName.split('·')[0].trim();
+    setCompareModal(false);
+
+    const supportSec = document.getElementById('support');
+    const modelInput = document.getElementById('inputModel');
+    const contentInput = document.getElementById('inputContent');
+    const feedbackEl = document.getElementById('formFeedback');
+
+    if (modelInput) modelInput.value = cleanModel;
+
+    if (typeof selectInquiryType === 'function') {
+      selectInquiryType(actionType === 'quote' ? '구매 및 견적' : '차량 관련 문의');
+    }
+
+    if (contentInput) {
+      contentInput.value =
+        actionType === 'quote'
+          ? `[${cleanModel}] 견적 상담을 요청합니다.`
+          : `[${cleanModel}] 시승 신청을 희망합니다.`;
+    }
+
+    if (feedbackEl) {
+      feedbackEl.classList.add('is-success');
+      feedbackEl.textContent =
+        actionType === 'quote'
+          ? `${cleanModel} 견적내기 상담이 자동 선택되었습니다. 연락처를 입력해 주세요.`
+          : `${cleanModel} 시승신청 문의가 자동 선택되었습니다. 희망 일정을 입력해 주세요.`;
+    }
+
+    if (supportSec) {
+      supportSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (contentInput) {
+      setTimeout(() => contentInput.focus({ preventScroll: true }), 420);
+    }
+  };
+
   const setCompareModal = (open) => {
     if (open) {
       const rec = getCurrentRecommendation();
       compareGrid.innerHTML = [rec.primary, rec.compare]
-        .map(
-          (car, idx) => {
-            const imgSrc = viewAngle === 'side' ? car.side : car.threeQuarter;
-            return `
-          <div class="compare-box">
-            ${imgSrc ? `<img src="${imgSrc}" alt="${car.name}" class="compare-box__img" />` : ''}
-            <h4>${idx === 0 ? '선택 차량' : '비교 추천 차량'} · ${car.name}</h4>
-            <ul>
-              <li><strong>특징:</strong> ${car.meta}</li>
-              <li><strong>시작 가격:</strong> ${car.price}</li>
-              <li><strong>최고 출력:</strong> ${car.power}</li>
-              <li><strong>구동 방식:</strong> ${car.drive}</li>
-            </ul>
+        .map((car, idx) => {
+          const isRecommended = idx === 1;
+          const imgSrc = viewAngle === 'side' ? car.side : car.threeQuarter;
+          return `
+          <div class="compare-box${isRecommended ? ' is_recommended' : ''}">
+            ${isRecommended ? '<span class="compare_recommend_badge">추천</span>' : ''}
+            <div class="compare_box_body">
+              ${imgSrc ? `<img src="${imgSrc}" alt="${car.name}" class="compare-box__img" />` : ''}
+              <h4>${idx === 0 ? '선택 차량' : '비교 추천 차량'} · ${car.name}</h4>
+              <ul>
+                <li><strong>특징:</strong> ${car.meta}</li>
+                <li><strong>시작 가격:</strong> ${car.price}</li>
+                <li><strong>최고 출력:</strong> ${car.power}</li>
+                <li><strong>구동 방식:</strong> ${car.drive}</li>
+              </ul>
+            </div>
+            <div class="compare_card_actions">
+              <button type="button" class="compare_btn_quote" data-action="quote" data-car-name="${car.name}">견적내기</button>
+              <button type="button" class="compare_btn_testdrive" data-action="testdrive" data-car-name="${car.name}">시승신청</button>
+            </div>
           </div>`;
-          }
-        )
+        })
         .join('');
+
+      compareGrid.querySelectorAll('.compare_btn_quote, .compare_btn_testdrive').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          handleCompareActionClick(btn.dataset.action, btn.dataset.carName || '');
+        });
+      });
     }
     compareModal.classList.toggle('is-open', open);
     compareModal.setAttribute('aria-hidden', String(!open));
@@ -496,39 +643,173 @@
     }
   });
 
-  // 2-1. Section 02: 브랜드 스토리 스크롤 트리거 스태거 등장 (뷰포트 20% 재진입 시마다 반복 재생)
+  // 2-1. Section 01: 브랜드 스토리 3단계 스티키 시퀀스 (0~30% 배경무빙 → 30~65% 텍스트 → 65~100% 5카드 리빌 + 양방향 복원)
   const brandSection = document.getElementById('brand');
   if (brandSection) {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-      brandSection.classList.add('is_visible');
+    if (prefersReducedMotion) {
+      brandSection.classList.add('is_head_visible', 'is_cards_visible');
     } else {
-      const handleBrandIntersect = (entries) => {
-        entries.forEach((entry) => {
-          if (entry.intersectionRatio >= 0.2) {
-            brandSection.classList.add('is_visible');
-          } else if (!entry.isIntersecting) {
-            brandSection.classList.remove('is_visible');
-          }
-        });
+      let isBrandSeqTicking = false;
+
+      const updateBrandSequence = () => {
+        isBrandSeqTicking = false;
+        const rect = brandSection.getBoundingClientRect();
+        const scrollable = Math.max(1, brandSection.offsetHeight - window.innerHeight);
+        const p = Math.min(1, Math.max(0, -rect.top / scrollable));
+
+        brandSection.classList.toggle('is_head_visible', p >= 0.3);
+        brandSection.classList.toggle('is_cards_visible', p >= 0.65);
       };
-      const brandRevealObserver = new IntersectionObserver(handleBrandIntersect, {
-        threshold: [0, 0.2],
-      });
-      brandRevealObserver.observe(brandSection);
+
+      const handleBrandSequenceScroll = () => {
+        if (!isBrandSeqTicking) {
+          isBrandSeqTicking = true;
+          window.requestAnimationFrame(updateBrandSequence);
+        }
+      };
+
+      window.addEventListener('scroll', handleBrandSequenceScroll, { passive: true });
+      window.addEventListener('resize', handleBrandSequenceScroll, { passive: true });
+      updateBrandSequence();
     }
   }
 
-  // 3. Section 03: 오너십 카드 호버/클릭 확장
+  // 3. Section 03: 오너십 5단계 통합 스크롤 시퀀스 (풀이미지 → 텍스트등장 → 퇴장 → 아이보리 필인 → 타이틀/4열카드 리빌 + 양방향 복원)
+  const ownershipSection = document.getElementById('ownership');
+  const ownershipHeroScene = document.getElementById('ownership_hero_scene');
+  const ownershipHeroBgImg = document.getElementById('ownership_hero_bg_img');
+  const ownershipHeroTextScrim = document.getElementById('ownership_hero_text_scrim');
+  const ownershipHeroText = document.getElementById('ownership_hero_text');
+  const ownershipBody = document.getElementById('ownership_body');
+  const ownershipWatermarkWrap = document.getElementById('ownership_watermark_wrap');
+  const ownershipAccordion = document.getElementById('ownershipAccordion');
   const ownershipCards = document.querySelectorAll('#ownershipAccordion .ownership-card');
+
   const activateOwnership = (target) => {
     ownershipCards.forEach((card) => card.classList.toggle('is-active', card === target));
   };
+
+  const clearOwnershipActive = () => {
+    ownershipCards.forEach((card) => card.classList.remove('is-active'));
+  };
+
   ownershipCards.forEach((card) => {
     card.addEventListener('mouseenter', () => activateOwnership(card));
-    card.addEventListener('focus', () => activateOwnership(card));
-    card.addEventListener('click', () => activateOwnership(card));
+    card.addEventListener('mouseleave', () => clearOwnershipActive());
+    card.addEventListener('focusin', () => activateOwnership(card));
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      const isAlreadyActive = card.classList.contains('is-active');
+      if (isAlreadyActive) {
+        clearOwnershipActive();
+      } else {
+        activateOwnership(card);
+      }
+    });
   });
+
+  if (ownershipAccordion) {
+    ownershipAccordion.addEventListener('mouseleave', clearOwnershipActive);
+    ownershipAccordion.addEventListener('focusout', (e) => {
+      if (!ownershipAccordion.contains(e.relatedTarget)) {
+        clearOwnershipActive();
+      }
+    });
+  }
+
+  if (
+    ownershipSection &&
+    ownershipHeroScene &&
+    ownershipHeroText &&
+    ownershipBody &&
+    ownershipAccordion &&
+    ownershipCards.length > 0
+  ) {
+    const isOwnershipReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp01 = (v) => Math.min(1, Math.max(0, v));
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    if (isOwnershipReduced) {
+      if (ownershipWatermarkWrap) ownershipWatermarkWrap.style.setProperty('--fill-progress', '100%');
+      ownershipBody.classList.add('is_revealed');
+      ownershipAccordion.classList.add('is_revealed');
+    } else {
+      let isOwnershipScrollTicking = false;
+
+      const updateOwnershipSequence = () => {
+        isOwnershipScrollTicking = false;
+
+        const rect = ownershipSection.getBoundingClientRect();
+        const scrollable = Math.max(1, ownershipSection.offsetHeight - window.innerHeight);
+        const p = clamp01(-rect.top / scrollable);
+
+        // 1단계 (0.00 ~ 0.14): 풀스크린 이미지 단독 노출 (텍스트 숨김)
+        // 2단계 (0.14 ~ 0.34): 메인 텍스트 페이드인 (0.14 ~ 0.26 등장, 0.26 ~ 0.34 유지)
+        const textInT = easeOutCubic(clamp01((p - 0.14) / 0.12));
+
+        // 3단계 (0.34 ~ 0.50): 메인 이미지 & 텍스트 함께 퇴장 + 웜 아이보리 전환
+        const exitT = easeInOutCubic(clamp01((p - 0.34) / 0.16));
+
+        const heroSceneOpacity = 1 - exitT;
+        ownershipHeroScene.style.opacity = heroSceneOpacity.toFixed(3);
+        ownershipHeroScene.style.pointerEvents = exitT < 0.5 ? 'auto' : 'none';
+
+        if (ownershipHeroBgImg) {
+          const bgScale = 1 + 0.04 * exitT;
+          ownershipHeroBgImg.style.transform = `scale(${bgScale.toFixed(4)})`;
+        }
+
+        if (ownershipHeroTextScrim) {
+          const scrimOpacity = 0.22 + 0.78 * textInT;
+          ownershipHeroTextScrim.style.opacity = scrimOpacity.toFixed(3);
+        }
+
+        const heroTextOpacity = textInT * (1 - exitT);
+        const heroTextY = 26 * (1 - textInT) - 24 * exitT;
+        ownershipHeroText.style.opacity = heroTextOpacity.toFixed(3);
+        ownershipHeroText.style.transform = `translate3d(0, ${heroTextY.toFixed(2)}px, 0)`;
+
+        // 4단계 (0.50 ~ 0.76): 웜 아이보리 배경 진입 & GENESIS OWNERSHIP 좌->우 컬러 필인
+        ownershipBody.style.opacity = exitT.toFixed(3);
+        ownershipBody.style.pointerEvents = exitT >= 0.5 ? 'auto' : 'none';
+
+        const fillPercent = clamp01((p - 0.5) / 0.26) * 100;
+        if (ownershipWatermarkWrap) {
+          ownershipWatermarkWrap.style.setProperty('--fill-progress', `${fillPercent.toFixed(2)}%`);
+        }
+
+        // 5단계 (0.76 ~ 1.00): 컬러 필인 완료 -> 타이틀 페이드업 + 4열 카드 클립 패스 커튼 리빌 + 차등 패럴랙스
+        const shouldReveal = p >= 0.76;
+        ownershipBody.classList.toggle('is_revealed', shouldReveal);
+        ownershipAccordion.classList.toggle('is_revealed', shouldReveal);
+        if (!shouldReveal) {
+          clearOwnershipActive();
+        }
+
+        const parallaxNorm = shouldReveal ? clamp01((p - 0.76) / 0.24) * 2 - 1 : -1;
+        ownershipCards.forEach((card) => {
+          const parallaxEl = card.querySelector('.ownership_card_parallax');
+          if (!parallaxEl) return;
+          const speed = Number(card.dataset.parallaxSpeed || 14);
+          const offsetY = parallaxNorm * speed;
+          parallaxEl.style.transform = `translate3d(0, ${offsetY.toFixed(2)}px, 0)`;
+        });
+      };
+
+      const handleOwnershipSequenceScroll = () => {
+        if (!isOwnershipScrollTicking) {
+          isOwnershipScrollTicking = true;
+          window.requestAnimationFrame(updateOwnershipSequence);
+        }
+      };
+
+      window.addEventListener('scroll', handleOwnershipSequenceScroll, { passive: true });
+      window.addEventListener('resize', handleOwnershipSequenceScroll, { passive: true });
+      updateOwnershipSequence();
+    }
+  }
 
   // 4. Section 03(멤버십): 4대 카테고리 탭 인터랙션
   const membershipData = {
@@ -921,7 +1202,8 @@
     };
 
     const handleBrandCanvasResize = () => {
-      const rect = brandSection.getBoundingClientRect();
+      const viewportEl = document.getElementById('brand_sticky_viewport') || brandSection;
+      const rect = viewportEl.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvasWidth = Math.max(1, Math.floor(rect.width));
       canvasHeight = Math.max(1, Math.floor(rect.height));

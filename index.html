@@ -17,7 +17,7 @@
     <div class="nav-drawer__main">
       <div class="nav-drawer__header">
         <a href="#hero" class="brand-logo-box" aria-label="GENESIS 홈">
-          <img src="./assets/images/genesis_logo_header.png" alt="GENESIS" class="genesis-logo-img" />
+          <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img" />
         </a>
         <button type="button" class="drawer-close" id="drawerClose" aria-label="메뉴 닫기">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -139,7 +139,7 @@
           <img src="./assets/images/icon_hamburger.svg" alt="" width="28" height="19" />
         </button>
         <a href="#hero" class="brand-logo-box" aria-label="GENESIS 홈">
-          <img src="./assets/images/genesis_logo_header.png" alt="GENESIS" class="genesis-logo-img" />
+          <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img" />
         </a>
       </div>
 
@@ -155,12 +155,22 @@
   <section id="hero" class="hero-track" aria-label="대표 모델 히어로">
     <div class="hero-sticky" id="heroSticky">
 
-      <!-- 3개 히어로 슬라이드: GV80 -> GV60 -> GV90 -->
+      <!-- 3개 히어로 슬라이드: GV80 -> GV60 -> GV90 (고화질 MP4 배경 비디오) -->
       <div class="hero-slides">
         <article class="hero-slide is-active" data-hero-index="0" style="opacity: 1;">
           <div class="hero__bg" aria-hidden="true">
-            <div class="hero__car-photo hero__car-photo--gv80"></div>
+            <video
+              class="hero_bg_video"
+              src="./assets/images/hero_gv80_bg.mp4"
+              poster="./assets/images/hero_gv80_bg.png"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="auto"
+            ></video>
             <div class="hero__gradient"></div>
+            <div class="hero_corner_mask"></div>
           </div>
           <div class="container hero__content">
             <p class="hero__eyebrow">GENESIS</p>
@@ -176,8 +186,18 @@
 
         <article class="hero-slide" data-hero-index="1" style="opacity: 0;">
           <div class="hero__bg" aria-hidden="true">
-            <div class="hero__car-photo hero__car-photo--gv60"></div>
+            <video
+              class="hero_bg_video hero_bg_video--gv60"
+              src="./assets/images/hero_gv60_bg.mp4"
+              poster="./assets/images/hero_gv60_bg.png"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="auto"
+            ></video>
             <div class="hero__gradient"></div>
+            <div class="hero_corner_mask"></div>
           </div>
           <div class="container hero__content">
             <p class="hero__eyebrow">GENESIS</p>
@@ -193,8 +213,18 @@
 
         <article class="hero-slide" data-hero-index="2" style="opacity: 0;">
           <div class="hero__bg" aria-hidden="true">
-            <div class="hero__car-photo hero__car-photo--gv90"></div>
+            <video
+              class="hero_bg_video"
+              src="./assets/images/hero_gv90_bg.mp4"
+              poster="./assets/images/hero_gv90_bg.png"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="auto"
+            ></video>
             <div class="hero__gradient"></div>
+            <div class="hero_corner_mask"></div>
           </div>
           <div class="container hero__content">
             <p class="hero__eyebrow">GENESIS</p>
@@ -237,31 +267,32 @@
   </section>
 
   <main>
-    <!-- ==================== SECTION 01: 브랜드 스토리 ==================== -->
+    <!-- ==================== SECTION 01: 브랜드 스토리 (340vh 3단계 스티키 시퀀스) ==================== -->
     <section id="brand" class="section section--brand">
-      <img
-        src="./assets/images/sec02_brand_bg.jpg?v=1"
-        alt=""
-        class="brand_bg_img"
-        decoding="async"
-        aria-hidden="true"
-      />
-      <div class="brand_light_rays" aria-hidden="true">
-        <div class="brand_light_ray brand_light_ray_1"></div>
-        <div class="brand_light_ray brand_light_ray_2"></div>
-        <div class="brand_light_ray brand_light_ray_3"></div>
-        <div class="brand_floor_pool"></div>
-      </div>
-      <canvas id="brand_particles_canvas" class="brand_particles_canvas" aria-hidden="true"></canvas>
-      <div class="section_edge_fade_top" aria-hidden="true"></div>
-      <div class="section_edge_fade_bottom" aria-hidden="true"></div>
-
-      <div class="container brand__inner">
-        <div class="section-head brand_reveal_item" style="--reveal-delay: 0ms;">
-          <p class="section-head__eyebrow">GENESIS Brand Story</p>
-          <h2 class="section-head__title">브랜드의 철학, 당신의 일상에 가치를 더하다</h2>
-          <p class="section-head__desc">제네시스가 추구하는 디자인과 혁신, 그 안에 담긴 특별한 이야기.</p>
+      <div class="brand_sticky_viewport" id="brand_sticky_viewport">
+        <img
+          src="./assets/images/sec02_brand_bg.jpg?v=1"
+          alt=""
+          class="brand_bg_img"
+          decoding="async"
+          aria-hidden="true"
+        />
+        <div class="brand_light_rays" aria-hidden="true">
+          <div class="brand_light_ray brand_light_ray_1"></div>
+          <div class="brand_light_ray brand_light_ray_2"></div>
+          <div class="brand_light_ray brand_light_ray_3"></div>
+          <div class="brand_floor_pool"></div>
         </div>
+        <canvas id="brand_particles_canvas" class="brand_particles_canvas" aria-hidden="true"></canvas>
+        <div class="section_edge_fade_top" aria-hidden="true"></div>
+        <div class="section_edge_fade_bottom" aria-hidden="true"></div>
+
+        <div class="container brand__inner">
+          <div class="section-head brand_head_reveal">
+            <p class="section-head__eyebrow">GENESIS Brand Story</p>
+            <h2 class="section-head__title">브랜드의 철학, 당신의 일상에 가치를 더하다</h2>
+            <p class="section-head__desc">제네시스가 추구하는 디자인과 혁신, 그 안에 담긴 특별한 이야기.</p>
+          </div>
 
         <!-- 피그마 5카드 벤토: 제목 좌상단 / 자세히 보기 우하단 + 스태거 등장 -->
         <div class="brand-bento">
@@ -326,6 +357,7 @@
           </article>
         </div>
       </div>
+      </div>
     </section>
 
     <!-- ==================== SECTION 02: 차량 추천 ==================== -->
@@ -348,16 +380,20 @@
           <button type="button" class="angle-toggle-btn" role="tab" aria-selected="false" data-angle="side">측면 보기</button>
         </div>
 
-        <!-- 분리된 좌·우 차량 스테이지 슬롯 (flex items-end justify-between 동일 수평 접지선) -->
+        <!-- 분리된 좌·우 차량 스테이지 슬롯 (동일 전장·동일 수평 접지선 + 자연스러운 차량 전환) -->
         <div class="vehicle-stage-cars" id="vehicleStageCars" data-angle="threeQuarter" aria-live="polite">
           <div class="stage-car stage-car--left" id="stage-car-left">
-            <div class="stage-car__visual" id="stageCarLeftVisual">
-              <img src="./assets/images/gv70-left.png?v=2" alt="Electrified GV70 · 전동화 SUV" class="stage-car__img" id="stageCarLeftImg" />
+            <div class="stage_car_motion" id="stageCarLeftMotion">
+              <div class="stage-car__visual" id="stageCarLeftVisual">
+                <img src="./assets/images/gv70-left.png?v=2" alt="Electrified GV70 · 전동화 SUV" class="stage-car__img" id="stageCarLeftImg" data-flip="false" />
+              </div>
             </div>
           </div>
           <div class="stage-car stage-car--right" id="stage-car-right">
-            <div class="stage-car__visual" id="stageCarRightVisual">
-              <img src="./assets/images/gv60-right.png" alt="GV60 · 럭셔리 전기 SUV" class="stage-car__img" id="stageCarRightImg" />
+            <div class="stage_car_motion" id="stageCarRightMotion">
+              <div class="stage-car__visual" id="stageCarRightVisual">
+                <img src="./assets/images/gv60-right.png" alt="GV60 · 럭셔리 전기 SUV" class="stage-car__img" id="stageCarRightImg" data-flip="false" />
+              </div>
             </div>
           </div>
         </div>
@@ -434,79 +470,105 @@
       </div>
     </section>
 
-    <!-- ==================== SECTION 03: 오너십 ==================== -->
-    <section id="ownership" class="section section--ownership">
-      <div class="ownership-banner">
-        <div class="section_edge_fade_top" aria-hidden="true"></div>
-        <div class="container">
-          <div class="section-head">
-            <p class="section-head__eyebrow">GENESIS Ownership</p>
-            <h2 class="section-head__title">일상을 완성하는 제네시스만의 특별한 케어</h2>
-            <p class="section-head__desc">차량 관리부터 멤버십 혜택까지 소유하는 모든 순간을 특별하고 편리하게</p>
+    <!-- ==================== SECTION 03: 오너십 (480vh 5단계 통합 스크롤 시퀀스) ==================== -->
+    <section id="ownership" class="section section--ownership ownership_master_track">
+      <div class="ownership_master_viewport" id="ownership_master_viewport">
+        <!-- 1~3단계: sec03_ownership_banner_bg.png 풀스크린 노출 → 메인 텍스트 등장 → 함께 퇴장 -->
+        <div class="ownership_hero_scene" id="ownership_hero_scene">
+          <img
+            src="./assets/images/sec03_ownership_banner_bg.png"
+            alt=""
+            class="ownership_hero_bg_img"
+            id="ownership_hero_bg_img"
+            aria-hidden="true"
+          />
+          <div class="ownership_hero_text_scrim" id="ownership_hero_text_scrim" aria-hidden="true"></div>
+          <div class="section_edge_fade_top" aria-hidden="true"></div>
+          <div class="ownership_hero_text" id="ownership_hero_text">
+            <div class="section-head">
+              <p class="section-head__eyebrow">GENESIS Ownership</p>
+              <h2 class="section-head__title">일상을 완성하는 제네시스만의 특별한 케어</h2>
+              <p class="section-head__desc">차량 관리부터 멤버십 혜택까지 소유하는 모든 순간을 특별하고 편리하게</p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="ownership-body">
-        <div class="ownership-wrap">
-          <div class="ownership-subhead">
-            <h3>제네시스와 함께하는 특별한 오너십</h3>
-            <a href="#service" class="ownership-all-link">제네시스 오너십 전체 보기 →</a>
+        <!-- 4~5단계: 웜 아이보리 전환 + GENESIS OWNERSHIP 좌->우 필인 → 타이틀 & 4열 카드 커튼 리빌 -->
+        <div class="ownership-body ownership_ivory_scene" id="ownership_body">
+          <div class="ownership_ivory_bg" aria-hidden="true">
+            <div class="ownership_watermark_wrap" id="ownership_watermark_wrap" style="--fill-progress: 0%;">
+              <span class="ownership_watermark_typo ownership_watermark_base">GENESIS OWNERSHIP</span>
+              <span class="ownership_watermark_typo ownership_watermark_fill" aria-hidden="true">GENESIS OWNERSHIP</span>
+            </div>
           </div>
 
-          <!-- 피그마 원본: 여백 없는 4열 밀착 직사각형 카드, 상단 중앙 번호+제목 -->
-          <div class="ownership-accordion" id="ownershipAccordion">
-            <article class="ownership-card" tabindex="0">
-              <div class="ownership-card__bg ownership-card__bg--1"></div>
-              <div class="ownership-card__overlay"></div>
-              <div class="ownership-card__top">
-                <span class="ownership-card__num">01</span>
-                <h4 class="ownership-card__title">차량 상태 관리</h4>
-              </div>
-              <div class="ownership-card__detail">
-                <p>차량 상태를 꼼꼼하게 확인하고 관리해<br />매일의 드라이빙을 더욱 안전하게 시작하세요.</p>
-                <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
-              </div>
-            </article>
+          <div class="ownership-wrap">
+            <div class="ownership-subhead" id="ownership_subhead">
+              <h3>제네시스와 함께하는 특별한 오너십</h3>
+              <a href="#service" class="ownership-all-link">제네시스 오너십 전체 보기 →</a>
+            </div>
 
-            <article class="ownership-card" tabindex="0">
-              <div class="ownership-card__bg ownership-card__bg--2"></div>
-              <div class="ownership-card__overlay"></div>
-              <div class="ownership-card__top">
-                <span class="ownership-card__num">02</span>
-                <h4 class="ownership-card__title">차량 정비 서비스</h4>
-              </div>
-              <div class="ownership-card__detail">
-                <p>전문 테크니션의 세심한 점검과 정비로<br />언제나 최상의 드라이빙 컨디션을 유지하세요.</p>
-                <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
-              </div>
-            </article>
+            <div class="ownership-accordion" id="ownershipAccordion">
+              <article class="ownership-card" data-card-index="0" data-parallax-speed="18" style="--reveal-delay: 0.08s;" tabindex="0">
+                <div class="ownership_card_parallax">
+                  <div class="ownership-card__bg ownership-card__bg--1"></div>
+                </div>
+                <div class="ownership-card__overlay"></div>
+                <div class="ownership-card__top">
+                  <span class="ownership-card__num">01</span>
+                  <h4 class="ownership-card__title">차량 상태 관리</h4>
+                </div>
+                <div class="ownership-card__detail">
+                  <p>차량 상태를 꼼꼼하게 확인하고 관리해<br />매일의 드라이빙을 더욱 안전하게 시작하세요.</p>
+                  <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
+                </div>
+              </article>
 
-            <article class="ownership-card" tabindex="0">
-              <div class="ownership-card__bg ownership-card__bg--3"></div>
-              <div class="ownership-card__overlay"></div>
-              <div class="ownership-card__top">
-                <span class="ownership-card__num">03</span>
-                <h4 class="ownership-card__title">정비 예약 서비스</h4>
-              </div>
-              <div class="ownership-card__detail">
-                <p>원하는 날짜와 시간을 선택해<br />편리하게 정비 서비스를 예약하세요.</p>
-                <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
-              </div>
-            </article>
+              <article class="ownership-card" data-card-index="1" data-parallax-speed="-14" style="--reveal-delay: 0.18s;" tabindex="0">
+                <div class="ownership_card_parallax">
+                  <div class="ownership-card__bg ownership-card__bg--2"></div>
+                </div>
+                <div class="ownership-card__overlay"></div>
+                <div class="ownership-card__top">
+                  <span class="ownership-card__num">02</span>
+                  <h4 class="ownership-card__title">차량 정비 서비스</h4>
+                </div>
+                <div class="ownership-card__detail">
+                  <p>전문 테크니션의 세심한 점검과 정비로<br />언제나 최상의 드라이빙 컨디션을 유지하세요.</p>
+                  <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
+                </div>
+              </article>
 
-            <article class="ownership-card" tabindex="0">
-              <div class="ownership-card__bg ownership-card__bg--4"></div>
-              <div class="ownership-card__overlay"></div>
-              <div class="ownership-card__top">
-                <span class="ownership-card__num">04</span>
-                <h4 class="ownership-card__title">디지털 서비스</h4>
-              </div>
-              <div class="ownership-card__detail">
-                <p>차량과 일상을 스마트하게 연결하는<br />다양한 디지털 서비스를 경험해 보세요.</p>
-                <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
-              </div>
-            </article>
+              <article class="ownership-card" data-card-index="2" data-parallax-speed="16" style="--reveal-delay: 0.28s;" tabindex="0">
+                <div class="ownership_card_parallax">
+                  <div class="ownership-card__bg ownership-card__bg--3"></div>
+                </div>
+                <div class="ownership-card__overlay"></div>
+                <div class="ownership-card__top">
+                  <span class="ownership-card__num">03</span>
+                  <h4 class="ownership-card__title">정비 예약 서비스</h4>
+                </div>
+                <div class="ownership-card__detail">
+                  <p>원하는 날짜와 시간을 선택해<br />편리하게 정비 서비스를 예약하세요.</p>
+                  <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
+                </div>
+              </article>
+
+              <article class="ownership-card" data-card-index="3" data-parallax-speed="-18" style="--reveal-delay: 0.38s;" tabindex="0">
+                <div class="ownership_card_parallax">
+                  <div class="ownership-card__bg ownership-card__bg--4"></div>
+                </div>
+                <div class="ownership-card__overlay"></div>
+                <div class="ownership-card__top">
+                  <span class="ownership-card__num">04</span>
+                  <h4 class="ownership-card__title">디지털 서비스</h4>
+                </div>
+                <div class="ownership-card__detail">
+                  <p>차량과 일상을 스마트하게 연결하는<br />다양한 디지털 서비스를 경험해 보세요.</p>
+                  <a href="#support" class="ownership-card__btn">자세히 보기 &nbsp;→</a>
+                </div>
+              </article>
+            </div>
           </div>
         </div>
       </div>
@@ -820,7 +882,7 @@
         </div>
 
         <div class="footer-logo-box">
-          <img src="./assets/images/genesis_logo_header.png" alt="GENESIS" class="genesis-logo-img genesis-logo-img--footer" />
+          <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img genesis-logo-img--footer" />
         </div>
       </div>
 
