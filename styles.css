@@ -1527,10 +1527,10 @@ textarea {
   transform: translateX(6px);
 }
 
-/* ==================== SECTION 03: 오너십 (480vh 5단계 통합 스크롤 시퀀스) ==================== */
+/* ==================== SECTION 03: 오너십 (380vh GPU 가속 양방향 풀스크린 시퀀스) ==================== */
 .section--ownership {
   position: relative;
-  height: 480vh;
+  height: 380vh;
   background-color: #0b0b0c;
   color: var(--text-dark-body);
 }
@@ -1608,26 +1608,21 @@ textarea {
   }
 }
 
-/* 4~5단계: 웜 아이보리 전환 + GENESIS OWNERSHIP 필인 → 중앙 4열 카드 → 풀스크린 확대 + 다크 오버레이 헤더 바 */
+/* 4~5단계: 웜 아이보리 전환 + GENESIS OWNERSHIP 필인 → 중앙 77vw 4열 카드 → GPU clip-path 풀스크린 확대 */
 .ownership-body.ownership_ivory_scene {
   position: absolute;
   inset: 0;
   height: 100%;
   width: 100%;
   overflow: hidden;
-  padding: clamp(144px, 15.3vh, 180px) 0 clamp(32px, 4vh, 52px);
+  padding: 0;
   background: linear-gradient(180deg, #f6f4f0 0%, #ede9e2 100%);
   display: flex;
   flex-direction: column;
   opacity: 0;
   pointer-events: none;
   z-index: 2;
-  transition: padding 1s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: opacity, padding;
-}
-
-.ownership-body.ownership_ivory_scene.is_fullscreen {
-  padding: 0;
+  will-change: opacity;
 }
 
 .ownership_ivory_bg {
@@ -1645,7 +1640,8 @@ textarea {
   pointer-events: none;
   user-select: none;
   opacity: 0;
-  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 .ownership_ivory_scene.is_watermark_visible .ownership_watermark_wrap {
@@ -1754,44 +1750,34 @@ textarea {
 }
 
 .ownership-wrap {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
   width: 100%;
-  max-width: var(--content-max);
   height: 100%;
-  margin: 0 auto;
-  padding: 0 40px;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  transition:
-    max-width 1s cubic-bezier(0.25, 1, 0.5, 1),
-    padding 1s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: max-width, padding;
-}
-
-.ownership_ivory_scene.is_fullscreen .ownership-wrap {
-  max-width: 100vw;
+  margin: 0;
   padding: 0;
+  display: block;
 }
 
-/* 2단계 라이트 배경 위 다크 차콜(#141414) 단일 헤더 */
+/* 2단계 라이트 배경 위 77vw 에디토리얼 헤더 (다크 차콜 + 코퍼 골드 라벨) */
 .ownership-subhead {
+  position: absolute;
+  top: clamp(104px, 10.6vh, 122px);
+  left: 11.5%;
+  right: 11.5%;
+  z-index: 12;
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: clamp(22px, 3vh, 38px);
-  max-height: 80px;
-  overflow: hidden;
   opacity: 0;
-  transform: translate3d(0, 24px, 0);
+  transform: translate3d(0, 22px, 0);
   pointer-events: none;
   transition:
     opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    max-height 0.85s cubic-bezier(0.25, 1, 0.5, 1),
-    margin-bottom 0.85s cubic-bezier(0.25, 1, 0.5, 1);
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 .ownership_ivory_scene.is_revealed .ownership-subhead {
@@ -1802,47 +1788,84 @@ textarea {
 
 .ownership_ivory_scene.is_fullscreen .ownership-subhead {
   opacity: 0;
-  max-height: 0;
-  margin-bottom: 0;
-  transform: translate3d(0, -16px, 0);
+  transform: translate3d(0, -18px, 0);
   pointer-events: none;
 }
 
-.ownership-subhead h3 {
-  font-size: clamp(24px, 1.7vw, 32px);
+.ownership_subhead_left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ownership_subhead_eyebrow {
+  font-size: 14px;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #9a7449;
+  line-height: 1.2;
+}
+
+.ownership-subhead h3 {
+  font-size: clamp(26px, 1.9vw, 36px);
+  font-weight: 700;
   color: #141414;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.ownership_subhead_desc {
+  font-size: 16px;
+  color: #555555;
+  line-height: 1.45;
 }
 
 .ownership-all-link {
   font-size: 16px;
   font-weight: 500;
-  color: #535353;
-  transition: color 0.25s var(--ease);
+  color: #141414;
+  white-space: nowrap;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(20, 20, 20, 0.22);
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
 }
 
 .ownership-all-link:hover {
-  color: #141414;
+  color: #9a7449;
+  border-color: #9a7449;
 }
 
+/* GPU 가속 전용 풀스크린 전환: 균일 scale(0.77) + clip-path (텍스트 잘림·왜곡 0, 레이아웃 리플로우 0) */
 .ownership-accordion {
-  flex: 1 1 auto;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: flex;
   gap: 0;
-  min-height: 0;
-  max-height: 650px;
   overflow: hidden;
   pointer-events: none;
-  transition: max-height 1s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: max-height;
-}
-
-.ownership_ivory_scene.is_fullscreen .ownership-accordion {
-  max-height: 100vh;
+  opacity: 0;
+  transform-origin: center center;
+  clip-path: inset(11% 0% 7% 0% round 8px);
+  transform: translate3d(0, 7vh, 0) scale(0.75);
+  transition:
+    clip-path 1s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: clip-path, transform, opacity;
 }
 
 .ownership-accordion.is_revealed {
+  opacity: 1;
   pointer-events: auto;
+  transform: translate3d(0, 6.2vh, 0) scale(0.77);
+}
+
+.ownership_ivory_scene.is_fullscreen .ownership-accordion {
+  opacity: 1;
+  clip-path: inset(0% 0% 0% 0% round 0px);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 /* 클립 패스 커튼 리빌 (위->아래 순차 0.1s 스태거) + 4열 균등 아코디언 */
@@ -1854,14 +1877,19 @@ textarea {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 32px 32px 44px;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 196px 40px 118px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
   clip-path: inset(100% 0 0 0);
   transition:
-    flex 0.6s cubic-bezier(0.25, 1, 0.5, 1),
-    padding 0.9s cubic-bezier(0.25, 1, 0.5, 1),
-    clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s);
+    flex 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s);
   will-change: clip-path, flex;
+}
+
+.ownership-card:last-child {
+  border-right: 0;
 }
 
 .ownership-accordion.is_revealed .ownership-card {
@@ -1985,16 +2013,9 @@ textarea {
   color: #141416;
 }
 
-/* 3단계 풀스크린 확대 시: 패널 하단 다크 그라데이션 위에 넘버·타이틀 배치 + 호버 시 44% 확장 */
+/* 3단계 풀스크린 확대 시: 패널 하단 다크 그라데이션 위에 넘버·타이틀 배치 + 호버 시 44% 확장 (GPU transform 전용) */
 .ownership_ivory_scene.is_fullscreen .ownership-card {
-  justify-content: flex-end;
-  gap: 18px;
   padding: 196px 40px 64px;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.ownership_ivory_scene.is_fullscreen .ownership-card:last-child {
-  border-right: 0;
 }
 
 .ownership_ivory_scene.is_fullscreen .ownership-card.is-active,
@@ -2668,10 +2689,53 @@ textarea {
 /* ==================== SECTION 04.5: 뉴스 & 저널 (웜 아이보리 무한 마키 + 스크롤 필 워터마크) ==================== */
 .section--news_journal {
   position: relative;
-  height: 160vh;
+  height: 150vh;
   padding: 0;
   background-color: #f6f4f0;
   color: #141414;
+}
+
+/* 명암 섹션 경계 크로스페이드 디졸브 (리치 블랙 -> 웜 아이보리 22vh 소프트 브릿지) */
+.section_tone_dissolve {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.section_tone_dissolve--dark_to_ivory {
+  top: 0;
+  height: 22vh;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 11, 12, 0.42) 0%,
+    rgba(11, 11, 12, 0.16) 36%,
+    rgba(246, 244, 240, 0) 100%
+  );
+}
+
+/* 에디토리얼 섹션 절제된 0.08s 스태거 등장 (translate3d(0, 20px, 0) -> 0) */
+.editorial_reveal_section .editorial_stagger_item {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0s),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0s);
+  will-change: opacity, transform;
+}
+
+.editorial_reveal_section.is_editorial_visible .editorial_stagger_item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial_reveal_section .editorial_stagger_item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .news_journal_sticky_viewport {
@@ -2907,7 +2971,7 @@ textarea {
   min-height: 54px;
 }
 
-/* 하단 대형 워터마크 GENESIS NEWS (Ownership과 위치·크기·자간 동일 + 스크롤 좌->우 컬러 필) */
+/* 하단 대형 워터마크 GENESIS NEWS (Ownership과 위치·크기·자간 동일 + 스크롤 좌->우 컬러 필 + 미세 패럴랙스) */
 .news_watermark_wrap {
   position: absolute;
   right: 2.5%;
@@ -2916,6 +2980,7 @@ textarea {
   pointer-events: none;
   user-select: none;
   z-index: 1;
+  will-change: transform;
 }
 
 .news_watermark_typo {

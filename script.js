@@ -1177,13 +1177,13 @@
             clearOwnershipStageTimer();
             setOwnershipIvoryStage('cards');
 
-            // 정방향 3단계: 0.7s 호흡 후 100vw x 100vh 풀스크린 확대 + 상단 다크 오버레이 헤더 바 전환
+            // 정방향 3단계: 0.6s 호흡 후 GPU clip-path 100vw x 100vh 풀스크린 확대 + 상단 다크 오버레이 헤더 바 전환
             ownershipStageTimer = setTimeout(() => {
               ownershipStageTimer = null;
               if (ownershipZone === 'ivory' && ownershipIvoryStage === 'cards') {
                 setOwnershipIvoryStage('fullscreen');
               }
-            }, 700);
+            }, 600);
           } else if (scrollDir === 'up' && p < 0.8 && ownershipIvoryStage === 'fullscreen') {
             // 역방향으로 빠르게 올라오는 경우 즉시 중앙 카드 수축 복원
             clearOwnershipStageTimer();
@@ -1979,4 +1979,71 @@
   };
 
   initNewsJournalWatermark();
+
+  // ------------------------------------------------------------------
+  // 13. 에디토리얼 섹션 0.08s 절제된 스태거 등장 & 워터마크 미세 패럴랙스(±25px)
+  // ------------------------------------------------------------------
+  const initEditorialStaggerAndParallax = () => {
+    const editorialSections = document.querySelectorAll('.editorial_reveal_section');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      editorialSections.forEach((sec) => sec.classList.add('is_editorial_visible'));
+    } else {
+      const editorialObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.08) {
+              entry.target.classList.add('is_editorial_visible');
+            }
+          });
+        },
+        { threshold: [0, 0.08] }
+      );
+      editorialSections.forEach((sec) => editorialObserver.observe(sec));
+    }
+
+    if (prefersReducedMotion) return;
+
+    const ownershipSec = document.getElementById('ownership');
+    const ownershipWm = document.getElementById('ownership_watermark_wrap');
+    const newsSec = document.getElementById('news_journal');
+    const newsWm = document.querySelector('#news_journal .news_watermark_wrap');
+
+    const updateWatermarkParallax = () => {
+      const vh = Math.max(1, window.innerHeight);
+
+      if (ownershipSec && ownershipWm) {
+        const rect = ownershipSec.getBoundingClientRect();
+        const total = Math.max(1, ownershipSec.offsetHeight - vh);
+        const norm = clamp(-rect.top / total, 0, 1) * 2 - 1;
+        const shiftY = norm * -25;
+        ownershipWm.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+      }
+
+      if (newsSec && newsWm) {
+        const rect = newsSec.getBoundingClientRect();
+        const span = Math.max(1, newsSec.offsetHeight + vh);
+        const norm = clamp((vh - rect.top) / span, 0, 1) * 2 - 1;
+        const shiftY = norm * -25;
+        newsWm.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+      }
+    };
+
+    // 네이티브 스크롤 속도 그대로 유지하면서 워터마크 미세 패럴랙스(±25px)만 단일 rAF로 동기화
+    let parallaxRafId = null;
+    const scheduleWatermarkParallax = () => {
+      if (parallaxRafId !== null) return;
+      parallaxRafId = window.requestAnimationFrame(() => {
+        parallaxRafId = null;
+        updateWatermarkParallax();
+      });
+    };
+
+    updateWatermarkParallax();
+    window.addEventListener('scroll', scheduleWatermarkParallax, { passive: true });
+    window.addEventListener('resize', scheduleWatermarkParallax, { passive: true });
+  };
+
+  initEditorialStaggerAndParallax();
 })();
