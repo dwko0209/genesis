@@ -509,7 +509,7 @@
           </div>
         </div>
 
-        <!-- 4~5단계: 웜 아이보리 전환 + GENESIS OWNERSHIP 좌->우 필인 → 타이틀 & 4열 카드 커튼 리빌 -->
+        <!-- 4~5단계: 웜 아이보리 전환 + GENESIS OWNERSHIP 필인 → 중앙 4열 카드 → 풀스크린 확대 + 다크 오버레이 헤더 바 (정방향/역방향 시퀀스) -->
         <div class="ownership-body ownership_ivory_scene" id="ownership_body">
           <div class="ownership_ivory_bg" aria-hidden="true">
             <div class="ownership_watermark_wrap" id="ownership_watermark_wrap" style="--fill-progress: 0%;">
@@ -518,7 +518,18 @@
             </div>
           </div>
 
-          <div class="ownership-wrap">
+          <!-- 3단계 풀스크린 확대 시 크로스페이드 등장하는 상단 반투명 다크 오버레이 헤더 바 -->
+          <div class="ownership_fullscreen_bar" id="ownership_fullscreen_bar" aria-hidden="true">
+            <div class="ownership_fullscreen_bar_inner">
+              <div class="ownership_fullscreen_bar_left">
+                <span class="ownership_fullscreen_label">GENESIS OWNERSHIP</span>
+                <h3 class="ownership_fullscreen_title">제네시스와 함께하는 특별한 오너십</h3>
+              </div>
+              <a href="#service" class="ownership_fullscreen_link">제네시스 오너십 전체 보기 →</a>
+            </div>
+          </div>
+
+          <div class="ownership-wrap" id="ownership_wrap">
             <div class="ownership-subhead" id="ownership_subhead">
               <h3>제네시스와 함께하는 특별한 오너십</h3>
               <a href="#service" class="ownership-all-link">제네시스 오너십 전체 보기 →</a>
@@ -594,83 +605,119 @@
     <section id="service" class="section section--service">
       <div class="service_sticky_viewport">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head service_head_reveal">
           <p class="section-head__eyebrow">GENESIS Customer Support</p>
           <h2 class="section-head__title">일상을 완성하는 제네시스만의 특별한 케어</h2>
           <p class="section-head__desc">당신에게 필요한 순간마다 편리하고 차별화된 서비스를 제공합니다.</p>
         </div>
 
-        <!-- 피그마 원본: 3x2 카드, 좌상단 제목·부제 / 우하단 자세히 보기 -->
+        <!-- 3x2 카드: 대각선 스태거 + 1px 샴페인 코퍼 골드 보더 트레이스 + 하단 서머리 드로어 & 골드 캡슐 CTA -->
         <div class="service-grid">
-          <a href="#support" class="service-card" data-inquiry-type="차량 관련 문의">
+          <a href="#support" class="service-card" style="--service-delay: 100ms;" data-inquiry-type="차량 관련 문의">
             <div class="service-card__bg service-card__bg--1"></div>
             <div class="service-card__overlay"></div>
+            <svg class="service_card_border_svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="service_card_border_rect" x="0.4" y="0.4" width="99.2" height="99.2" rx="2.6" ry="3.6" pathLength="400" />
+            </svg>
             <div class="service-card__top">
               <h3>차량 관련 문의</h3>
               <p>차량 제원 및 기능 안내</p>
             </div>
+            <div class="service_card_drawer" aria-hidden="true">
+              <p class="service_card_summary">전 차종 제원 비교 · 견적 상담</p>
+            </div>
             <div class="service-card__bottom">
-              <span>자세히 보기 →</span>
+              <span class="service-card__cta"><span>자세히 보기</span><span class="service-card__arrow">→</span></span>
             </div>
           </a>
 
-          <a href="#support" class="service-card" data-inquiry-type="정비 및 서비스">
+          <a href="#support" class="service-card" style="--service-delay: 170ms;" data-inquiry-type="정비 및 서비스">
             <div class="service-card__bg service-card__bg--2"></div>
             <div class="service-card__overlay"></div>
+            <svg class="service_card_border_svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="service_card_border_rect" x="0.4" y="0.4" width="99.2" height="99.2" rx="2.6" ry="3.6" pathLength="400" />
+            </svg>
             <div class="service-card__top">
               <h3>정비 서비스</h3>
               <p>정비 및 서비스 안내</p>
             </div>
+            <div class="service_card_drawer" aria-hidden="true">
+              <p class="service_card_summary">모빌리티 케어 · 픽업 예약</p>
+            </div>
             <div class="service-card__bottom">
-              <span>자세히 보기 →</span>
+              <span class="service-card__cta"><span>자세히 보기</span><span class="service-card__arrow">→</span></span>
             </div>
           </a>
 
-          <a href="#support" class="service-card" data-inquiry-type="구매 및 견적">
+          <a href="#support" class="service-card" style="--service-delay: 310ms;" data-inquiry-type="구매 및 견적">
             <div class="service-card__bg service-card__bg--3"></div>
             <div class="service-card__overlay"></div>
+            <svg class="service_card_border_svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="service_card_border_rect" x="0.4" y="0.4" width="99.2" height="99.2" rx="2.6" ry="3.6" pathLength="400" />
+            </svg>
             <div class="service-card__top">
               <h3>거점 찾기</h3>
               <p>가까운 전시장 찾기</p>
             </div>
+            <div class="service_card_drawer" aria-hidden="true">
+              <p class="service_card_summary">제네시스 스페이스 · 시승 안내</p>
+            </div>
             <div class="service-card__bottom">
-              <span>자세히 보기 →</span>
+              <span class="service-card__cta"><span>자세히 보기</span><span class="service-card__arrow">→</span></span>
             </div>
           </a>
 
-          <a href="#support" class="service-card" data-inquiry-type="멤버십 문의">
+          <a href="#support" class="service-card" style="--service-delay: 240ms;" data-inquiry-type="멤버십 문의">
             <div class="service-card__bg service-card__bg--4"></div>
             <div class="service-card__overlay"></div>
+            <svg class="service_card_border_svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="service_card_border_rect" x="0.4" y="0.4" width="99.2" height="99.2" rx="2.6" ry="3.6" pathLength="400" />
+            </svg>
             <div class="service-card__top">
               <h3>멤버십 문의</h3>
               <p>멤버십 및 혜택 안내</p>
             </div>
+            <div class="service_card_drawer" aria-hidden="true">
+              <p class="service_card_summary">프리빌리지 · 라이프스타일 혜택</p>
+            </div>
             <div class="service-card__bottom">
-              <span>자세히 보기 →</span>
+              <span class="service-card__cta"><span>자세히 보기</span><span class="service-card__arrow">→</span></span>
             </div>
           </a>
 
-          <a href="#support" class="service-card" data-inquiry-type="차량 관련 문의">
+          <a href="#support" class="service-card" style="--service-delay: 380ms;" data-inquiry-type="차량 관련 문의">
             <div class="service-card__bg service-card__bg--5"></div>
             <div class="service-card__overlay"></div>
+            <svg class="service_card_border_svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="service_card_border_rect" x="0.4" y="0.4" width="99.2" height="99.2" rx="2.6" ry="3.6" pathLength="400" />
+            </svg>
             <div class="service-card__top">
               <h3>MY GENESIS</h3>
               <p>제네시스 연동 앱 안내</p>
             </div>
+            <div class="service_card_drawer" aria-hidden="true">
+              <p class="service_card_summary">디지털 키 · 스마트 원격 제어</p>
+            </div>
             <div class="service-card__bottom">
-              <span>자세히 보기 →</span>
+              <span class="service-card__cta"><span>자세히 보기</span><span class="service-card__arrow">→</span></span>
             </div>
           </a>
 
-          <a href="#support" class="service-card" data-inquiry-type="정비 및 서비스">
+          <a href="#support" class="service-card" style="--service-delay: 450ms;" data-inquiry-type="정비 및 서비스">
             <div class="service-card__bg service-card__bg--6"></div>
             <div class="service-card__overlay"></div>
+            <svg class="service_card_border_svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="service_card_border_rect" x="0.4" y="0.4" width="99.2" height="99.2" rx="2.6" ry="3.6" pathLength="400" />
+            </svg>
             <div class="service-card__top">
               <h3>블루링크</h3>
               <p>커넥티드 서비스 안내</p>
             </div>
+            <div class="service_card_drawer" aria-hidden="true">
+              <p class="service_card_summary">커넥티드 카 · 실시간 안전 안내</p>
+            </div>
             <div class="service-card__bottom">
-              <span>자세히 보기 →</span>
+              <span class="service-card__cta"><span>자세히 보기</span><span class="service-card__arrow">→</span></span>
             </div>
           </a>
         </div>
@@ -743,70 +790,297 @@
       </div>
     </section>
 
-    <!-- ==================== SECTION 05: 고객 지원 (160vh 스티키 머무름) ==================== -->
-    <section id="support" class="section section--support">
-      <div class="support_sticky_viewport">
-      <div class="support__bg" aria-hidden="true"></div>
-      <div class="support__gradient" aria-hidden="true"></div>
-
-      <div class="container support__inner">
-        <div class="section-head support__head">
-          <p class="section-head__eyebrow">GENESIS Customer Support</p>
-          <h2 class="section-head__title">무엇을 도와드릴까요?</h2>
-          <p class="section-head__desc">상담부터 서비스 안내까지, 필요한 순간마다 제네시스가 함께합니다.</p>
+    <!-- ==================== SECTION 04.5: 뉴스 & 저널 (웜 아이보리 무한 마키 + 스크롤 필 워터마크) ==================== -->
+    <section id="news_journal" class="section section--news_journal" aria-labelledby="news_journal_title">
+      <div class="news_journal_sticky_viewport">
+        <div class="container news_journal_head_wrap">
+          <div class="news_journal_head">
+            <div class="section-head news_journal_head_text">
+              <p class="section-head__eyebrow news_journal_eyebrow">GENESIS News &amp; Journal</p>
+              <h2 id="news_journal_title" class="section-head__title news_journal_title">제네시스의 새로운 여정과 소식</h2>
+              <p class="section-head__desc news_journal_desc">혁신과 디자인, 모터스포츠를 향한 제네시스의 최신 이야기를 만나보세요.</p>
+            </div>
+            <a href="#support" class="news_journal_all_link">전체 소식 보기 →</a>
+          </div>
         </div>
 
-        <!-- 피그마 원본: 실크 웨이브 배경이 그대로 비치는 투명 2단 패널 -->
-        <div class="support-panel">
-          <div class="support-panel__left">
-            <div class="support-block">
-              <div class="support-block__head">
-                <h3>자주 찾는 질문</h3>
-                <button type="button" class="support-more-btn" id="faqAllBtn">전체 보기 →</button>
-              </div>
-              <div class="faq-list">
-                <div class="faq-item">
-                  <button type="button" class="faq-item__trigger" aria-expanded="false">
-                    <span>차량 보증 기간 확인</span>
-                    <img src="./assets/images/icon_arrow_right_md.svg" alt="" width="18" height="18" class="faq-arrow" />
-                  </button>
-                  <div class="faq-item__answer">
-                    제네시스 전 차종은 차체 및 일반 부품 5년/10만km, 동력전달 계통 5년/10만km 보증을 기본 제공합니다.
-                  </div>
-                </div>
+        <div class="news_marquee_viewport" aria-label="제네시스 최신 뉴스 스트림">
+          <div class="news_marquee_vignette news_marquee_vignette--left" aria-hidden="true"></div>
+          <div class="news_marquee_vignette news_marquee_vignette--right" aria-hidden="true"></div>
 
-                <div class="faq-item">
-                  <button type="button" class="faq-item__trigger" aria-expanded="false">
-                    <span>정비 서비스 예약</span>
-                    <img src="./assets/images/icon_arrow_right_md.svg" alt="" width="18" height="18" class="faq-arrow" />
-                  </button>
-                  <div class="faq-item__answer">
-                    MY GENESIS 앱 또는 고객센터를 통해 희망 날짜·거점·픽업&amp;딜리버리 서비스를 간편하게 예약하실 수 있습니다.
-                  </div>
+          <div class="news_marquee_track" id="news_marquee_track">
+            <!-- Set 1 -->
+            <div class="news_marquee_set">
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/1_clean.png" alt="제네시스 마그마 GT 콘셉트" loading="lazy" />
                 </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[DESIGN AWARD]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.08</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스 마그마 GT 콘셉트, 레드닷 디자인 어워드 본상 수상</h3>
+                </div>
+              </article>
 
-                <div class="faq-item">
-                  <button type="button" class="faq-item__trigger" aria-expanded="false">
-                    <span>멤버십 혜택 확인</span>
-                    <img src="./assets/images/icon_arrow_right_md.svg" alt="" width="18" height="18" class="faq-arrow" />
-                  </button>
-                  <div class="faq-item__answer">
-                    제네시스 멤버십 회원은 모빌리티 케어, 프리미엄 다이닝, 호텔·골프 라이프스타일 제휴 혜택을 이용하실 수 있습니다.
-                  </div>
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/2_clean.png" alt="제네시스 브랜드 거점 건축 미학" loading="lazy" />
                 </div>
-              </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[BRAND SPACE]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.07</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스 브랜드 거점 건축 미학, 글로벌 디자인 어워드 수상</h3>
+                </div>
+              </article>
+
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/3_clean.png" alt="제네시스 디자인 철학 특별전 멈추지 않는 선" loading="lazy" />
+                </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[EXHIBITION]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.11</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스 디자인 철학 특별전, ‘멈추지 않는 선’ 개최</h3>
+                </div>
+              </article>
+
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/4_clean.png" alt="제네시스 소셜아이어워드 2025 최고대상" class="news_card_img--award" loading="lazy" />
+                </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[DIGITAL AWARD]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.10</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스, 소셜아이어워드 2025 최고대상 및 디지털 영상 부문 수상</h3>
+                </div>
+              </article>
+
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/5_clean.png" alt="제네시스 플래그십 세단 더 뉴 G90" class="news_card_img--g90" loading="lazy" />
+                </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[NEW MODEL]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.12</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스 플래그십 세단 ‘더 뉴 G90’ 외장·실내 디자인 최초 공개</h3>
+                </div>
+              </article>
+
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/6.jpg" alt="제네시스 마그마 레이싱 머신 및 드라이버 라인업" loading="lazy" />
+                </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[MOTORSPORT]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.04</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스 마그마 레이싱, 내구 레이스 드라이버 라인업 및 머신 공개</h3>
+                </div>
+              </article>
             </div>
 
-            <div class="support-block">
-              <div class="support-block__head">
-                <h3>최근 문의 내역</h3>
-                <span class="support-count" id="inquiryCount">총 2건</span>
-              </div>
-              <ul class="inquiry-list" id="inquiryList"></ul>
+            <!-- Set 2 (끊김 없는 무한 루프용 복제 세트) -->
+            <div class="news_marquee_set" aria-hidden="true">
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/1_clean.png" alt="" loading="lazy" />
+                </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[DESIGN AWARD]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.08</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스 마그마 GT 콘셉트, 레드닷 디자인 어워드 본상 수상</h3>
+                </div>
+              </article>
+
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/2_clean.png" alt="" loading="lazy" />
+                </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[BRAND SPACE]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.07</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스 브랜드 거점 건축 미학, 글로벌 디자인 어워드 수상</h3>
+                </div>
+              </article>
+
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/3_clean.png" alt="" loading="lazy" />
+                </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[EXHIBITION]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.11</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스 디자인 철학 특별전, ‘멈추지 않는 선’ 개최</h3>
+                </div>
+              </article>
+
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/4_clean.png" alt="" class="news_card_img--award" loading="lazy" />
+                </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[DIGITAL AWARD]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.10</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스, 소셜아이어워드 2025 최고대상 및 디지털 영상 부문 수상</h3>
+                </div>
+              </article>
+
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/5_clean.png" alt="" class="news_card_img--g90" loading="lazy" />
+                </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[NEW MODEL]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.12</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스 플래그십 세단 ‘더 뉴 G90’ 외장·실내 디자인 최초 공개</h3>
+                </div>
+              </article>
+
+              <article class="news_card">
+                <div class="news_card_media">
+                  <img src="./assets/images/뉴스/6.jpg" alt="" loading="lazy" />
+                </div>
+                <div class="news_card_body">
+                  <div class="news_card_meta">
+                    <span class="news_card_category">[MOTORSPORT]</span>
+                    <span class="news_card_dot" aria-hidden="true">·</span>
+                    <span class="news_card_date">2026.04</span>
+                  </div>
+                  <h3 class="news_card_title">제네시스 마그마 레이싱, 내구 레이스 드라이버 라인업 및 머신 공개</h3>
+                </div>
+              </article>
             </div>
           </div>
+        </div>
 
-          <div class="support-panel__divider" aria-hidden="true"></div>
+        <div class="news_watermark_wrap" aria-hidden="true">
+          <span class="news_watermark_typo" id="news_watermark_fill">GENESIS NEWS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 05: 고객 지원 (모던 에디토리얼 비대칭 2컬럼 스플릿) ==================== -->
+    <section id="support" class="section section--support">
+      <div class="support_sticky_viewport">
+      <div class="container support__inner">
+        <div class="support-panel">
+          <div class="support-panel__left">
+            <div class="support_left_top">
+              <div class="section-head support__head">
+                <p class="section-head__eyebrow support_eyebrow">GENESIS Customer Support</p>
+                <h2 class="section-head__title support_title">무엇을 도와드릴까요?</h2>
+                <p class="section-head__desc support_desc">상담부터 서비스 안내까지, 필요한 순간마다 제네시스가 함께합니다.</p>
+              </div>
+
+              <div class="faq_search_wrap" role="search">
+                <svg class="faq_search_icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7.5" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M16.8 16.8L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <input
+                  type="text"
+                  id="faq_search_input"
+                  class="faq_search_input"
+                  placeholder="궁금한 내용을 검색해 보세요"
+                  aria-label="자주 찾는 질문 검색"
+                  autocomplete="off"
+                />
+                <button type="button" id="faq_search_clear" class="faq_search_clear" aria-label="검색어 초기화" hidden>×</button>
+              </div>
+            </div>
+
+            <div class="support_left_lists">
+              <div class="support-block">
+                <div class="support-block__head">
+                  <h3>자주 찾는 질문</h3>
+                  <button type="button" class="support-more-btn" id="faqAllBtn">전체 보기 →</button>
+                  <span class="faq_search_count" id="faq_search_count" hidden>검색 결과 0건</span>
+                </div>
+                <div class="faq-list" id="faq_list">
+                  <div class="faq-item" data-keywords="보증 일반부품 엔진 동력전달 5년 10만km">
+                    <button type="button" class="faq-item__trigger" aria-expanded="false">
+                      <span class="faq_item_title">차량 보증 기간 확인</span>
+                      <span class="faq-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <div class="faq-item__answer">
+                      제네시스 신차의 차체 및 일반부품 보증기간은 출고일로부터 5년 또는 주행거리 10만 km 이내(선도래 기준)이며, 엔진 및 주요 동력전달 부품 역시 동일한 기준이 적용됩니다.
+                    </div>
+                  </div>
+
+                  <div class="faq-item" data-keywords="정비 예약 블루핸즈 픽업 딜리버리 점검">
+                    <button type="button" class="faq-item__trigger" aria-expanded="false">
+                      <span class="faq_item_title">정비 서비스 예약</span>
+                      <span class="faq-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <div class="faq-item__answer">
+                      MY GENESIS 앱 또는 제네시스 공식 홈페이지에서 원하시는 거점 서비스센터와 일정을 선택해 즉시 예약하실 수 있으며, 보증 기간 내 픽업 앤 딜리버리 서비스를 함께 신청하실 수 있습니다.
+                    </div>
+                  </div>
+
+                  <div class="faq-item" data-keywords="멤버십 프리빌리지 모빌리티 케어 바우처 호텔">
+                    <button type="button" class="faq-item__trigger" aria-expanded="false">
+                      <span class="faq_item_title">멤버십 혜택 확인</span>
+                      <span class="faq-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <div class="faq-item__answer">
+                      차량 출고 고객께는 모빌리티 케어, 라이프스타일 바우처, 제네시스 프리빌리지 프로그램이 제공되며, MY GENESIS 앱에서 보유 포인트와 잔여 혜택을 실시간으로 조회하실 수 있습니다.
+                    </div>
+                  </div>
+
+                  <div class="faq-item" data-keywords="커넥티드 GCS 원격제어 디지털키 무선업데이트 OTA">
+                    <button type="button" class="faq-item__trigger" aria-expanded="false">
+                      <span class="faq_item_title">커넥티드 서비스(GCS) 이용 안내</span>
+                      <span class="faq-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <div class="faq-item__answer">
+                      제네시스 커넥티드 서비스(GCS) 가입 시 스마트폰을 통한 원격 공조·시동 제어, 디지털 키 2, 내비게이션 무선 업데이트(OTA) 및 실시간 차량 진단 기능을 5년간 무상으로 이용하실 수 있습니다.
+                    </div>
+                  </div>
+                </div>
+                <p class="faq_empty_state" id="faq_empty_state" hidden></p>
+              </div>
+
+              <div class="support-block">
+                <div class="support-block__head">
+                  <h3>최근 문의 내역</h3>
+                  <span class="support-count" id="inquiryCount">총 2건</span>
+                </div>
+                <ul class="inquiry-list" id="inquiryList"></ul>
+              </div>
+            </div>
+          </div>
 
           <div class="support-panel__right">
             <div class="consult-head">
@@ -848,18 +1122,18 @@
                   <button type="button" class="type-pill is-active" data-type="차량 관련 문의">✓ 차량 관련 문의</button>
                   <button type="button" class="type-pill" data-type="정비 및 서비스">정비 및 서비스</button>
                   <button type="button" class="type-pill" data-type="멤버십 문의">멤버십 문의</button>
-                  <button type="button" class="type-pill" data-type="구매 및 견적">구매 및 견적</button>
+                  <button type="button" class="type-pill" data-type="구독 및 견적">구독 및 견적</button>
                 </div>
               </div>
 
               <div class="form-field">
                 <label for="inputContent">문의 내용</label>
-                <textarea id="inputContent" name="content" rows="4" placeholder="문의 내용을 입력해 주세요." required></textarea>
+                <textarea id="inputContent" name="content" rows="3" placeholder="문의 내용을 입력해 주세요." required></textarea>
               </div>
 
               <label class="consent-check">
                 <input type="checkbox" id="inputConsent" required />
-                <span>개인정보 수집 및 이용 동의 <em>필수</em></span>
+                <span>개인정보 수집 및 이용 동의 <em>(필수)</em></span>
               </label>
 
               <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
@@ -881,29 +1155,44 @@
           <h4>GENESIS Information</h4>
           <ul class="footer-links">
             <li><a href="#brand">브랜드 소개</a></li>
-            <li><a href="#brand">뉴스룸</a></li>
+            <li><a href="#news_journal">뉴스룸</a></li>
             <li><a href="#support">채용 정보</a></li>
             <li><a href="#support">제휴 문의</a></li>
             <li><a href="#hero">글로벌 사이트</a></li>
           </ul>
         </div>
 
+        <div class="footer-col footer_col_center">
+          <h4>Customer Center</h4>
+          <a href="tel:080-700-6000" class="footer_center_phone">080-700-6000</a>
+          <p class="footer_center_hours">평일 09:00–18:00 · 긴급출동 24시간 연중무휴</p>
+        </div>
+
         <div class="footer-col">
           <h4>Follow GENESIS</h4>
           <div class="footer-sns">
             <a href="#hero" aria-label="Instagram">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4a3.9 3.9 0 01-1.4-.9c-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1.1-.4-2.2-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4 1.3-.1 1.6-.1 4.9-.1M12 0C8.7 0 8.3 0 7.1.1 5.8.1 4.9.3 4.1.6c-.8.3-1.5.7-2.2 1.4C1.2 2.7.8 3.4.5 4.2.2 5 .1 5.9 0 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.1 1.3.2 2.1.5 2.9.3.8.7 1.5 1.4 2.2.7.7 1.4 1.1 2.2 1.4.8.3 1.7.5 2.9.5 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c1.3-.1 2.1-.2 2.9-.5.8-.3 1.5-.7 2.2-1.4.7-.7 1.1-1.4 1.4-2.2.3-.8.5-1.7.5-2.9.1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.1-1.3-.2-2.1-.5-2.9-.3-.8-.7-1.5-1.4-2.2-.7-.7-1.4-1.1-2.2-1.4-.8-.3-1.7-.5-2.9-.5C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zM12 16a4 4 0 110-8 4 4 0 010 8zm6.4-11.8a1.44 1.44 0 100 2.88 1.44 1.44 0 000-2.88z"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+                <circle cx="12" cy="12" r="4.2" />
+                <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none" />
+              </svg>
             </a>
             <a href="#hero" aria-label="YouTube">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="4" />
+                <polygon points="10,9.2 15.5,12 10,14.8" fill="currentColor" stroke="none" />
+              </svg>
             </a>
             <a href="#hero" aria-label="Facebook">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.1C24 5.4 18.6 0 12 0S0 5.4 0 12.1C0 18.1 4.4 23.1 10.1 24v-8.4H7.1v-3.5h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9v2.3h3.3l-.5 3.5h-2.8V24C19.6 23.1 24 18.1 24 12.1z"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5h3l.7-3.5h-3.7V7.8c0-.8.5-1.3 1.4-1.3H15V3z" />
+              </svg>
             </a>
           </div>
         </div>
 
-        <div class="footer-logo-box">
+        <div class="footer-logo-box" id="footer_logo_top_btn" role="button" tabindex="0" aria-label="맨 위로 이동">
           <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img genesis-logo-img--footer" />
         </div>
       </div>
@@ -915,7 +1204,7 @@
           <li><a href="#hero">사이트맵</a></li>
           <li><a href="#hero">쿠키 정책</a></li>
           <li><a href="#hero">이용약관</a></li>
-          <li><a href="#hero"><strong>개인정보 처리방침</strong></a></li>
+          <li><a href="#hero" class="footer_policy_privacy"><strong>개인정보 처리방침</strong></a></li>
           <li><a href="#hero">법적 고지</a></li>
         </ul>
         <p class="footer-copy">© Copyright 2026 Hyundai Motor Company. All Rights Reserved.</p>

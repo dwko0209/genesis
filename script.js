@@ -1048,6 +1048,7 @@
     ownershipAccordion &&
     ownershipCards.length > 0
   ) {
+    const ownershipFullscreenBar = document.getElementById('ownership_fullscreen_bar');
     const isOwnershipReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const clamp01 = (v) => Math.min(1, Math.max(0, v));
     const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
@@ -1055,23 +1056,59 @@
 
     if (isOwnershipReduced) {
       if (ownershipWatermarkWrap) ownershipWatermarkWrap.style.setProperty('--fill-progress', '100%');
-      ownershipBody.classList.add('is_revealed');
+      ownershipBody.classList.add('is_watermark_visible', 'is_revealed', 'is_fullscreen');
       ownershipAccordion.classList.add('is_revealed');
+      if (ownershipFullscreenBar) ownershipFullscreenBar.setAttribute('aria-hidden', 'false');
     } else {
       let isOwnershipScrollTicking = false;
+      let prevOwnershipScrollY = window.scrollY;
+      let ownershipZone = 'above'; // 'above' | 'ivory' | 'below'
+      let ownershipIvoryStage = 'idle'; // 'idle' | 'watermark' | 'cards' | 'fullscreen'
+      let ownershipStageTimer = null;
+
+      const clearOwnershipStageTimer = () => {
+        if (ownershipStageTimer !== null) {
+          clearTimeout(ownershipStageTimer);
+          ownershipStageTimer = null;
+        }
+      };
+
+      const setOwnershipIvoryStage = (nextStage) => {
+        if (ownershipIvoryStage === nextStage) return;
+        ownershipIvoryStage = nextStage;
+
+        const showWatermark = nextStage !== 'idle';
+        const showCards = nextStage === 'cards' || nextStage === 'fullscreen';
+        const showFullscreen = nextStage === 'fullscreen';
+
+        ownershipBody.classList.toggle('is_watermark_visible', showWatermark);
+        ownershipBody.classList.toggle('is_revealed', showCards);
+        ownershipAccordion.classList.toggle('is_revealed', showCards);
+        ownershipBody.classList.toggle('is_fullscreen', showFullscreen);
+
+        if (ownershipFullscreenBar) {
+          ownershipFullscreenBar.setAttribute('aria-hidden', String(!showFullscreen));
+        }
+
+        if (!showFullscreen) {
+          clearOwnershipActive();
+        }
+      };
 
       const updateOwnershipSequence = () => {
         isOwnershipScrollTicking = false;
 
+        const currentScrollY = window.scrollY;
+        const scrollDir = currentScrollY < prevOwnershipScrollY ? 'up' : 'down';
+        prevOwnershipScrollY = currentScrollY;
+
         const rect = ownershipSection.getBoundingClientRect();
-        const scrollable = Math.max(1, ownershipSection.offsetHeight - window.innerHeight);
+        const vh = Math.max(1, window.innerHeight);
+        const scrollable = Math.max(1, ownershipSection.offsetHeight - vh);
         const p = clamp01(-rect.top / scrollable);
 
-        // 1단계 (0.00 ~ 0.14): 풀스크린 이미지 단독 노출 (텍스트 숨김)
-        // 2단계 (0.14 ~ 0.34): 메인 텍스트 페이드인 (0.14 ~ 0.26 등장, 0.26 ~ 0.34 유지)
+        // 1~3단계 (0.00 ~ 0.50): 배너 이미지 → 메인 텍스트 등장 → 함께 퇴장 + 웜 아이보리 전환
         const textInT = easeOutCubic(clamp01((p - 0.14) / 0.12));
-
-        // 3단계 (0.34 ~ 0.50): 메인 이미지 & 텍스트 함께 퇴장 + 웜 아이보리 전환
         const exitT = easeInOutCubic(clamp01((p - 0.34) / 0.16));
 
         const heroSceneOpacity = 1 - exitT;
@@ -1093,24 +1130,68 @@
         ownershipHeroText.style.opacity = heroTextOpacity.toFixed(3);
         ownershipHeroText.style.transform = `translate3d(0, ${heroTextY.toFixed(2)}px, 0)`;
 
-        // 4단계 (0.50 ~ 0.76): 웜 아이보리 배경 진입 & GENESIS OWNERSHIP 좌->우 컬러 필인
+        // 웜 아이보리 배경 진입 & 하단 GENESIS OWNERSHIP 워터마크 필인
         ownershipBody.style.opacity = exitT.toFixed(3);
         ownershipBody.style.pointerEvents = exitT >= 0.5 ? 'auto' : 'none';
 
-        const fillPercent = clamp01((p - 0.5) / 0.26) * 100;
+        const fillPercent = clamp01((p - 0.48) / 0.24) * 100;
         if (ownershipWatermarkWrap) {
           ownershipWatermarkWrap.style.setProperty('--fill-progress', `${fillPercent.toFixed(2)}%`);
         }
 
-        // 5단계 (0.76 ~ 1.00): 컬러 필인 완료 -> 타이틀 페이드업 + 4열 카드 클립 패스 커튼 리빌 + 차등 패럴랙스
-        const shouldReveal = p >= 0.76;
-        ownershipBody.classList.toggle('is_revealed', shouldReveal);
-        ownershipAccordion.classList.toggle('is_revealed', shouldReveal);
-        if (!shouldReveal) {
+        // 구역 판별 ('above' | 'ivory' | 'below')
+        const nextZone = rect.bottom <= vh * 0.2 ? 'below' : p < 0.48 ? 'above' : 'ivory';
+        const prevZone = ownershipZone;
+        ownershipZone = nextZone;
+
+        if (nextZone === 'above') {
+          // 역순 3단계: 위쪽 이탈 시 완전 리셋 (재진입 시 1단계부터 재실행)
+          clearOwnershipStageTimer();
+          setOwnershipIvoryStage('idle');
+        } else if (nextZone === 'below') {
+          // 아래쪽 섹션으로 이탈 시 풀스크린 균등 상태(25%) 유지 대기
+          clearOwnershipStageTimer();
           clearOwnershipActive();
+          setOwnershipIvoryStage('fullscreen');
+        } else if (prevZone === 'below') {
+          // 역순 1단계: 아래 섹션에서 위로 재진입 → 풀스크린 균등 4분할로 먼저 노출
+          clearOwnershipStageTimer();
+          clearOwnershipActive();
+          setOwnershipIvoryStage('fullscreen');
+
+          // 역순 2단계: 0.6s 호흡 후 풀스크린 → 중앙 4개 카드 & 다크 차콜 헤더로 수축 복원
+          ownershipStageTimer = setTimeout(() => {
+            ownershipStageTimer = null;
+            if (ownershipZone === 'ivory' && ownershipIvoryStage === 'fullscreen') {
+              setOwnershipIvoryStage('cards');
+            }
+          }, 600);
+        } else if (p < 0.72) {
+          // 정방향 1단계(워터마크 페이드인) 또는 역순 3단계 진입(카드 퇴장 후 워터마크 노출)
+          clearOwnershipStageTimer();
+          setOwnershipIvoryStage('watermark');
+        } else {
+          // p >= 0.72 구간
+          if (ownershipIvoryStage === 'idle' || ownershipIvoryStage === 'watermark') {
+            // 정방향 2단계: 중앙 4개 카드 & 다크 차콜 라이트 헤더 등장
+            clearOwnershipStageTimer();
+            setOwnershipIvoryStage('cards');
+
+            // 정방향 3단계: 0.7s 호흡 후 100vw x 100vh 풀스크린 확대 + 상단 다크 오버레이 헤더 바 전환
+            ownershipStageTimer = setTimeout(() => {
+              ownershipStageTimer = null;
+              if (ownershipZone === 'ivory' && ownershipIvoryStage === 'cards') {
+                setOwnershipIvoryStage('fullscreen');
+              }
+            }, 700);
+          } else if (scrollDir === 'up' && p < 0.8 && ownershipIvoryStage === 'fullscreen') {
+            // 역방향으로 빠르게 올라오는 경우 즉시 중앙 카드 수축 복원
+            clearOwnershipStageTimer();
+            setOwnershipIvoryStage('cards');
+          }
         }
 
-        const parallaxNorm = shouldReveal ? clamp01((p - 0.76) / 0.24) * 2 - 1 : -1;
+        const parallaxNorm = ownershipIvoryStage === 'cards' ? clamp01((p - 0.72) / 0.28) * 2 - 1 : 0;
         ownershipCards.forEach((card) => {
           const parallaxEl = card.querySelector('.ownership_card_parallax');
           if (!parallaxEl) return;
@@ -1153,22 +1234,55 @@
   const membershipPhotos = document.querySelectorAll('.membership-photo');
   const membershipDesc = document.getElementById('membershipDesc');
   const membershipVisual = document.getElementById('membershipVisual');
+  let currentMembershipId = '01';
+  let membershipPhotoCleanupTimer = null;
 
   const activateMembershipTab = (tabBtn) => {
     const id = tabBtn.dataset.tab;
     const data = membershipData[id];
-    if (!data) return;
+    if (!data || id === currentMembershipId) return;
+
+    const prevId = currentMembershipId;
+    currentMembershipId = id;
+    clearTimeout(membershipPhotoCleanupTimer);
 
     membershipTabs.forEach((btn) => {
       const active = btn === tabBtn;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
     });
+
+    // 이전 이미지는 z-index: 1에서 opacity: 1 유지, 새 이미지가 z-index: 2에서 0.9s 슬로우 크로스페이드
+    let nextPhotoEl = null;
     membershipPhotos.forEach((img) => {
-      img.classList.toggle('is-active', img.dataset.photo === id);
+      img.classList.remove('is_prev', 'is-active');
+      if (img.dataset.photo === prevId) {
+        img.classList.add('is_prev');
+      } else if (img.dataset.photo === id) {
+        nextPhotoEl = img;
+      }
     });
+
+    if (nextPhotoEl) {
+      void nextPhotoEl.offsetWidth;
+      nextPhotoEl.classList.add('is-active');
+    }
+
+    membershipPhotoCleanupTimer = setTimeout(() => {
+      membershipPhotos.forEach((img) => {
+        if (img.dataset.photo !== currentMembershipId) {
+          img.classList.remove('is_prev');
+        }
+      });
+    }, 950);
+
     membershipVisual.dataset.theme = id;
-    membershipDesc.textContent = data.desc;
+    if (membershipDesc) {
+      membershipDesc.classList.add('is_fading');
+      membershipDesc.textContent = data.desc;
+      void membershipDesc.offsetWidth;
+      membershipDesc.classList.remove('is_fading');
+    }
   };
 
   membershipTabs.forEach((btn) => {
@@ -1200,27 +1314,121 @@
     });
   });
 
-  // 6. Section 05: FAQ 아코디언 & 1:1 상담 폼
-  const faqItems = document.querySelectorAll('.faq-item');
-  faqItems.forEach((item) => {
+  // 6. Section 05: FAQ 실시간 키워드 검색 필터링 & 아코디언 + 1:1 상담 폼
+  const faqItems = Array.from(document.querySelectorAll('.faq-item'));
+  const faqAllBtn = document.getElementById('faqAllBtn');
+  const faqSearchInput = document.getElementById('faq_search_input');
+  const faqSearchClear = document.getElementById('faq_search_clear');
+  const faqSearchCount = document.getElementById('faq_search_count');
+  const faqEmptyState = document.getElementById('faq_empty_state');
+
+  const escapeHtml = (str) =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  const highlightText = (text, query) => {
+    if (!query) return escapeHtml(text);
+    const regex = new RegExp(`(${escapeRegExp(query)})`, 'gi');
+    return escapeHtml(text).replace(regex, '<mark class="faq_highlight">$1</mark>');
+  };
+
+  const faqEntries = faqItems.map((item) => {
     const trigger = item.querySelector('.faq-item__trigger');
-    trigger.addEventListener('click', () => {
-      const willOpen = !item.classList.contains('is-open');
-      item.classList.toggle('is-open', willOpen);
-      trigger.setAttribute('aria-expanded', String(willOpen));
-    });
+    const titleEl = item.querySelector('.faq_item_title');
+    const answerEl = item.querySelector('.faq-item__answer');
+    const rawTitle = titleEl ? titleEl.textContent.trim() : '';
+    const rawAnswer = answerEl ? answerEl.textContent.trim() : '';
+    const keywords = (item.dataset.keywords || '').trim();
+
+    if (trigger) {
+      trigger.addEventListener('click', () => {
+        const willOpen = !item.classList.contains('is-open');
+        item.classList.toggle('is-open', willOpen);
+        trigger.setAttribute('aria-expanded', String(willOpen));
+      });
+    }
+
+    return { item, trigger, titleEl, answerEl, rawTitle, rawAnswer, keywords };
   });
 
-  const faqAllBtn = document.getElementById('faqAllBtn');
   let allFaqOpen = false;
-  faqAllBtn.addEventListener('click', () => {
-    allFaqOpen = !allFaqOpen;
-    faqItems.forEach((item) => {
-      item.classList.toggle('is-open', allFaqOpen);
-      item.querySelector('.faq-item__trigger').setAttribute('aria-expanded', String(allFaqOpen));
+  if (faqAllBtn) {
+    faqAllBtn.addEventListener('click', () => {
+      allFaqOpen = !allFaqOpen;
+      faqEntries.forEach(({ item, trigger }) => {
+        if (item.hidden) return;
+        item.classList.toggle('is-open', allFaqOpen);
+        if (trigger) trigger.setAttribute('aria-expanded', String(allFaqOpen));
+      });
+      faqAllBtn.textContent = allFaqOpen ? '모두 접기 ↑' : '전체 보기 →';
     });
-    faqAllBtn.textContent = allFaqOpen ? '모두 접기 ↑' : '전체 보기 →';
-  });
+  }
+
+  const applyFaqSearch = () => {
+    if (!faqSearchInput) return;
+    const rawQuery = faqSearchInput.value.trim();
+    const normQuery = rawQuery.toLowerCase();
+
+    if (faqSearchClear) {
+      faqSearchClear.hidden = rawQuery.length === 0;
+    }
+
+    let matchCount = 0;
+
+    faqEntries.forEach(({ item, titleEl, answerEl, rawTitle, rawAnswer, keywords }) => {
+      const haystack = `${rawTitle} ${rawAnswer} ${keywords}`.toLowerCase();
+      const isMatch = normQuery === '' || haystack.includes(normQuery);
+      item.hidden = !isMatch;
+
+      if (titleEl) {
+        titleEl.innerHTML = highlightText(rawTitle, rawQuery);
+      }
+      if (answerEl) {
+        answerEl.innerHTML = highlightText(rawAnswer, rawQuery);
+      }
+
+      if (isMatch) matchCount += 1;
+    });
+
+    if (rawQuery.length > 0) {
+      if (faqAllBtn) faqAllBtn.hidden = true;
+      if (faqSearchCount) {
+        faqSearchCount.textContent = `검색 결과 ${matchCount}건`;
+        faqSearchCount.hidden = false;
+      }
+      if (faqEmptyState) {
+        if (matchCount === 0) {
+          faqEmptyState.textContent = `‘${rawQuery}’에 대한 검색 결과가 없습니다. 우측 1:1 상담을 이용해 주세요.`;
+          faqEmptyState.hidden = false;
+        } else {
+          faqEmptyState.hidden = true;
+        }
+      }
+    } else {
+      if (faqAllBtn) {
+        faqAllBtn.hidden = false;
+        faqAllBtn.textContent = allFaqOpen ? '모두 접기 ↑' : '전체 보기 →';
+      }
+      if (faqSearchCount) faqSearchCount.hidden = true;
+      if (faqEmptyState) faqEmptyState.hidden = true;
+    }
+  };
+
+  if (faqSearchInput) {
+    faqSearchInput.addEventListener('input', applyFaqSearch);
+  }
+  if (faqSearchClear && faqSearchInput) {
+    faqSearchClear.addEventListener('click', () => {
+      faqSearchInput.value = '';
+      applyFaqSearch();
+      faqSearchInput.focus();
+    });
+  }
 
   const consultForm = document.getElementById('consultForm');
   const formFeedback = document.getElementById('formFeedback');
@@ -1250,8 +1458,8 @@
     {
       id: 1,
       title: 'GV80 HEV 차량 견적 문의',
-      date: '2026.10.22',
-      type: '구매 및 견적',
+      date: '2026.12.22',
+      type: '구독 및 견적',
       model: 'GV80 HEV',
       status: 'done',
       content: 'GV80 하이브리드 AWD 프레스티지 트림 기준으로 리스·할부 견적 및 예상 출고 기간을 안내받고 싶습니다.',
@@ -1660,4 +1868,115 @@
   };
 
   initStickyDwellOffsets();
+
+  // ------------------------------------------------------------------
+  // 10. GENESIS Customer Support (#service) 대각선 스태거 진입 리빌
+  // ------------------------------------------------------------------
+  const initServiceDiagonalReveal = () => {
+    const serviceSection = document.getElementById('service');
+    if (!serviceSection) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      serviceSection.classList.add('is_revealed', 'is_reveal_done');
+      return;
+    }
+
+    let revealDoneTimer = null;
+
+    const serviceObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.16) {
+            serviceSection.classList.add('is_revealed');
+            clearTimeout(revealDoneTimer);
+            revealDoneTimer = setTimeout(() => {
+              serviceSection.classList.add('is_reveal_done');
+            }, 950);
+          } else if (!entry.isIntersecting) {
+            clearTimeout(revealDoneTimer);
+            serviceSection.classList.remove('is_revealed', 'is_reveal_done');
+          }
+        });
+      },
+      { threshold: [0, 0.16] }
+    );
+
+    serviceObserver.observe(serviceSection);
+  };
+
+  initServiceDiagonalReveal();
+
+  // ------------------------------------------------------------------
+  // 11. 푸터 제네시스 로고 클릭 시 메인 히어로 영상 시작 지점으로 부드러운 이동
+  // ------------------------------------------------------------------
+  const initFooterLogoBackToTop = () => {
+    const footerLogoBtn = document.getElementById('footer_logo_top_btn');
+    if (!footerLogoBtn) return;
+
+    const scrollToHeroVideoStart = () => {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const { introSpan } = getHeroPhaseMetrics();
+      const heroStartTop = heroTrack ? Math.round(heroTrack.offsetTop + Math.ceil(introSpan)) : 0;
+
+      hasIntroEnteredHero = true;
+      activateHeroSlide(0, { forceRestart: true });
+
+      window.scrollTo({
+        top: heroStartTop,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+    };
+
+    footerLogoBtn.addEventListener('click', scrollToHeroVideoStart);
+    footerLogoBtn.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        scrollToHeroVideoStart();
+      }
+    });
+  };
+
+  initFooterLogoBackToTop();
+
+  // ------------------------------------------------------------------
+  // 12. GENESIS News & Journal (#news_journal) 하단 워터마크 스크롤 좌->우 컬러 채움
+  // ------------------------------------------------------------------
+  const initNewsJournalWatermark = () => {
+    const newsSection = document.getElementById('news_journal');
+    const newsWatermark = document.getElementById('news_watermark_fill');
+    if (!newsSection || !newsWatermark) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      newsWatermark.style.setProperty('--news-fill-progress', '100%');
+      return;
+    }
+
+    let rafId = null;
+
+    const updateNewsFill = () => {
+      rafId = null;
+      const rect = newsSection.getBoundingClientRect();
+      const vh = Math.max(1, window.innerHeight);
+      const dwellSpan = Math.max(1, newsSection.offsetHeight - vh);
+      // 섹션 진입(vh * 0.55)부터 스티키 머무름 후반부(-dwellSpan * 0.85)까지 0% -> 100% 순차 채움
+      const startY = vh * 0.55;
+      const endY = -dwellSpan * 0.85;
+      const rawProgress = (startY - rect.top) / Math.max(1, startY - endY);
+      const progress = clamp(rawProgress, 0, 1);
+      newsWatermark.style.setProperty('--news-fill-progress', `${(progress * 100).toFixed(2)}%`);
+    };
+
+    const scheduleNewsFill = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateNewsFill);
+    };
+
+    updateNewsFill();
+    window.addEventListener('scroll', scheduleNewsFill, { passive: true });
+    window.addEventListener('resize', scheduleNewsFill, { passive: true });
+  };
+
+  initNewsJournalWatermark();
 })();
