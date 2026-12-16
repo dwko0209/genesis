@@ -83,37 +83,58 @@ textarea {
   position: relative;
 }
 
-/* ==================== 섹션 상·하단 경계 페이드 블렌딩 (#0B0B0C) ==================== */
+/* ==================== 섹션 상·하단 소프트 비네팅 & 1.5px 샴페인 코퍼 골드 헤어라인 ==================== */
 .section_edge_fade_top,
 .section_edge_fade_bottom {
   position: absolute;
   left: 0;
   right: 0;
-  height: 164px;
   pointer-events: none;
   z-index: 20;
 }
 
 .section_edge_fade_top {
   top: 0;
+  height: 120px;
   background: linear-gradient(
-    to bottom,
-    #0b0b0c 0%,
-    rgba(11, 11, 12, 0.85) 35%,
-    rgba(11, 11, 12, 0.35) 70%,
-    rgba(11, 11, 12, 0) 100%
+    0deg,
+    rgba(8, 8, 10, 0) 0%,
+    rgba(8, 8, 10, 0.38) 45%,
+    rgba(8, 8, 10, 0.8) 80%,
+    rgba(8, 8, 10, 0.96) 100%
   );
 }
 
 .section_edge_fade_bottom {
   bottom: 0;
+  height: 110px;
   background: linear-gradient(
-    to top,
-    #0b0b0c 0%,
-    rgba(11, 11, 12, 0.85) 35%,
-    rgba(11, 11, 12, 0.35) 70%,
-    rgba(11, 11, 12, 0) 100%
+    180deg,
+    rgba(8, 8, 10, 0) 0%,
+    rgba(8, 8, 10, 0.35) 45%,
+    rgba(8, 8, 10, 0.78) 80%,
+    rgba(8, 8, 10, 0.96) 100%
   );
+}
+
+.section_edge_fade_bottom::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.5px;
+  z-index: 25;
+  background: linear-gradient(
+    90deg,
+    rgba(200, 162, 122, 0) 0%,
+    rgba(200, 162, 122, 0.25) 18%,
+    rgba(232, 198, 158, 0.78) 50%,
+    rgba(200, 162, 122, 0.25) 82%,
+    rgba(200, 162, 122, 0) 100%
+  );
+  box-shadow: 0 0 10px rgba(215, 178, 136, 0.35);
 }
 
 .section-head {
@@ -188,9 +209,25 @@ textarea {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 40;
+  z-index: 200;
   padding: 36px 0;
   transition: background-color 0.35s var(--ease), padding 0.35s var(--ease), backdrop-filter 0.35s var(--ease);
+}
+
+.site-header.is_intro_hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -14px, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header.is_intro_hidden {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+  }
 }
 
 .site-header.is-scrolled {
@@ -263,7 +300,7 @@ textarea {
   backdrop-filter: blur(6px);
   opacity: 0;
   pointer-events: none;
-  z-index: 60;
+  z-index: 210;
   transition: opacity 0.3s var(--ease);
 }
 
@@ -280,7 +317,7 @@ textarea {
   width: min(1040px, 95vw);
   background: #101210;
   border-right: 1px solid rgba(198, 164, 119, 0.25);
-  z-index: 70;
+  z-index: 220;
   display: grid;
   grid-template-columns: 400px 1fr;
   transform: translateX(-100%);
@@ -481,10 +518,10 @@ textarea {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* ==================== HERO 300vh STICKY SCROLL TRACK ==================== */
+/* ==================== HERO INTRO DOOR (360VH) + 300VH STICKY SCROLL VIDEO ==================== */
 .hero-track {
   position: relative;
-  height: 300vh;
+  height: 660vh;
   background-color: var(--bg-hero);
 }
 
@@ -501,6 +538,8 @@ textarea {
   position: relative;
   width: 100%;
   height: 100%;
+  transform-origin: center center;
+  will-change: transform;
 }
 
 .hero-slide {
@@ -508,11 +547,13 @@ textarea {
   inset: 0;
   opacity: 0;
   pointer-events: none;
-  will-change: opacity, transform;
-  transition: opacity 0.25s linear;
+  z-index: 1;
+  will-change: opacity;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-slide.is-active {
+  opacity: 1;
   pointer-events: auto;
   z-index: 2;
 }
@@ -678,11 +719,19 @@ textarea {
   opacity: 0.72;
 }
 
-/* ==================== SECTION 01: 차량 추천 (피그마 1920x1080 1:1 비율 고정) ==================== */
+/* ==================== SECTION 01: 차량 추천 (160vh 스티키 머무름 + 1920x1080 뷰포트) ==================== */
 .section--vehicle {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 160vh;
+  background-color: #0b0b0c;
+}
+
+.vehicle_sticky_viewport {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
   min-height: 760px;
   overflow: hidden;
   background-color: #0b0b0c;
@@ -702,7 +751,7 @@ textarea {
   position: absolute;
   left: 11%;
   right: 11%;
-  bottom: 47.5%;
+  bottom: 42.7%;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -788,8 +837,8 @@ textarea {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(7, 11, 8, 0.56) 0%, rgba(7, 11, 8, 0.16) 32%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.34) 100%),
-    linear-gradient(270deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.28) 98.7%);
+    linear-gradient(180deg, rgba(7, 11, 8, 0.28) 0%, rgba(7, 11, 8, 0.1) 28%, rgba(0, 0, 0, 0) 54%, rgba(0, 0, 0, 0.28) 100%),
+    linear-gradient(270deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.26) 98.7%);
   pointer-events: none;
 }
 
@@ -880,13 +929,13 @@ textarea {
 
 .vehicle-label--left {
   left: 19%;
-  top: 54.4%;
+  top: 59.2%;
   z-index: 6;
 }
 
 .vehicle-label--right {
   left: 58%;
-  top: 54.4%;
+  top: 59.2%;
   z-index: 6;
 }
 
@@ -975,7 +1024,7 @@ textarea {
 .vehicle-filter-panel {
   position: absolute;
   left: 50%;
-  top: 63.0%;
+  top: 67.8%;
   transform: translateX(-50%);
   width: 66.67%;
   max-width: 1280px;
@@ -1073,10 +1122,10 @@ textarea {
   font-weight: 500;
 }
 
-/* ==================== SECTION 02: 브랜드 스토리 (340vh 3단계 스티키 시퀀스) ==================== */
+/* ==================== SECTION 02: 브랜드 스토리 (160vh 스티키 머무름 + 뷰포트 진입 자동 시퀀스) ==================== */
 .section--brand {
   position: relative;
-  height: 340vh;
+  height: 160vh;
   padding: 0;
   background-color: #0b0b0c;
 }
@@ -1087,7 +1136,7 @@ textarea {
   height: 100vh;
   width: 100%;
   overflow: hidden;
-  padding: clamp(78px, 7.6vh, 92px) 0 clamp(28px, 3.2vh, 44px);
+  padding: clamp(112px, 11.4vh, 132px) 0 clamp(40px, 4.4vh, 56px);
   background-color: #0b0b0c;
 }
 
@@ -1249,14 +1298,13 @@ textarea {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 96%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 96%, transparent 100%);
   z-index: 20;
 }
 
 .section--brand .section_edge_fade_top,
 .section--brand .section_edge_fade_bottom {
-  height: 176px;
   z-index: 22;
 }
 
@@ -1512,7 +1560,7 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: right 42%;
+  object-position: right 50%;
   transform: scale(1);
   will-change: transform;
   pointer-events: none;
@@ -1524,8 +1572,8 @@ textarea {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(11, 11, 12, 0.84) 0%, rgba(11, 11, 12, 0.56) 36%, rgba(11, 11, 12, 0.08) 64%, rgba(11, 11, 12, 0) 100%),
-    linear-gradient(180deg, rgba(11, 11, 12, 0.42) 0%, rgba(11, 11, 12, 0) 26%, rgba(11, 11, 12, 0.35) 100%);
+    linear-gradient(90deg, rgba(11, 11, 12, 0.78) 0%, rgba(11, 11, 12, 0.46) 34%, rgba(11, 11, 12, 0.08) 58%, rgba(11, 11, 12, 0) 100%),
+    linear-gradient(180deg, rgba(11, 11, 12, 0.36) 0%, rgba(11, 11, 12, 0) 24%, rgba(11, 11, 12, 0.28) 100%);
   opacity: 0.25;
   pointer-events: none;
   will-change: opacity;
@@ -1567,7 +1615,7 @@ textarea {
   height: 100%;
   width: 100%;
   overflow: hidden;
-  padding: clamp(82px, 8.8vh, 108px) 0 clamp(44px, 5.5vh, 72px);
+  padding: clamp(144px, 15.3vh, 180px) 0 clamp(32px, 4vh, 52px);
   background: linear-gradient(180deg, #f6f4f0 0%, #ede9e2 100%);
   display: flex;
   flex-direction: column;
@@ -1596,7 +1644,7 @@ textarea {
 .ownership_watermark_typo {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(64px, 7.2vw, 138px);
+  font-size: clamp(72px, 8.3vw, 160px);
   font-weight: 600;
   letter-spacing: 0.08em;
   line-height: 0.9;
@@ -1875,10 +1923,44 @@ textarea {
   }
 }
 
-/* ==================== SECTION 04: 고객 서비스 ==================== */
+/* ==================== SECTION 04: 고객 서비스 (160vh 스티키 머무름) ==================== */
 .section--service {
-  padding: 88px 0 110px;
+  position: relative;
+  height: 160vh;
+  padding: 0;
+  background: #0b0b0c;
+}
+
+.service_sticky_viewport {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: clamp(72px, 6.4vh, 84px) 0 clamp(40px, 4vh, 56px);
   background: linear-gradient(0deg, #0b0b0c 27.36%, rgb(46, 46, 48) 115.93%);
+}
+
+.service_sticky_viewport::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.5px;
+  z-index: 25;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(200, 162, 122, 0) 0%,
+    rgba(200, 162, 122, 0.25) 18%,
+    rgba(232, 198, 158, 0.78) 50%,
+    rgba(200, 162, 122, 0.25) 82%,
+    rgba(200, 162, 122, 0) 100%
+  );
+  box-shadow: 0 0 10px rgba(215, 178, 136, 0.35);
 }
 
 .section--service .container {
@@ -1886,7 +1968,7 @@ textarea {
 }
 
 .section--service .section-head {
-  margin-bottom: 84px;
+  margin-bottom: clamp(32px, 3.8vh, 52px);
 }
 
 .service-grid {
@@ -1972,11 +2054,20 @@ textarea {
   color: var(--accent-champagne);
 }
 
-/* ==================== SECTION 03(멤버십): 멤버십 소개 ==================== */
+/* ==================== SECTION 03(멤버십): 멤버십 소개 (160vh 스티키 머무름) ==================== */
 .section--membership {
   position: relative;
-  min-height: 1080px;
-  padding: 68px 0 64px;
+  height: 160vh;
+  padding: 0;
+  background: #0b0b0c;
+}
+
+.membership_sticky_viewport {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  padding: clamp(112px, 11.5vh, 132px) 0 clamp(44px, 4.5vh, 58px);
   background:
     linear-gradient(-37deg, rgba(11, 11, 12, 0.2) 59%, rgba(114, 114, 114, 0.14) 85%),
     #0b0b0c;
@@ -1988,9 +2079,9 @@ textarea {
 .membership-photo-wrap {
   position: absolute;
   right: 0;
-  top: 200px;
+  top: 224px;
   width: min(960px, 54vw);
-  height: 640px;
+  height: 610px;
   pointer-events: none;
 }
 
@@ -2024,7 +2115,8 @@ textarea {
   position: relative;
   max-width: var(--content-max);
   z-index: 2;
-  min-height: 940px;
+  min-height: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2032,7 +2124,7 @@ textarea {
 
 .membership-bottom-info {
   margin-top: auto;
-  padding-top: 260px;
+  padding-top: clamp(72px, 10vh, 140px);
   margin-bottom: 24px;
 }
 
@@ -2124,11 +2216,20 @@ textarea {
   color: var(--accent-bronze-deep);
 }
 
-/* ==================== SECTION 05: 고객 지원 ==================== */
+/* ==================== SECTION 05: 고객 지원 (160vh 스티키 머무름) ==================== */
 .section--support {
   position: relative;
-  min-height: 1080px;
-  padding: 64px 0 96px;
+  height: 160vh;
+  padding: 0;
+  background-color: var(--bg-light-ivory);
+}
+
+.support_sticky_viewport {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  width: 100%;
+  padding: clamp(64px, 6vh, 80px) 0 clamp(48px, 5vh, 72px);
   overflow: hidden;
 }
 
@@ -2572,7 +2673,7 @@ textarea {
   padding: 24px;
   opacity: 0;
   pointer-events: none;
-  z-index: 80;
+  z-index: 300;
   transition: opacity 0.25s var(--ease);
 }
 
@@ -2975,5 +3076,201 @@ textarea {
 
   .footer-top {
     flex-direction: column;
+  }
+}
+
+/* ==================== 도입부 전시장 슬라이딩 도어 인트로 (WELCOME TO GENESIS) ==================== */
+.intro_door_overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  background-color: transparent;
+  will-change: opacity;
+}
+
+.intro_door_interior {
+  position: absolute;
+  inset: 0;
+  background: url('./assets/images/uploaded_file_f3750b_3.jpg.png') center center / cover no-repeat;
+  transform-origin: 43% 63%;
+  will-change: transform, opacity;
+  z-index: 1;
+}
+
+.intro_door_interior::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28%;
+  background: linear-gradient(180deg, rgba(8, 8, 10, 0) 0%, rgba(8, 8, 10, 0.96) 28%, #08080a 40%, #08080a 100%);
+  pointer-events: none;
+}
+
+.intro_door_panel {
+  position: absolute;
+  inset: 0;
+  background: url('./assets/images/uploaded_file_f3750b_3.jpg.png') center center / cover no-repeat;
+  will-change: transform, opacity;
+  z-index: 2;
+}
+
+.intro_door_panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28%;
+  background: linear-gradient(180deg, rgba(8, 8, 10, 0) 0%, rgba(8, 8, 10, 0.96) 28%, #08080a 40%, #08080a 100%);
+  pointer-events: none;
+}
+
+.intro_door_panel--left {
+  clip-path: inset(0 56.3% 0 0);
+}
+
+.intro_door_panel--right {
+  clip-path: inset(0 0 0 56.3%);
+}
+
+.intro_door_hairline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(226, 190, 150, 0.2) 0%,
+    rgba(226, 190, 150, 0.72) 50%,
+    rgba(226, 190, 150, 0.2) 100%
+  );
+  box-shadow: 0 0 12px rgba(226, 190, 150, 0.45);
+}
+
+.intro_door_hairline--left {
+  left: calc(43.7% - 1.5px);
+}
+
+.intro_door_hairline--right {
+  left: 56.3%;
+}
+
+.intro_door_guide {
+  position: absolute;
+  left: 50%;
+  bottom: 4.5%;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.intro_door_title {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.85vw, 34px);
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  white-space: nowrap;
+  color: #dfc3a3;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.78);
+}
+
+.intro_door_scroll_label {
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  color: rgba(228, 195, 158, 0.82);
+}
+
+.intro_door_arrow {
+  font-size: 18px;
+  color: #e4c39e;
+  animation: introArrowFloat 1.8s ease-in-out infinite;
+}
+
+@keyframes introArrowFloat {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
+.intro_headlamp_bloom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 44;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: 43% 63%;
+  background: radial-gradient(
+    circle at 43% 63%,
+    #ffffff 0%,
+    #faf8f5 32%,
+    rgba(246, 244, 240, 0.55) 56%,
+    rgba(246, 244, 240, 0) 75%
+  );
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.intro_ivory_veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background: radial-gradient(circle at 50% 45%, #faf8f5 0%, #f6f4f0 65%, #ede9e2 100%);
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-track {
+    height: 100vh;
+  }
+
+  .intro_door_overlay,
+  .intro_headlamp_bloom,
+  .intro_ivory_veil {
+    display: none;
+  }
+}
+
+/* ==================== 전 섹션 스티키 머무름(Sticky Dwell) 저모션 대응 ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .section--brand,
+  .section--vehicle,
+  .section--service,
+  .section--membership,
+  .section--support {
+    height: auto;
+  }
+
+  .brand_sticky_viewport,
+  .vehicle_sticky_viewport,
+  .service_sticky_viewport,
+  .membership_sticky_viewport,
+  .support_sticky_viewport {
+    position: relative;
+    top: auto;
+    height: auto;
   }
 }

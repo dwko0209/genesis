@@ -132,7 +132,7 @@
   </aside>
 
   <!-- ==================== FIXED HEADER ==================== -->
-  <header class="site-header" id="siteHeader">
+  <header class="site-header is_intro_hidden" id="siteHeader">
     <div class="container site-header__inner">
       <div class="site-header__left">
         <button type="button" class="ham-btn" id="hamBtn" aria-label="전체 메뉴 열기" aria-expanded="false" aria-controls="navDrawer">
@@ -151,20 +151,18 @@
     </div>
   </header>
 
-  <!-- ==================== HERO 300vh STICKY SCROLL TRACK ==================== -->
+  <!-- ==================== HERO AUTO-SEQUENTIAL VIDEO SHOWCASE ==================== -->
   <section id="hero" class="hero-track" aria-label="대표 모델 히어로">
     <div class="hero-sticky" id="heroSticky">
 
-      <!-- 3개 히어로 슬라이드: GV80 -> GV60 -> GV90 (고화질 MP4 배경 비디오) -->
+      <!-- 3개 히어로 슬라이드: GV80 -> GV60 -> GV90 -> GV80 자동 순차 재생 -->
       <div class="hero-slides">
-        <article class="hero-slide is-active" data-hero-index="0" style="opacity: 1;">
+        <article class="hero-slide is-active" data-hero-index="0">
           <div class="hero__bg" aria-hidden="true">
             <video
               class="hero_bg_video"
               src="./assets/images/hero_gv80_bg.mp4"
               poster="./assets/images/hero_gv80_bg.png"
-              autoplay
-              loop
               muted
               playsinline
               preload="auto"
@@ -184,14 +182,12 @@
           </div>
         </article>
 
-        <article class="hero-slide" data-hero-index="1" style="opacity: 0;">
+        <article class="hero-slide" data-hero-index="1">
           <div class="hero__bg" aria-hidden="true">
             <video
               class="hero_bg_video hero_bg_video--gv60"
               src="./assets/images/hero_gv60_bg.mp4"
               poster="./assets/images/hero_gv60_bg.png"
-              autoplay
-              loop
               muted
               playsinline
               preload="auto"
@@ -211,14 +207,12 @@
           </div>
         </article>
 
-        <article class="hero-slide" data-hero-index="2" style="opacity: 0;">
+        <article class="hero-slide" data-hero-index="2">
           <div class="hero__bg" aria-hidden="true">
             <video
               class="hero_bg_video"
               src="./assets/images/hero_gv90_bg.mp4"
               poster="./assets/images/hero_gv90_bg.png"
-              autoplay
-              loop
               muted
               playsinline
               preload="auto"
@@ -263,11 +257,31 @@
         </div>
       </div>
       <div class="section_edge_fade_bottom" aria-hidden="true"></div>
+
+      <!-- 도입부 전시장 슬라이딩 도어 인트로 (전시장 GV80 단일 레이어 -> 100% 웜 아이보리 베일 -> Main Hero) -->
+      <div class="intro_door_overlay" id="intro_door_overlay" aria-label="제네시스 웰컴 인트로">
+        <div class="intro_door_interior" id="intro_door_interior" aria-hidden="true"></div>
+        <div class="intro_door_panel intro_door_panel--left" id="intro_door_left" aria-hidden="true">
+          <span class="intro_door_hairline intro_door_hairline--left"></span>
+        </div>
+        <div class="intro_door_panel intro_door_panel--right" id="intro_door_right" aria-hidden="true">
+          <span class="intro_door_hairline intro_door_hairline--right"></span>
+        </div>
+        <div class="intro_door_guide" id="intro_door_guide">
+          <p class="intro_door_title">WELCOME TO GENESIS</p>
+          <span class="intro_door_scroll_label">SCROLL TO ENTER</span>
+          <span class="intro_door_arrow" aria-hidden="true">↓</span>
+        </div>
+      </div>
+
+      <!-- 두 줄 헤드램프 광원 블룸 & 웜 아이보리 화이트 베일 전환 레이어 -->
+      <div class="intro_headlamp_bloom" id="intro_headlamp_bloom" aria-hidden="true"></div>
+      <div class="intro_ivory_veil" id="intro_ivory_veil" aria-hidden="true"></div>
     </div>
   </section>
 
   <main>
-    <!-- ==================== SECTION 01: 브랜드 스토리 (340vh 3단계 스티키 시퀀스) ==================== -->
+    <!-- ==================== SECTION 01: 브랜드 스토리 (뷰포트 진입 자동 시퀀스) ==================== -->
     <section id="brand" class="section section--brand">
       <div class="brand_sticky_viewport" id="brand_sticky_viewport">
         <img
@@ -296,7 +310,7 @@
 
         <!-- 피그마 5카드 벤토: 제목 좌상단 / 자세히 보기 우하단 + 스태거 등장 -->
         <div class="brand-bento">
-          <article class="story-card story-card--large brand_reveal_item" style="--reveal-delay: 120ms;" tabindex="0">
+          <article class="story-card story-card--large brand_reveal_item" style="--reveal-delay: 0ms;" tabindex="0">
             <div class="story-card__bg story-card__bg--1"></div>
             <div class="story-card__overlay"></div>
             <div class="story-card__top">
@@ -308,7 +322,7 @@
             </div>
           </article>
 
-          <article class="story-card brand_reveal_item" style="--reveal-delay: 240ms;" tabindex="0">
+          <article class="story-card brand_reveal_item" style="--reveal-delay: 90ms;" tabindex="0">
             <div class="story-card__bg story-card__bg--2"></div>
             <div class="story-card__overlay"></div>
             <div class="story-card__top">
@@ -320,7 +334,7 @@
             </div>
           </article>
 
-          <article class="story-card brand_reveal_item" style="--reveal-delay: 340ms;" tabindex="0">
+          <article class="story-card brand_reveal_item" style="--reveal-delay: 180ms;" tabindex="0">
             <div class="story-card__bg story-card__bg--3"></div>
             <div class="story-card__overlay"></div>
             <div class="story-card__top">
@@ -332,7 +346,7 @@
             </div>
           </article>
 
-          <article class="story-card brand_reveal_item" style="--reveal-delay: 400ms;" tabindex="0">
+          <article class="story-card brand_reveal_item" style="--reveal-delay: 270ms;" tabindex="0">
             <div class="story-card__bg story-card__bg--4"></div>
             <div class="story-card__overlay"></div>
             <div class="story-card__top">
@@ -344,7 +358,7 @@
             </div>
           </article>
 
-          <article class="story-card brand_reveal_item" style="--reveal-delay: 480ms;" tabindex="0">
+          <article class="story-card brand_reveal_item" style="--reveal-delay: 360ms;" tabindex="0">
             <div class="story-card__bg story-card__bg--5"></div>
             <div class="story-card__overlay"></div>
             <div class="story-card__top">
@@ -360,8 +374,9 @@
       </div>
     </section>
 
-    <!-- ==================== SECTION 02: 차량 추천 ==================== -->
+    <!-- ==================== SECTION 02: 차량 추천 (160vh 스티키 머무름) ==================== -->
     <section id="vehicle" class="section section--vehicle">
+      <div class="vehicle_sticky_viewport">
       <div class="vehicle__photo" aria-hidden="true"></div>
       <div class="vehicle__gradient" aria-hidden="true"></div>
       <div class="section_edge_fade_top" aria-hidden="true"></div>
@@ -404,7 +419,7 @@
             <span class="vehicle-label__tag">선택 차량</span>
             <div class="compare-select-wrap" id="primarySelectWrap">
               <button type="button" class="compare-select-trigger" id="primarySelectTrigger" aria-haspopup="listbox" aria-expanded="false">
-                <span class="vehicle-label__name" id="primaryCarName">Electrified GV70 · 전동화 SUV</span>
+                <span class="vehicle-label__name" id="primaryCarName">GV80 · 준대형 HEV SUV</span>
                 <svg class="compare-select-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -416,7 +431,7 @@
             <span class="vehicle-label__tag">비교 추천 차량</span>
             <div class="compare-select-wrap" id="compareSelectWrap">
               <button type="button" class="compare-select-trigger" id="compareSelectTrigger" aria-haspopup="listbox" aria-expanded="false">
-                <span class="vehicle-label__name" id="compareCarName">GV60 · 럭셔리 전기 SUV</span>
+                <span class="vehicle-label__name" id="compareCarName">Electrified GV70 · 전동화 SUV</span>
                 <svg class="compare-select-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -468,6 +483,7 @@
           </div>
         </div>
       </div>
+      </div>
     </section>
 
     <!-- ==================== SECTION 03: 오너십 (480vh 5단계 통합 스크롤 시퀀스) ==================== -->
@@ -476,7 +492,7 @@
         <!-- 1~3단계: sec03_ownership_banner_bg.png 풀스크린 노출 → 메인 텍스트 등장 → 함께 퇴장 -->
         <div class="ownership_hero_scene" id="ownership_hero_scene">
           <img
-            src="./assets/images/sec03_ownership_banner_bg.png"
+            src="./assets/images/sec03_ownership_banner_bg.png?v=2"
             alt=""
             class="ownership_hero_bg_img"
             id="ownership_hero_bg_img"
@@ -574,8 +590,9 @@
       </div>
     </section>
 
-    <!-- ==================== SECTION 04: 고객 서비스 ==================== -->
+    <!-- ==================== SECTION 04: 고객 서비스 (160vh 스티키 머무름) ==================== -->
     <section id="service" class="section section--service">
+      <div class="service_sticky_viewport">
       <div class="container">
         <div class="section-head">
           <p class="section-head__eyebrow">GENESIS Customer Support</p>
@@ -658,10 +675,12 @@
           </a>
         </div>
       </div>
+      </div>
     </section>
 
-    <!-- ==================== SECTION 03(멤버십): 멤버십 소개 ==================== -->
+    <!-- ==================== SECTION 03(멤버십): 멤버십 소개 (160vh 스티키 머무름) ==================== -->
     <section id="membership" class="section section--membership">
+      <div class="membership_sticky_viewport">
       <!-- 피그마 원본: 순수 블랙 배경 우측에 4대 멤버십 이미지 자연스럽게 크로스페이드 -->
       <div class="membership-photo-wrap" id="membershipVisual" data-theme="01" aria-hidden="true">
         <img src="./assets/images/sec03_membership_01_vehicle.png" alt="" class="membership-photo is-active" data-photo="01" />
@@ -721,10 +740,12 @@
           </button>
         </div>
       </div>
+      </div>
     </section>
 
-    <!-- ==================== SECTION 05: 고객 지원 ==================== -->
+    <!-- ==================== SECTION 05: 고객 지원 (160vh 스티키 머무름) ==================== -->
     <section id="support" class="section section--support">
+      <div class="support_sticky_viewport">
       <div class="support__bg" aria-hidden="true"></div>
       <div class="support__gradient" aria-hidden="true"></div>
 
@@ -847,6 +868,7 @@
             </form>
           </div>
         </div>
+      </div>
       </div>
     </section>
   </main>

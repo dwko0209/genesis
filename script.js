@@ -1,60 +1,361 @@
 (() => {
-  // 0. 300vh 스티키 히어로 스크롤 페이드 전환 (GV80 -> GV60 -> GV90)
+  // 0. 도입부 전시장 슬라이딩 도어 인트로 (0~240vh) + 메인 히어로 300vh 스크롤/영상 종료 자동 전환
+  const siteHeader = document.getElementById('siteHeader');
   const heroTrack = document.getElementById('hero');
+  const heroSlidesWrap = document.querySelector('#hero .hero-slides');
   const heroSlides = document.querySelectorAll('.hero-slide');
+  const heroContents = document.querySelectorAll('.hero-slide .hero__content');
+  const heroProgressEl = document.querySelector('#hero .hero-progress');
+  const heroVideos = document.querySelectorAll('.hero-slide .hero_bg_video');
   const heroDots = document.querySelectorAll('.hero-dot');
   const heroProgressFill = document.getElementById('heroProgressFill');
 
+  const introDoorOverlay = document.getElementById('intro_door_overlay');
+  const introDoorInterior = document.getElementById('intro_door_interior');
+  const introDoorLeft = document.getElementById('intro_door_left');
+  const introDoorRight = document.getElementById('intro_door_right');
+  const introDoorGuide = document.getElementById('intro_door_guide');
+  const introHeadlampBloom = document.getElementById('intro_headlamp_bloom');
+  const introIvoryVeil = document.getElementById('intro_ivory_veil');
+
   const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
+  const easeOutCubicHero = (t) => 1 - Math.pow(1 - t, 3);
+  const easeInOutSineHero = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+  // cubic-bezier(0.16, 1, 0.3, 1) 감속 커브 보간 (초반 부드럽게 출발 -> 후반부 묵직하게 감속 안착)
+  const easeDoorDecel = (x) => {
+    const t = clamp(x, 0, 1);
+    if (t === 0 || t === 1) return t;
+    let u = t;
+    for (let i = 0; i < 6; i += 1) {
+      const inv = 1 - u;
+      const cx = 3 * inv * inv * u * 0.16 + 3 * inv * u * u * 0.3 + u * u * u;
+      const dx = 3 * inv * inv * 0.16 + 6 * inv * u * (0.3 - 0.16) + 3 * u * u * (1 - 0.3);
+      if (Math.abs(dx) < 1e-6) break;
+      u = clamp(u - (cx - t) / dx, 0, 1);
+    }
+    const inv = 1 - u;
+    return 3 * inv * inv * u * 1 + 3 * inv * u * u * 1 + u * u * u;
+  };
+  const isHeroReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const updateHeroScroll = () => {
-    if (!heroTrack || heroSlides.length < 3) return;
+  let activeHeroIndex = -1;
+  let lastScrollHeroIndex = 0;
+  let hasTriggeredHeroAdvance = false;
+  let hasIntroEnteredHero = isHeroReducedMotion;
+  let heroCleanupTimer = null;
+  let heroScrollLockTimer = null;
+  let isHeroProgrammaticScroll = false;
+
+  const getHeroPhaseMetrics = () => {
+    const vh = Math.max(1, window.innerHeight);
+    const totalScrollable = heroTrack ? Math.max(1, heroTrack.offsetHeight - vh) : 1;
+    const introSpan = isHeroReducedMotion || !introDoorOverlay ? 0 : Math.min(totalScrollable * 0.66, vh * 3.6);
+    const heroSpan = Math.max(1, totalScrollable - introSpan);
+    const scrolled = heroTrack ? clamp(-heroTrack.getBoundingClientRect().top, 0, totalScrollable) : 0;
+    const introP = introSpan > 0 ? clamp(scrolled / introSpan, 0, 1) : 1;
+    const heroP = clamp((scrolled - introSpan) / heroSpan, 0, 1);
+    return { vh, totalScrollable, introSpan, heroSpan, scrolled, introP, heroP };
+  };
+
+  const isHeroInViewport = () => {
+    if (!heroTrack) return true;
     const rect = heroTrack.getBoundingClientRect();
-    const maxScroll = Math.max(heroTrack.offsetHeight - window.innerHeight, 1);
-    const p = clamp(-rect.top / maxScroll, 0, 1);
+    return rect.bottom > window.innerHeight * 0.15 && rect.top < window.innerHeight * 0.85;
+  };
 
-    // 0.00~0.25: GV80 | 0.25~0.45: GV80->GV60 | 0.45~0.65: GV60 | 0.65~0.85: GV60->GV90 | 0.85~1.00: GV90
-    const fade1 = clamp((p - 0.25) / 0.2, 0, 1);
-    const fade2 = clamp((p - 0.65) / 0.2, 0, 1);
+  const getHeroScrollIndex = () => {
+    if (!heroTrack || heroSlides.length === 0) return 0;
+    const { heroP } = getHeroPhaseMetrics();
+    if (heroP < 1 / 3) return 0;
+    if (heroP < 2 / 3) return 1;
+    return 2;
+  };
 
-    const opacities = [
-      1 - fade1,
-      fade1 * (1 - fade2),
-      fade2,
-    ];
+  const playVideoSafely = (videoEl) => {
+    if (!videoEl) return;
+    videoEl.muted = true;
+    videoEl.playsInline = true;
+    const playPromise = videoEl.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {});
+    }
+  };
 
-    let activeIndex = 0;
-    if (p >= 0.75) activeIndex = 2;
-    else if (p >= 0.35) activeIndex = 1;
+  const activateHeroSlide = (nextIndex, options = {}) => {
+    if (heroSlides.length === 0) return;
+    const { forceRestart = false } = options;
+    const total = heroSlides.length;
+    const targetIdx = ((nextIndex % total) + total) % total;
+
+    if (!forceRestart && targetIdx === activeHeroIndex) {
+      playVideoSafely(heroVideos[targetIdx]);
+      return;
+    }
+
+    activeHeroIndex = targetIdx;
+    hasTriggeredHeroAdvance = false;
+    clearTimeout(heroCleanupTimer);
+
+    // 다음 영상을 먼저 0초부터 재생 시작해 크로스페이드 시 검은 화면 깜빡임 방지
+    const activeVideo = heroVideos[targetIdx];
+    if (activeVideo) {
+      try {
+        activeVideo.currentTime = 0;
+      } catch {}
+      playVideoSafely(activeVideo);
+    }
 
     heroSlides.forEach((slide, idx) => {
-      slide.style.opacity = opacities[idx].toFixed(3);
-      slide.classList.toggle('is-active', idx === activeIndex);
+      slide.classList.toggle('is-active', idx === targetIdx);
     });
 
     heroDots.forEach((dot, idx) => {
-      const isAct = idx === activeIndex;
+      const isAct = idx === targetIdx;
       dot.classList.toggle('is-active', isAct);
       dot.setAttribute('aria-selected', String(isAct));
     });
 
     if (heroProgressFill) {
-      heroProgressFill.style.width = `${(p * 100).toFixed(1)}%`;
+      heroProgressFill.style.width = '0%';
+    }
+
+    // 크로스페이드(650ms) 종료 후 비활성 영상 일시정지 및 0초 대기
+    heroCleanupTimer = setTimeout(() => {
+      heroVideos.forEach((vid, idx) => {
+        if (idx !== activeHeroIndex) {
+          vid.pause();
+          try {
+            vid.currentTime = 0;
+          } catch {}
+        }
+      });
+    }, 680);
+  };
+
+  const lockAllHeroVideos = () => {
+    clearTimeout(heroCleanupTimer);
+    heroVideos.forEach((vid) => {
+      vid.pause();
+      try {
+        vid.currentTime = 0;
+      } catch {}
+    });
+    if (heroProgressFill) {
+      heroProgressFill.style.width = '0%';
     }
   };
+
+  const advanceHeroToNext = () => {
+    const { introP } = getHeroPhaseMetrics();
+    if (introP < 0.92 || hasTriggeredHeroAdvance || !isHeroInViewport()) return;
+    hasTriggeredHeroAdvance = true;
+    activateHeroSlide(activeHeroIndex + 1, { forceRestart: true });
+  };
+
+  const updateIntroDoorSequence = () => {
+    if (isHeroReducedMotion || !introDoorOverlay) return;
+    const { introP } = getHeroPhaseMetrics();
+
+    // 1) 가이드 텍스트(WELCOME TO GENESIS / SCROLL TO ENTER): 10% -> 35% 자연스럽게 페이드아웃
+    if (introDoorGuide) {
+      const guideT = easeInOutSineHero(clamp((introP - 0.1) / 0.25, 0, 1));
+      introDoorGuide.style.opacity = String(Number((1 - guideT).toFixed(3)));
+      introDoorGuide.style.transform = `translate3d(-50%, ${(guideT * 16).toFixed(1)}px, 0)`;
+    }
+
+    // 2) 좌·우 슬라이딩 도어 완전 개방: 10% -> 45% (±110% 화면 밖 퇴장)
+    const doorT = easeDoorDecel(clamp((introP - 0.1) / 0.35, 0, 1));
+    const doorShift = (doorT * 110).toFixed(2);
+    if (introDoorLeft) {
+      introDoorLeft.style.transform = `translate3d(-${doorShift}%, 0, 0)`;
+    }
+    if (introDoorRight) {
+      introDoorRight.style.transform = `translate3d(${doorShift}%, 0, 0)`;
+    }
+
+    // 3) 전시장 GV80 단일 레이어(uploaded_file_f3750b_3.jpg) 두 줄 헤드램프(43% 63%) 포커스 줌인:
+    //    15% -> 72% (scale 1.0 -> 3.2)
+    if (introDoorInterior) {
+      const zoomT = easeDoorDecel(clamp((introP - 0.15) / 0.57, 0, 1));
+      const interiorScale = (1 + zoomT * 2.2).toFixed(4);
+      introDoorInterior.style.transform = `scale(${interiorScale})`;
+      introDoorInterior.style.opacity = '1';
+    }
+
+    // 4) 1차 헤드램프 방사형 광원 블룸: 48% -> 72% (scale 0.2 -> 3.5, 72%에서 불투명 베일로 바통 터치)
+    if (introHeadlampBloom) {
+      const isBloomActive = introP >= 0.48 && introP < 0.73;
+      const bloomT = easeInOutSineHero(clamp((introP - 0.48) / 0.24, 0, 1));
+      const bloomScale = (0.2 + bloomT * 3.3).toFixed(4);
+      introHeadlampBloom.style.opacity = isBloomActive ? String(Number(bloomT.toFixed(3))) : '0';
+      introHeadlampBloom.style.transform = `scale(${bloomScale})`;
+      introHeadlampBloom.style.visibility = isBloomActive ? 'visible' : 'hidden';
+    }
+
+    // 5) 2차 완전 불투명 웜 아이보리 화이트 베일:
+    //    48% -> 72% 차오름(0 -> 1.0) / 72% -> 74% 완전 불투명 정점(1.0) / 74% -> 95% 서서히 소멸(1.0 -> 0)
+    let veilOpacity = 0;
+    if (introP >= 0.48 && introP < 0.72) {
+      veilOpacity = easeInOutSineHero((introP - 0.48) / 0.24);
+    } else if (introP >= 0.72 && introP <= 0.74) {
+      veilOpacity = 1;
+    } else if (introP > 0.74 && introP < 0.95) {
+      veilOpacity = 1 - easeInOutSineHero((introP - 0.74) / 0.21);
+    }
+    const veilVal = Number(veilOpacity.toFixed(3));
+    if (introIvoryVeil) {
+      introIvoryVeil.style.opacity = String(veilVal);
+      introIvoryVeil.style.visibility = veilVal > 0.002 ? 'visible' : 'hidden';
+    }
+
+    // 6) 72% 완전 불투명 화이트 도달 순간 인트로 레이어 display: none 제거
+    const isIntroRemoved = introP >= 0.72;
+    introDoorOverlay.style.display = isIntroRemoved ? 'none' : '';
+
+    // 7) 0% ~ 76% 구간 Main Hero 영상 완전 차단(opacity: 0, visibility: hidden, pause + currentTime = 0)
+    //    78% 베일이 걷히는 시점에 노출 및 첫 프레임부터 재생 시작
+    const isHeroVideoUnlocked = introP >= 0.78;
+    if (heroSlidesWrap) {
+      heroSlidesWrap.style.opacity = isHeroVideoUnlocked ? '1' : '0';
+      heroSlidesWrap.style.visibility = isHeroVideoUnlocked ? 'visible' : 'hidden';
+      heroSlidesWrap.style.transform = '';
+    }
+
+    if (isHeroVideoUnlocked && !hasIntroEnteredHero) {
+      hasIntroEnteredHero = true;
+      activateHeroSlide(0, { forceRestart: true });
+    } else if (introP < 0.76) {
+      if (hasIntroEnteredHero || activeHeroIndex !== -1) {
+        hasIntroEnteredHero = false;
+        activeHeroIndex = -1;
+      }
+      lockAllHeroVideos();
+    }
+
+    // 8) 화이트 베일이 완전히 소멸되는 92% -> 100% 구간에 좌측 타이틀 & 하단 인디케이터(01~03) 등장
+    const uiFadeT = easeOutCubicHero(clamp((introP - 0.92) / 0.08, 0, 1));
+    heroContents.forEach((el) => {
+      el.style.opacity = introP >= 0.995 ? '' : String(Number(uiFadeT.toFixed(3)));
+      el.style.transform = introP >= 0.995 ? '' : `translate3d(0, ${((1 - uiFadeT) * 14).toFixed(1)}px, 0)`;
+    });
+    if (heroProgressEl) {
+      heroProgressEl.style.opacity = introP >= 0.995 ? '' : String(Number(uiFadeT.toFixed(3)));
+      heroProgressEl.style.pointerEvents = introP >= 0.94 ? 'auto' : 'none';
+    }
+
+    // 9) 상단 GNB 메뉴바: 인트로(0% ~ 84%) 완전 숨김 -> 베일 걷히며 Main Hero 등장(85% ~ 98%) 시 페이드인 안착
+    if (siteHeader) {
+      if (introP < 0.85) {
+        siteHeader.classList.add('is_intro_hidden');
+        siteHeader.style.opacity = '0';
+        siteHeader.style.visibility = 'hidden';
+        siteHeader.style.pointerEvents = 'none';
+        siteHeader.style.transform = 'translate3d(0, -14px, 0)';
+      } else if (introP < 0.98) {
+        const headerT = easeOutCubicHero(clamp((introP - 0.85) / 0.13, 0, 1));
+        siteHeader.classList.remove('is_intro_hidden');
+        siteHeader.style.opacity = String(Number(headerT.toFixed(3)));
+        siteHeader.style.visibility = 'visible';
+        siteHeader.style.pointerEvents = headerT >= 0.45 ? 'auto' : 'none';
+        siteHeader.style.transform = `translate3d(0, ${((1 - headerT) * -14).toFixed(1)}px, 0)`;
+      } else {
+        siteHeader.classList.remove('is_intro_hidden');
+        siteHeader.style.opacity = '';
+        siteHeader.style.visibility = '';
+        siteHeader.style.pointerEvents = '';
+        siteHeader.style.transform = '';
+      }
+    }
+  };
+
+  const syncHeroWithScroll = () => {
+    if (!heroTrack || heroSlides.length === 0) return;
+    updateIntroDoorSequence();
+    if (isHeroProgrammaticScroll || !isHeroInViewport()) return;
+
+    const { introP } = getHeroPhaseMetrics();
+    if (introP < 0.95) {
+      lastScrollHeroIndex = 0;
+      return;
+    }
+
+    const scrollIdx = getHeroScrollIndex();
+    if (scrollIdx !== lastScrollHeroIndex) {
+      lastScrollHeroIndex = scrollIdx;
+      activateHeroSlide(scrollIdx);
+    }
+  };
+
+  heroVideos.forEach((videoEl, idx) => {
+    videoEl.loop = false;
+    videoEl.muted = true;
+    videoEl.playsInline = true;
+
+    videoEl.addEventListener('timeupdate', () => {
+      if (idx !== activeHeroIndex || !isHeroInViewport()) return;
+      const { introP } = getHeroPhaseMetrics();
+      if (introP < 0.9) return;
+
+      const dur = videoEl.duration;
+      if (!Number.isFinite(dur) || dur <= 0) return;
+
+      const pct = clamp((videoEl.currentTime / dur) * 100, 0, 100);
+      if (heroProgressFill) {
+        heroProgressFill.style.width = `${pct.toFixed(1)}%`;
+      }
+
+      // 영상을 끝까지 시청한 경우 종료 0.42초 전 선제 크로스페이드로 다음 영상 자동 전환
+      if (!hasTriggeredHeroAdvance && dur > 1 && videoEl.currentTime >= dur - 0.42) {
+        advanceHeroToNext();
+      }
+    });
+
+    videoEl.addEventListener('ended', () => {
+      if (idx !== activeHeroIndex || !isHeroInViewport()) return;
+      advanceHeroToNext();
+    });
+  });
 
   heroDots.forEach((dot) => {
     dot.addEventListener('click', () => {
       const targetIdx = Number(dot.dataset.slideTarget);
-      const maxScroll = Math.max(heroTrack.offsetHeight - window.innerHeight, 1);
-      const targets = [0, 0.52, 0.96];
-      const top = heroTrack.offsetTop + maxScroll * (targets[targetIdx] ?? 0);
-      window.scrollTo({ top, behavior: 'smooth' });
+      if (Number.isNaN(targetIdx)) return;
+
+      lastScrollHeroIndex = targetIdx;
+      hasIntroEnteredHero = true;
+      activateHeroSlide(targetIdx, { forceRestart: true });
+
+      if (heroTrack) {
+        const { introSpan, heroSpan } = getHeroPhaseMetrics();
+        const ratios = [0, 0.5, 1];
+        const targetScrollY = heroTrack.offsetTop + introSpan + heroSpan * (ratios[targetIdx] ?? 0);
+        isHeroProgrammaticScroll = true;
+        clearTimeout(heroScrollLockTimer);
+        window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
+        heroScrollLockTimer = setTimeout(() => {
+          isHeroProgrammaticScroll = false;
+          lastScrollHeroIndex = getHeroScrollIndex();
+          updateIntroDoorSequence();
+        }, 700);
+      }
     });
   });
 
+  window.addEventListener('scroll', syncHeroWithScroll, { passive: true });
+  window.addEventListener('resize', syncHeroWithScroll);
+
+  if (heroSlides.length > 0) {
+    lastScrollHeroIndex = getHeroScrollIndex();
+    if (isHeroReducedMotion || getHeroPhaseMetrics().introP >= 0.78) {
+      hasIntroEnteredHero = true;
+      activateHeroSlide(lastScrollHeroIndex, { forceRestart: true });
+    } else {
+      lockAllHeroVideos();
+    }
+    updateIntroDoorSequence();
+  }
+
   // 1. 헤더 스크롤 상태 & 햄버거 드로어
-  const siteHeader = document.getElementById('siteHeader');
   const hamBtn = document.getElementById('hamBtn');
   const navDrawer = document.getElementById('navDrawer');
   const drawerBackdrop = document.getElementById('drawerBackdrop');
@@ -62,7 +363,6 @@
   const drawerLinks = document.querySelectorAll('.drawer-link, .nav-drawer__utility a');
 
   const onScroll = () => {
-    updateHeroScroll();
     if (window.scrollY > 40) {
       siteHeader.classList.add('is-scrolled');
     } else {
@@ -70,7 +370,6 @@
     }
   };
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', updateHeroScroll, { passive: true });
   onScroll();
 
   const setDrawer = (open) => {
@@ -180,8 +479,8 @@
       drive: 'AWD',
     },
     {
-      id: 'gv90',
-      name: 'GV90 · 플래그십 전기 SUV',
+      id: 'gv80',
+      name: 'GV80 · 준대형 HEV SUV',
       threeQuarter: './assets/images/gv90-left.png',
       defaultFacing: 'right',
       side: './assets/images/gv90-side-left.png',
@@ -198,9 +497,9 @@
           { cx: 75.6, cy: 67.6, rx: 4.3, ry: 7.6, outerRy: 11.6 },
         ],
       },
-      meta: '초대형 전동화 플래그십 SUV',
-      price: '예정',
-      power: '듀얼 모터 AWD',
+      meta: '2.5 터보 하이브리드 · 여유로운 럭셔리 패밀리 SUV',
+      price: '7,480만 원~',
+      power: '362마력 (시스템 합산)',
       drive: 'AWD',
     },
     {
@@ -262,8 +561,8 @@
   };
 
   let viewAngle = 'threeQuarter'; // 기본값: 정측면 보기 ('threeQuarter' | 'side')
-  let leftCarId = 'gv70';         // 기본값: Electrified GV70
-  let rightCarId = 'gv60';        // 기본값: GV60
+  let leftCarId = 'gv80';         // 기본값: GV80 · 준대형 HEV SUV
+  let rightCarId = 'gv70';        // 기본값: Electrified GV70 · 전동화 SUV
 
   const primaryCarName = document.getElementById('primaryCarName');
   const compareCarName = document.getElementById('compareCarName');
@@ -299,7 +598,7 @@
       }
     } else {
       if (filterState.fuel === 'EV' && filterState.purpose === '장거리') {
-        leftCarId = 'gv90';
+        leftCarId = 'gv80';
         rightCarId = 'gv70';
       } else if (filterState.fuel === 'EV' && filterState.purpose === '출퇴근') {
         leftCarId = 'gv60';
@@ -308,7 +607,7 @@
         leftCarId = 'gv70';
         rightCarId = 'gv60';
       } else {
-        leftCarId = 'gv90';
+        leftCarId = 'gv80';
         rightCarId = 'gv70';
       }
     }
@@ -643,35 +942,58 @@
     }
   });
 
-  // 2-1. Section 01: 브랜드 스토리 3단계 스티키 시퀀스 (0~30% 배경무빙 → 30~65% 텍스트 → 65~100% 5카드 리빌 + 양방향 복원)
+  // 2-1. Section 01: 브랜드 스토리 뷰포트 진입 자동 시퀀스 (0.0s 배경무빙 → 0.40s 메인 텍스트 → 0.70s 5카드 스태거 + 재진입 복원)
   const brandSection = document.getElementById('brand');
   if (brandSection) {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
       brandSection.classList.add('is_head_visible', 'is_cards_visible');
     } else {
-      let isBrandSeqTicking = false;
+      let brandHeadTimer = null;
+      let brandCardsTimer = null;
+      let isBrandSequencePlayed = false;
 
-      const updateBrandSequence = () => {
-        isBrandSeqTicking = false;
-        const rect = brandSection.getBoundingClientRect();
-        const scrollable = Math.max(1, brandSection.offsetHeight - window.innerHeight);
-        const p = Math.min(1, Math.max(0, -rect.top / scrollable));
-
-        brandSection.classList.toggle('is_head_visible', p >= 0.3);
-        brandSection.classList.toggle('is_cards_visible', p >= 0.65);
+      const clearBrandSequenceTimers = () => {
+        clearTimeout(brandHeadTimer);
+        clearTimeout(brandCardsTimer);
+        brandHeadTimer = null;
+        brandCardsTimer = null;
       };
 
-      const handleBrandSequenceScroll = () => {
-        if (!isBrandSeqTicking) {
-          isBrandSeqTicking = true;
-          window.requestAnimationFrame(updateBrandSequence);
-        }
+      const startBrandRevealSequence = () => {
+        if (isBrandSequencePlayed) return;
+        isBrandSequencePlayed = true;
+        clearBrandSequenceTimers();
+
+        brandHeadTimer = setTimeout(() => {
+          brandSection.classList.add('is_head_visible');
+        }, 400);
+
+        brandCardsTimer = setTimeout(() => {
+          brandSection.classList.add('is_cards_visible');
+        }, 700);
       };
 
-      window.addEventListener('scroll', handleBrandSequenceScroll, { passive: true });
-      window.addEventListener('resize', handleBrandSequenceScroll, { passive: true });
-      updateBrandSequence();
+      const resetBrandRevealSequence = () => {
+        clearBrandSequenceTimers();
+        isBrandSequencePlayed = false;
+        brandSection.classList.remove('is_head_visible', 'is_cards_visible');
+      };
+
+      const brandObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.16) {
+              startBrandRevealSequence();
+            } else if (!entry.isIntersecting) {
+              resetBrandRevealSequence();
+            }
+          });
+        },
+        { threshold: [0, 0.16] }
+      );
+
+      brandObserver.observe(brandSection);
     }
   }
 
@@ -1312,4 +1634,30 @@
   };
 
   initBrandParticles();
+
+  // ------------------------------------------------------------------
+  // 9. 전 섹션 스티키 머무름(Sticky Dwell) 뷰포트 초과 높이 자동 보정
+  // ------------------------------------------------------------------
+  const initStickyDwellOffsets = () => {
+    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isReducedMotion) return;
+
+    const stickyViewports = document.querySelectorAll(
+      '.service_sticky_viewport, .support_sticky_viewport'
+    );
+    if (stickyViewports.length === 0) return;
+
+    const updateDwellTopOffsets = () => {
+      const vh = window.innerHeight;
+      stickyViewports.forEach((vp) => {
+        const stickyTop = Math.min(0, vh - vp.offsetHeight);
+        vp.style.top = `${stickyTop}px`;
+      });
+    };
+
+    updateDwellTopOffsets();
+    window.addEventListener('resize', updateDwellTopOffsets, { passive: true });
+  };
+
+  initStickyDwellOffsets();
 })();
