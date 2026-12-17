@@ -58,9 +58,9 @@
         </a>
       </nav>
       <div class="nav-drawer__utility">
-        <a href="#brand" class="gold-underline-link">뉴스룸</a>
+        <a href="#news_journal" class="gold-underline-link">뉴스룸</a>
         <a href="#membership" class="gold-underline-link">부티크</a>
-        <a href="#support" class="gold-underline-link">로그인</a>
+        <a href="#login" id="drawer_login_btn" class="gold-underline-link" role="button">로그인</a>
       </div>
     </div>
 
@@ -144,9 +144,9 @@
       </div>
 
       <nav class="site-header__nav" aria-label="상단 유틸리티 메뉴">
-        <a href="#brand" class="gold-underline-link">뉴스룸</a>
+        <a href="#news_journal" class="gold-underline-link">뉴스룸</a>
         <a href="#membership" class="gold-underline-link">부티크</a>
-        <a href="#support" class="gold-underline-link">로그인</a>
+        <a href="#login" id="header_login_btn" class="gold-underline-link" role="button" aria-haspopup="dialog" aria-controls="login_overlay_modal">로그인</a>
       </nav>
     </div>
   </header>
@@ -161,8 +161,9 @@
           <div class="hero__bg" aria-hidden="true">
             <video
               class="hero_bg_video"
-              src="./assets/images/hero_gv80_bg.mp4"
-              poster="./assets/images/hero_gv80_bg.png"
+              src="./assets/images/hero_gv80_bg.mp4?v=3"
+              autoplay
+              loop
               muted
               playsinline
               preload="auto"
@@ -186,11 +187,12 @@
           <div class="hero__bg" aria-hidden="true">
             <video
               class="hero_bg_video hero_bg_video--gv60"
-              src="./assets/images/hero_gv60_bg.mp4"
-              poster="./assets/images/hero_gv60_bg.png"
+              src="./assets/images/hero_gv60_bg.mp4?v=3"
+              autoplay
+              loop
               muted
               playsinline
-              preload="auto"
+              preload="metadata"
             ></video>
             <div class="hero__gradient"></div>
             <div class="hero_corner_mask"></div>
@@ -211,18 +213,19 @@
           <div class="hero__bg" aria-hidden="true">
             <video
               class="hero_bg_video"
-              src="./assets/images/hero_gv90_bg.mp4"
-              poster="./assets/images/hero_gv90_bg.png"
+              src="./assets/images/hero_gv90_bg.mp4?v=3"
+              autoplay
+              loop
               muted
               playsinline
-              preload="auto"
+              preload="metadata"
             ></video>
-            <div class="hero__gradient"></div>
+            <div class="hero__gradient hero__gradient--gv90"></div>
             <div class="hero_corner_mask"></div>
           </div>
           <div class="container hero__content">
             <p class="hero__eyebrow">GENESIS</p>
-            <p class="hero__subtitle">시대를 앞선 선택을 위해</p>
+            <p class="hero__subtitle">위대한 여정의 시작,</p>
             <h2 class="hero__model">GV90</h2>
             <div class="hero__cta-row">
               <a href="#vehicle" class="gold-underline-link hero__cta">차량 자세히 보기</a>
@@ -258,15 +261,79 @@
       </div>
       <div class="section_edge_fade_bottom" aria-hidden="true"></div>
 
-      <!-- 도입부 전시장 슬라이딩 도어 인트로 (전시장 GV80 단일 레이어 -> 100% 웜 아이보리 베일 -> Main Hero) -->
+      <!-- 도입부 물리적 좌·우 슬라이딩 도어 인트로 (관성 보간 -> 문 열림 -> 두 줄 헤드라이트 점등 -> 줌인 -> 화이트 플래시 -> Main Hero) -->
       <div class="intro_door_overlay" id="intro_door_overlay" aria-label="제네시스 웰컴 인트로">
-        <div class="intro_door_interior" id="intro_door_interior" aria-hidden="true"></div>
+        <!-- 배경 씬: door-open.png + 두 줄 헤드라이트 점등 발광 레이어 (동일 스케일·줌인) -->
+        <div class="intro_door_scene" id="intro_door_scene">
+          <img
+            src="./assets/images/door-open.png?v=2"
+            alt="열린 제네시스 전시장 문과 내부 GV80"
+            class="intro_door_img intro_door_img--open"
+            id="intro_door_open"
+            decoding="async"
+            fetchpriority="high"
+          />
+          <svg
+            class="intro_headlamp_ignition"
+            id="intro_headlamp_ignition"
+            viewBox="0 0 1920 1080"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+          >
+            <defs>
+              <filter id="headlampGlowWide" x="-150%" y="-250%" width="400%" height="600%">
+                <feGaussianBlur stdDeviation="24" />
+              </filter>
+              <filter id="headlampGlowCore" x="-80%" y="-150%" width="260%" height="400%">
+                <feGaussianBlur stdDeviation="5.5" />
+              </filter>
+            </defs>
+            <!-- 좌측(근거리) 두 줄 헤드라이트 넓은 글로우 -->
+            <g filter="url(#headlampGlowWide)" opacity="0.9">
+              <ellipse cx="920" cy="614" rx="88" ry="26" fill="#fff7ea" />
+            </g>
+            <!-- 좌측 두 줄 헤드라이트 LED 코어 -->
+            <g filter="url(#headlampGlowCore)" stroke="#ffffff" stroke-linecap="round">
+              <line x1="870" y1="600" x2="964" y2="611" stroke-width="5.5" />
+              <line x1="876" y1="619" x2="972" y2="629" stroke-width="5.5" />
+            </g>
+            <g stroke="#ffffff" stroke-linecap="round" opacity="0.95">
+              <line x1="872" y1="600" x2="962" y2="611" stroke-width="2.6" />
+              <line x1="878" y1="619" x2="970" y2="629" stroke-width="2.6" />
+            </g>
+            <!-- 우측(원거리) 두 줄 헤드라이트 글로우 & 코어 -->
+            <g filter="url(#headlampGlowWide)" opacity="0.65">
+              <ellipse cx="1166" cy="610" rx="40" ry="18" fill="#fff7ea" />
+            </g>
+            <g filter="url(#headlampGlowCore)" stroke="#ffffff" stroke-linecap="round">
+              <line x1="1152" y1="598" x2="1178" y2="603" stroke-width="4" />
+              <line x1="1155" y1="614" x2="1181" y2="619" stroke-width="4" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- 좌·우 물리적 슬라이딩 도어 패널 (door-close.png 문틈 경계 분할) -->
         <div class="intro_door_panel intro_door_panel--left" id="intro_door_left" aria-hidden="true">
-          <span class="intro_door_hairline intro_door_hairline--left"></span>
+          <img
+            src="./assets/images/door-close.png?v=2"
+            alt=""
+            class="intro_door_img"
+            decoding="async"
+            fetchpriority="high"
+          />
         </div>
         <div class="intro_door_panel intro_door_panel--right" id="intro_door_right" aria-hidden="true">
-          <span class="intro_door_hairline intro_door_hairline--right"></span>
+          <img
+            src="./assets/images/door-close.png?v=2"
+            alt=""
+            class="intro_door_img"
+            decoding="async"
+            fetchpriority="high"
+          />
         </div>
+
+        <!-- 문 닫힘 구간 하단 다크 페이드 & 슬림 텍스트 -->
+        <div class="intro_door_floor_fade" id="intro_door_floor_fade" aria-hidden="true"></div>
         <div class="intro_door_guide" id="intro_door_guide">
           <p class="intro_door_title">WELCOME TO GENESIS</p>
           <span class="intro_door_scroll_label">SCROLL TO ENTER</span>
@@ -274,7 +341,7 @@
         </div>
       </div>
 
-      <!-- 두 줄 헤드램프 광원 블룸 & 웜 아이보리 화이트 베일 전환 레이어 -->
+      <!-- 두 줄 헤드램프 광원 블룸 & 웜 아이보리 화이트 플래시 전환 레이어 -->
       <div class="intro_headlamp_bloom" id="intro_headlamp_bloom" aria-hidden="true"></div>
       <div class="intro_ivory_veil" id="intro_ivory_veil" aria-hidden="true"></div>
     </div>
@@ -1250,6 +1317,174 @@
       <div class="inquiry-modal__actions">
         <button type="button" class="modal-btn modal-btn--primary" id="inquiryModalConfirm">확인</button>
         <button type="button" class="modal-btn modal-btn--secondary" id="inquiryModalFollowUp" hidden>추가 문의하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 제네시스 계정 50:50 스플릿 풀스크린 로그인 모달 -->
+  <div
+    class="login_overlay_modal"
+    id="login_overlay_modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="login_modal_title"
+    aria-hidden="true"
+  >
+    <div class="login_split_left">
+      <img src="./assets/images/log_in.png" alt="" class="login_visual_backdrop" aria-hidden="true" />
+      <img src="./assets/images/log_in.png" alt="" class="login_visual_img" aria-hidden="true" />
+      <div class="login_visual_overlay" aria-hidden="true"></div>
+      <div class="login_visual_content">
+        <div class="login_visual_top">
+          <div class="login_visual_logo_wrap">
+            <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="login_visual_logo" />
+            <span class="login_visual_wordmark">GENESIS</span>
+          </div>
+          <div class="login_visual_copy">
+            <p class="login_visual_headline">위대한 여정의 시작,</p>
+            <p class="login_visual_subline">새로운 럭셔리의 가치를 경험해보세요.</p>
+          </div>
+        </div>
+        <p class="login_visual_copy_footer">© 2026 GENESIS. ALL RIGHTS RESERVED.</p>
+      </div>
+    </div>
+
+    <div class="login_split_right">
+      <div class="login_mobile_header">
+        <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="login_mobile_logo" />
+        <button type="button" class="login_close_btn login_close_btn--mobile" id="login_close_btn_mobile" aria-label="메인 페이지로 돌아가기">
+          <span>MAIN PAGE</span>
+          <span class="login_close_x" aria-hidden="true">×</span>
+        </button>
+      </div>
+      <button type="button" class="login_close_btn login_close_btn--desktop" id="login_close_btn" aria-label="메인 페이지로 돌아가기">
+        <span>MAIN PAGE</span>
+        <span class="login_close_x" aria-hidden="true">×</span>
+      </button>
+
+      <div class="login_form_container">
+        <div class="login_form_head">
+          <span class="login_form_eyebrow">LOGIN</span>
+          <h2 id="login_modal_title" class="login_form_title">제네시스 계정 로그인</h2>
+          <p class="login_form_desc">제네시스 멤버십의 다양한 프리미엄 서비스를 이용해 보세요.</p>
+        </div>
+
+        <form class="login_form" id="login_form" novalidate>
+          <div class="login_field">
+            <label for="login_id_input" class="sr-only">아이디 또는 이메일</label>
+            <input
+              type="text"
+              id="login_id_input"
+              class="login_line_input"
+              placeholder="아이디 또는 이메일"
+              autocomplete="username"
+              required
+            />
+            <button
+              type="button"
+              id="login_id_clear"
+              class="login_clear_btn login_clear_btn--id"
+              aria-label="아이디 입력 내용 지우기"
+              hidden
+            >
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M3 3l6 6M9 3l-6 6" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="login_field login_field--password">
+            <label for="login_pw_input" class="sr-only">비밀번호</label>
+            <input
+              type="password"
+              id="login_pw_input"
+              class="login_line_input"
+              placeholder="비밀번호"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              id="login_pw_clear"
+              class="login_clear_btn login_clear_btn--pw"
+              aria-label="비밀번호 입력 내용 지우기"
+              hidden
+            >
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M3 3l6 6M9 3l-6 6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="login_pw_toggle"
+              class="login_pw_toggle"
+              aria-label="비밀번호 표시"
+              aria-pressed="false"
+            >
+              <svg class="login_eye_icon login_eye_icon--show" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg class="login_eye_icon login_eye_icon--hide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.2 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94" />
+                <path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.2 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19" />
+                <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                <line x1="2" y1="2" x2="22" y2="22" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="login_aux_row">
+            <label class="login_keep_check">
+              <input type="checkbox" id="login_keep_input" />
+              <span>로그인 상태 유지</span>
+            </label>
+            <div class="login_find_links">
+              <a href="#login" class="login_find_link">아이디 찾기</a>
+              <span class="login_find_sep" aria-hidden="true">|</span>
+              <a href="#login" class="login_find_link">비밀번호 찾기</a>
+            </div>
+          </div>
+
+          <p class="login_form_feedback" id="login_form_feedback" role="status" aria-live="polite"></p>
+
+          <button type="submit" class="login_submit_btn">
+            <span>로그인</span>
+            <span class="login_submit_arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <div class="login_social_divider">
+          <span>또는 다른 로그인</span>
+        </div>
+
+        <div class="login_social_row" role="group" aria-label="간편 로그인">
+          <button type="button" class="login_social_btn" data-provider="카카오" aria-label="카카오 로그인">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 4C6.9 4 2.8 7.2 2.8 11.2c0 2.6 1.7 4.9 4.3 6.2l-1.1 3.9c-.1.3.2.5.5.4l4.6-3c.3 0 .6.1.9.1 5.1 0 9.2-3.2 9.2-7.2S17.1 4 12 4z" />
+            </svg>
+          </button>
+          <button type="button" class="login_social_btn" data-provider="네이버" aria-label="네이버 로그인">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M15.4 12.6L8.3 2.5H2.5v19h6.1V11.4l7.1 10.1h5.8v-19h-6.1v10.1z" />
+            </svg>
+          </button>
+          <button type="button" class="login_social_btn" data-provider="Apple" aria-label="Apple 로그인">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.9 12.7c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.5-1.7-3.1-1.7-1.3-.1-2.6.8-3.2.8-.7 0-1.7-.8-2.8-.7-1.5 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4-.1 0-2.4-.9-2.4-3.5zM14.7 6.4c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z" />
+            </svg>
+          </button>
+          <button type="button" class="login_social_btn" data-provider="Google" aria-label="Google 로그인">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.4zM12 22c2.8 0 5.1-.9 6.8-2.4l-3.2-2.5c-.9.6-2.1 1-3.6 1-2.8 0-5.1-1.9-5.9-4.4H2.8v2.6C4.5 19.7 8 22 12 22zM6.1 13.7c-.2-.6-.3-1.2-.3-1.7s.1-1.1.3-1.7V7.7H2.8C2.1 9 1.8 10.5 1.8 12s.4 3 1 4.3l3.3-2.6zM12 5.9c1.5 0 2.9.5 3.9 1.5l2.9-2.9C17.1 2.9 14.8 2 12 2 8 2 4.5 4.3 2.8 7.7l3.3 2.6C6.9 7.8 9.2 5.9 12 5.9z" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="login_signup_row">
+          <span>아직 회원이 아니신가요?</span>
+          <a href="#login" class="login_signup_link">회원가입 →</a>
+        </p>
       </div>
     </div>
   </div>
