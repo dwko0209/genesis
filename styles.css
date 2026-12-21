@@ -1,3 +1,36 @@
+@font-face {
+  font-family: 'GenesisSans Text KR OTF';
+  src:
+    local('GenesisSans Text KR OTF Regular'),
+    local('GenesisSansTextKROTFRegular'),
+    url('./assets/fonts/GenesisSansTextKROTFRegular.otf') format('opentype');
+  font-weight: 300 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'GenesisSans Text KR OTF';
+  src:
+    local('GenesisSans Text KR OTF Medium'),
+    local('GenesisSansTextKROTFMedium'),
+    url('./assets/fonts/GenesisSansTextKROTFMedium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'GenesisSans Text KR OTF';
+  src:
+    local('GenesisSans Text KR OTF Bold'),
+    local('GenesisSansTextKROTFBold'),
+    url('./assets/fonts/GenesisSansTextKROTFBold.otf') format('opentype');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg-hero: #0b0b0c;
   --bg-dark-deep: #1a1a1a;
@@ -25,8 +58,8 @@
   --border-light: #ddd8ce;
   --border-input: #d5d1c9;
 
-  --font-display: 'GenesisSans_Text_KR_OTF', 'Pretendard Variable', 'Noto Sans KR', 'Inter', sans-serif;
-  --font-body: 'GenesisSans_Text_KR_OTF', 'Noto Sans KR', 'Pretendard Variable', 'Inter', sans-serif;
+  --font-display: 'GenesisSans Text KR OTF', 'GenesisSans_Text_KR_OTF', 'Pretendard Variable', 'Noto Sans KR', 'Inter', sans-serif;
+  --font-body: 'GenesisSans Text KR OTF', 'GenesisSans_Text_KR_OTF', 'Noto Sans KR', 'Pretendard Variable', 'Inter', sans-serif;
   --container-max: 1600px;
   --content-max: 1472px;
   --grid-left: clamp(24px, 13.5%, 257px);
@@ -529,10 +562,16 @@ textarea {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* ==================== HERO INTRO DOOR (360VH) + 300VH STICKY SCROLL VIDEO ==================== */
+body.is_intro_locked,
+body.is_ownership_locked {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* ==================== HERO 3-STEP SNAP INTRO + 300VH STICKY SCROLL VIDEO ==================== */
 .hero-track {
   position: relative;
-  height: 660vh;
+  height: 400vh;
   background-color: var(--bg-hero);
 }
 
@@ -599,7 +638,7 @@ textarea {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(270deg, rgba(11, 11, 12, 0) 56%, rgb(11, 11, 12) 90%),
+    linear-gradient(269.17deg, rgba(11, 11, 12, 0) 42.05%, rgba(11, 11, 12, 0.8) 67.54%, rgb(11, 11, 12) 92.9%),
     linear-gradient(180deg, rgb(11, 11, 12) 12%, rgba(11, 11, 12, 0) 38%, rgba(11, 11, 12, 0) 76%, rgb(11, 11, 12) 95%);
 }
 
@@ -625,50 +664,60 @@ textarea {
 
 .hero__content {
   position: absolute;
-  top: 18.5%;
-  left: var(--grid-left);
+  top: clamp(136px, 21vh, 228px);
+  left: clamp(24px, 11.04vw, 212px);
   z-index: 30;
   width: auto;
-  max-width: min(760px, 78vw);
+  max-width: min(820px, 84vw);
   margin: 0;
   padding: 0;
   text-align: left;
 }
 
 .hero__eyebrow {
-  font-size: clamp(24px, 2.08vw, 40px);
-  letter-spacing: 4.8px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.08vw, 40px);
+  font-weight: 400;
+  letter-spacing: -0.05em;
   color: var(--text-hero);
   line-height: 1.2;
-  margin-bottom: 14px;
-}
-
-.hero__subtitle {
-  font-size: clamp(22px, 2.03vw, 39px);
-  letter-spacing: -0.78px;
-  color: var(--text-hero);
-  line-height: 1.2;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .hero__model {
   font-family: var(--font-display);
-  font-size: clamp(68px, 5.78vw, 111px);
-  font-weight: 400;
+  font-size: clamp(68px, 7.24vw, 139px);
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: -4.44px;
+  letter-spacing: -0.015em;
   color: var(--text-hero);
-  margin-bottom: 66px;
+  margin-bottom: 12px;
+}
+
+.hero__subtitle {
+  font-family: 'Pretendard Variable', 'Pretendard', var(--font-body);
+  font-size: clamp(20px, 2.5vw, 48px);
+  font-weight: 300;
+  letter-spacing: -0.042em;
+  color: var(--text-hero);
+  line-height: 1.2;
+  margin-bottom: clamp(72px, 17vh, 192px);
 }
 
 .hero__cta-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 52px;
+  align-items: center;
+  gap: clamp(24px, 3.75vw, 72px);
 }
 
 .hero__cta {
-  font-size: 20px;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.46vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1.4;
+  color: var(--text-hero);
 }
 
 .hero-progress {
@@ -738,17 +787,17 @@ textarea {
   opacity: 0.72;
 }
 
-/* ==================== SECTION 01: 차량 추천 (160vh 스티키 머무름 + 1920x1080 뷰포트) ==================== */
+/* ==================== SECTION 01: 차량 추천 (일반 스크롤 흐름) ==================== */
 .section--vehicle {
   position: relative;
   width: 100%;
-  height: 160vh;
+  height: auto;
   background-color: #0b0b0c;
 }
 
 .vehicle_sticky_viewport {
-  position: sticky;
-  top: 0;
+  position: relative;
+  top: auto;
   width: 100%;
   height: 100vh;
   min-height: 760px;
@@ -910,8 +959,8 @@ textarea {
 /* 각도 전환 글래스모피즘 세그먼트 토글 (정측면 보기 <-> 측면 보기) */
 .vehicle-angle-toggle {
   position: absolute;
-  right: 8.33%;
-  top: 13.5%;
+  right: max(40px, calc((100% - 1280px) / 2 + 4px));
+  top: 25.5%;
   z-index: 6;
   display: inline-flex;
   align-items: center;
@@ -964,17 +1013,32 @@ textarea {
 }
 
 .vehicle__head .section-head__eyebrow {
+  font-family: var(--font-display);
   font-size: clamp(14px, 1.3vw, 25px);
-  margin-bottom: clamp(12px, 1.5vw, 28px);
+  font-weight: 500;
+  color: #d6d1cb;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  margin-bottom: clamp(16px, 1.72vw, 33px);
 }
 
 .vehicle__head .section-head__title {
+  font-family: var(--font-display);
   font-size: clamp(28px, 3.125vw, 60px);
-  margin-bottom: clamp(12px, 1.5vw, 28px);
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  margin-bottom: clamp(10px, 0.94vw, 18px);
 }
 
 .vehicle__head .section-head__desc {
+  font-family: 'Pretendard Variable', 'Pretendard', var(--font-body);
   font-size: clamp(15px, 1.45vw, 28px);
+  font-weight: 200;
+  color: #d6d1cb;
+  letter-spacing: -0.7px;
+  line-height: 1;
 }
 
 .vehicle-labels {
@@ -993,14 +1057,16 @@ textarea {
 }
 
 .vehicle-label--left {
-  left: 19%;
-  top: 59.2%;
+  left: 29.5%;
+  top: 59.5%;
+  align-items: flex-end;
   z-index: 6;
 }
 
 .vehicle-label--right {
-  left: 58%;
-  top: 59.2%;
+  left: 60%;
+  top: 59.5%;
+  align-items: flex-start;
   z-index: 6;
 }
 
@@ -1097,10 +1163,7 @@ textarea {
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(8.76px);
-  border-top: 0.8px solid rgba(255, 255, 255, 0.45);
-  border-right: 0.8px solid rgba(255, 255, 255, 0.45);
-  border-bottom: 0.8px solid rgba(255, 255, 255, 0.14);
-  border-left: 0.8px solid rgba(255, 255, 255, 0.14);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
 }
 
 .vehicle-filter-panel__top {
@@ -1187,21 +1250,24 @@ textarea {
   font-weight: 500;
 }
 
-/* ==================== SECTION 02: 브랜드 스토리 (160vh 스티키 머무름 + 뷰포트 진입 자동 시퀀스) ==================== */
+/* ==================== SECTION 02: 브랜드 스토리 (1901px 스티키 머무름 -> 자연 해제 후 다음 섹션) ==================== */
 .section--brand {
   position: relative;
-  height: 160vh;
+  height: auto;
   padding: 0;
   background-color: #0b0b0c;
 }
 
 .brand_sticky_viewport {
-  position: sticky;
-  top: 0;
+  position: relative;
+  top: auto;
   height: 100vh;
   width: 100%;
   overflow: hidden;
-  padding: clamp(112px, 11.4vh, 132px) 0 clamp(40px, 4.4vh, 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 64px 0 20px;
   background-color: #0b0b0c;
 }
 
@@ -1216,6 +1282,21 @@ textarea {
   pointer-events: none;
   user-select: none;
   z-index: 0;
+}
+
+.brand_figma_scrim {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  background: linear-gradient(
+    180deg,
+    rgba(43, 43, 44, 0.88) 0%,
+    rgba(43, 43, 44, 0.72) 36.6%,
+    rgba(43, 43, 44, 0.08) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
 }
 
 .brand_light_rays {
@@ -1380,17 +1461,68 @@ textarea {
 }
 
 .brand__inner .section-head {
-  text-align: left;
-  margin-bottom: clamp(24px, 3.2vh, 40px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: clamp(32px, 6.2vh, 68px);
+}
+
+.brand__inner .section-head__eyebrow {
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.3vw, 25px);
+  font-weight: 500;
+  color: #d6d1cb;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: clamp(16px, 1.72vw, 33px);
+  opacity: 0;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0s;
+  will-change: opacity;
+}
+
+.brand__inner .section-head__title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.125vw, 60px);
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  margin-bottom: clamp(10px, 0.94vw, 18px);
+}
+
+.brand_title_char {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(6px);
+  text-shadow:
+    0 0 18px rgba(255, 255, 255, 0.22),
+    0 0 6px rgba(255, 255, 255, 0.14);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--char-delay, 0ms),
+    filter 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--char-delay, 0ms);
+  will-change: opacity, filter;
+}
+
+.brand__inner .section-head__desc {
+  font-family: 'Pretendard Variable', 'Pretendard', var(--font-body);
+  font-size: clamp(15px, 1.45vw, 28px);
+  font-weight: 200;
+  color: #d6d1cb;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.05s;
+  will-change: opacity;
 }
 
 .brand-bento {
-  max-width: 100%;
-  margin: 0;
+  max-width: 1340px;
+  margin: 0 auto;
   display: grid;
   grid-template-columns: 679.68fr 337.45fr 337.45fr;
   grid-template-rows: auto auto;
-  gap: 26px;
+  gap: 24px;
 }
 
 .story-card {
@@ -1403,7 +1535,7 @@ textarea {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 22px 22px 20px;
+  padding: clamp(22px, 1.8vw, 34px) clamp(18px, 1.45vw, 28px) clamp(20px, 1.8vw, 34px);
   background-color: var(--bg-dark-warm);
   border: 1px solid rgba(255, 255, 255, 0.1);
   aspect-ratio: 337.45 / 336.58;
@@ -1415,21 +1547,35 @@ textarea {
   outline: none;
 }
 
-/* 2단계(30%): 메인 텍스트 등장 / 3단계(65%): 벤토 카드 스태거 등장 (양방향 복원) */
+/* 2단계: 메인 텍스트 Random Character Reveal + Blur to Focus (위치 이동 없음) / 3단계: 벤토 카드 스태거 등장 */
 .brand_head_reveal {
-  opacity: 0;
-  transform: translate3d(0, 32px, 0);
+  opacity: 1;
+  transform: none;
   pointer-events: none;
-  transition:
-    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
 }
 
 .section--brand.is_head_visible .brand_head_reveal {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
   pointer-events: auto;
+}
+
+.section--brand.is_head_visible .section-head__eyebrow {
+  opacity: 1;
+}
+
+.section--brand.is_head_visible .brand_title_char {
+  opacity: 1;
+  filter: blur(0px);
+}
+
+.section--brand.is_head_visible .section-head__desc {
+  opacity: 1;
+}
+
+.section--brand:not(.is_head_visible) .section-head__eyebrow,
+.section--brand:not(.is_head_visible) .section-head__desc,
+.section--brand:not(.is_head_visible) .brand_title_char {
+  transition-duration: 0.2s;
+  transition-delay: 0ms;
 }
 
 .brand_reveal_item {
@@ -1465,8 +1611,12 @@ textarea {
   }
 
   .brand_head_reveal,
-  .brand_reveal_item {
+  .brand_reveal_item,
+  .brand__inner .section-head__eyebrow,
+  .brand__inner .section-head__desc,
+  .brand_title_char {
     opacity: 1;
+    filter: none;
     transform: none;
     pointer-events: auto;
     transition: border-color 0.25s ease 0ms;
@@ -1495,7 +1645,7 @@ textarea {
   grid-row: 1 / 3;
   aspect-ratio: auto;
   height: 100%;
-  padding: 28px 28px 26px;
+  padding: clamp(32px, 4.16vw, 80px) clamp(26px, 2.8vw, 54px) clamp(26px, 2.6vw, 50px);
 }
 
 .story-card__bg {
@@ -1533,33 +1683,40 @@ textarea {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 10px;
+}
+
+.story-card--large .story-card__top {
+  gap: 15px;
 }
 
 .story-card__tag {
   font-size: 13px;
   font-weight: 500;
   color: var(--bg-light-ivory);
-  letter-spacing: 0.4px;
+  letter-spacing: 0;
+  line-height: 1;
 }
 
 .story-card--large .story-card__tag {
-  font-size: clamp(13px, 1vw, 17px);
+  font-size: clamp(13px, 0.89vw, 17px);
 }
 
 .story-card__title {
-  font-size: clamp(18px, 1.35vw, 23px);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.28vw, 24.5px);
+  font-weight: 500;
   color: var(--text-white);
-  letter-spacing: -0.48px;
-  line-height: 1.35;
+  letter-spacing: -0.84px;
+  line-height: 1.15;
   word-break: keep-all;
   overflow-wrap: break-word;
 }
 
 .story-card--large .story-card__title {
-  font-size: clamp(22px, 1.9vw, 34px);
+  font-size: clamp(22px, 1.77vw, 34px);
   letter-spacing: -0.84px;
+  line-height: 1.1;
 }
 
 .story-card__bottom {
@@ -1570,19 +1727,33 @@ textarea {
 }
 
 .story-card__more {
-  font-size: 15px;
+  font-size: clamp(14px, 0.94vw, 18px);
   font-weight: 500;
+  letter-spacing: -0.025em;
   color: var(--text-white);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 8.85px;
   white-space: nowrap;
+  line-height: 1;
   transition: color 0.25s var(--ease);
 }
 
 .story-card__more span {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
   transition: transform 0.3s ease-out;
+}
+
+.story-card__arrow_icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
 }
 
 .story-card--large .story-card__more {
@@ -1602,7 +1773,7 @@ textarea {
 /* ==================== SECTION 03: 오너십 (380vh GPU 가속 양방향 풀스크린 시퀀스) ==================== */
 .section--ownership {
   position: relative;
-  height: 380vh;
+  height: 100vh;
   background-color: #0b0b0c;
   color: var(--text-dark-body);
 }
@@ -1658,18 +1829,39 @@ textarea {
   z-index: 30;
   max-width: calc(100% - 80px);
   opacity: 0;
-  transform: translate3d(0, 26px, 0);
+  transform: none;
   pointer-events: none;
-  will-change: opacity, transform;
+  will-change: opacity;
+}
+
+.ownership_hero_text .section-head__eyebrow {
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.3vw, 25px);
+  font-weight: 500;
+  color: #d6d1cb;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  margin-bottom: clamp(16px, 1.72vw, 33px);
 }
 
 .ownership_hero_text .section-head__title {
-  font-size: clamp(28px, 2.85vw, 54px);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.125vw, 60px);
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  margin-bottom: clamp(10px, 0.94vw, 18px);
   white-space: nowrap;
 }
 
 .ownership_hero_text .section-head__desc {
-  font-size: clamp(15px, 1.3vw, 24px);
+  font-family: 'Pretendard Variable', 'Pretendard', var(--font-body);
+  font-size: clamp(15px, 1.45vw, 28px);
+  font-weight: 200;
+  color: #d6d1cb;
+  letter-spacing: -0.7px;
+  line-height: 1;
   white-space: nowrap;
 }
 
@@ -1739,13 +1931,18 @@ textarea {
   color: rgba(40, 36, 32, 0.05);
 }
 
-/* 좌->우 스크롤 연동 컬러 필인 레이어 */
+/* 좌->우 1회 스크롤 진입 시 0% -> 100% 천천히 묵직하게 완충되는 컬러 필인 레이어 */
 .ownership_watermark_fill {
   position: absolute;
   inset: 0;
   color: rgba(40, 36, 32, 0.14);
   clip-path: inset(0 calc(100% - var(--fill-progress, 0%)) 0 0);
+  transition: clip-path 1.8s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: clip-path;
+}
+
+.ownership_ivory_scene:not(.is_watermark_visible) .ownership_watermark_fill {
+  transition: clip-path 0.4s ease-out;
 }
 
 /* 3단계 풀스크린 확대 시 상단 반투명 다크 오버레이 헤더 바 */
@@ -2218,14 +2415,14 @@ textarea {
 /* ==================== SECTION 04: 고객 서비스 (160vh 스티키 머무름) ==================== */
 .section--service {
   position: relative;
-  height: 160vh;
+  height: auto;
   padding: 0;
   background: #0b0b0c;
 }
 
 .service_sticky_viewport {
-  position: sticky;
-  top: 0;
+  position: relative;
+  top: auto;
   min-height: 100vh;
   width: 100%;
   display: flex;
@@ -2260,7 +2457,40 @@ textarea {
 }
 
 .section--service .section-head {
-  margin-bottom: clamp(32px, 3.8vh, 52px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: clamp(32px, 4.4vh, 52px);
+}
+
+.section--service .section-head__eyebrow {
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.3vw, 25px);
+  font-weight: 500;
+  color: #d6d1cb;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: clamp(16px, 1.72vw, 33px);
+}
+
+.section--service .section-head__title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.125vw, 60px);
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  margin-bottom: clamp(10px, 0.94vw, 18px);
+}
+
+.section--service .section-head__desc {
+  font-family: 'Pretendard Variable', 'Pretendard', var(--font-body);
+  font-size: clamp(15px, 1.45vw, 28px);
+  font-weight: 200;
+  color: #d6d1cb;
+  letter-spacing: -0.025em;
+  line-height: 1;
 }
 
 /* 대각선 스태거 진입 리빌 (상단 헤더 -> 6개 카드 70ms 대각선 간격) */
@@ -2506,14 +2736,14 @@ textarea {
 /* ==================== SECTION 03(멤버십): 멤버십 소개 (160vh 스티키 머무름) ==================== */
 .section--membership {
   position: relative;
-  height: 160vh;
+  height: auto;
   padding: 0;
   background: #0b0b0c;
 }
 
 .membership_sticky_viewport {
-  position: sticky;
-  top: 0;
+  position: relative;
+  top: auto;
   height: 100vh;
   width: 100%;
   padding: clamp(112px, 11.5vh, 132px) 0 clamp(44px, 4.5vh, 58px);
@@ -2645,6 +2875,36 @@ textarea {
   z-index: 5;
 }
 
+#membership .section-head__eyebrow {
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.3vw, 25px);
+  font-weight: 500;
+  color: #d6d1cb;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  margin-bottom: clamp(16px, 1.72vw, 33px);
+}
+
+#membership .section-head__title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.125vw, 60px);
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  margin-bottom: clamp(10px, 0.94vw, 18px);
+}
+
+#membership .section-head__desc {
+  font-family: 'Pretendard Variable', 'Pretendard', var(--font-body);
+  font-size: clamp(15px, 1.45vw, 28px);
+  font-weight: 200;
+  color: #d6d1cb;
+  letter-spacing: -0.7px;
+  line-height: 1;
+  text-shadow: none;
+}
+
 .membership-bottom-info {
   margin-top: auto;
   padding-top: clamp(72px, 10vh, 140px);
@@ -2725,7 +2985,7 @@ textarea {
 }
 
 .membership-tab__num {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-display);
   font-size: 20px;
   font-weight: 500;
   color: #b6aea1;
@@ -3091,7 +3351,7 @@ textarea {
 /* ==================== SECTION 05: 고객 지원 (모던 에디토리얼 비대칭 2컬럼 스플릿) ==================== */
 .section--support {
   position: relative;
-  height: 160vh;
+  height: auto;
   padding: 0;
   background-color: #f6f4f0;
   color: #141414;
@@ -3099,8 +3359,8 @@ textarea {
 }
 
 .support_sticky_viewport {
-  position: sticky;
-  top: 0;
+  position: relative;
+  top: auto;
   min-height: 100vh;
   width: 100%;
   padding: clamp(88px, 8.6vh, 102px) 0 clamp(44px, 4.5vh, 64px);
@@ -4214,7 +4474,7 @@ textarea {
   }
 }
 
-/* ==================== 도입부 물리적 좌·우 슬라이딩 도어 인트로 ==================== */
+/* ==================== 도입부 3단계(0 -> 1 -> 2) 스냅 슬라이딩 도어 인트로 ==================== */
 .intro_door_overlay {
   position: absolute;
   inset: 0;
@@ -4226,9 +4486,13 @@ textarea {
 .intro_door_scene {
   position: absolute;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
   z-index: 1;
-  transform-origin: 47.9% 56.9%;
-  will-change: transform, filter;
+  transform-origin: 52.5% 63.3%;
+  transform: scale(1);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .intro_door_img {
@@ -4243,20 +4507,23 @@ textarea {
   pointer-events: none;
 }
 
-.intro_door_img--open {
-  filter: brightness(0.55);
-  will-change: filter;
+/* 3단계 픽셀 정합 이미지 크로스페이드 (Image A -> Image B -> Image C): 인위적 Glow·필터·마스크 완전 제거 */
+.intro_door_img--dark_off {
+  z-index: 1;
+  opacity: 1;
 }
 
-.intro_headlamp_ignition {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.intro_door_img--dark_on {
   z-index: 2;
   opacity: 0;
-  mix-blend-mode: screen;
-  pointer-events: none;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.intro_door_img--full_lit {
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
 
@@ -4267,6 +4534,7 @@ textarea {
   pointer-events: none;
   will-change: transform, opacity;
   transform: translate3d(0%, 0, 0);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .intro_door_panel::after {
@@ -4311,6 +4579,8 @@ textarea {
     #050506 100%
   );
   pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.45s ease;
   will-change: opacity;
 }
 
@@ -4326,7 +4596,109 @@ textarea {
   gap: 8px;
   text-align: center;
   pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.45s ease, transform 0.45s ease;
   will-change: transform, opacity;
+}
+
+/* Step 1 (1번째 스크롤): 양쪽 문 1차 개방(±16%) + Image A -> Image B 부드러운 Crossfade (0.55s) */
+.intro_door_overlay[data-step="1"] .intro_door_panel--left {
+  transform: translate3d(-16%, 0, 0);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro_door_overlay[data-step="1"] .intro_door_panel--right {
+  transform: translate3d(16%, 0, 0);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro_door_overlay[data-step="1"] .intro_door_scene {
+  transform: scale(1);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro_door_overlay[data-step="1"] .intro_door_img--dark_on {
+  opacity: 1;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+.intro_door_overlay[data-step="1"] .intro_door_img--full_lit {
+  opacity: 0;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro_door_overlay[data-step="1"] .intro_door_guide,
+.intro_door_overlay[data-step="2"] .intro_door_guide,
+.intro_door_overlay[data-step="3"] .intro_door_guide {
+  opacity: 0;
+  transform: translate3d(-50%, -12px, 0);
+}
+
+.intro_door_overlay[data-step="1"] .intro_door_floor_fade,
+.intro_door_overlay[data-step="2"] .intro_door_floor_fade,
+.intro_door_overlay[data-step="3"] .intro_door_floor_fade {
+  opacity: 0;
+}
+
+/* Step 2 (2번째 스크롤): 문 완전 퇴장(±46%) + Image B -> Image C 부드러운 Crossfade */
+.intro_door_overlay[data-step="2"] .intro_door_panel--left,
+.intro_door_overlay[data-step="3"] .intro_door_panel--left {
+  transform: translate3d(-46%, 0, 0);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro_door_overlay[data-step="2"] .intro_door_panel--right,
+.intro_door_overlay[data-step="3"] .intro_door_panel--right {
+  transform: translate3d(46%, 0, 0);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro_door_overlay[data-step="2"] .intro_door_img--dark_on,
+.intro_door_overlay[data-step="3"] .intro_door_img--dark_on {
+  opacity: 1;
+  transition: none;
+}
+
+.intro_door_overlay[data-step="2"] .intro_door_img--full_lit,
+.intro_door_overlay[data-step="3"] .intro_door_img--full_lit {
+  opacity: 1;
+  transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+}
+
+.intro_door_overlay[data-step="2"] .intro_door_scene {
+  transform: scale(1);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Step 3 (자동 이어짐): 차량 두 줄 헤드라이트(52.5% 63.3%) 중심 부드러운 카메라 Dolly-in -> 영상 전환 */
+.intro_door_overlay[data-step="3"] .intro_door_scene {
+  transform: scale(2.85);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 역스크롤(1 -> 0): Image B -> Image A 복원 + 문 닫힘 + 텍스트 복원 */
+.intro_door_overlay[data-step="0"] .intro_door_scene {
+  transform: scale(1);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.intro_door_overlay[data-step="0"] .intro_door_img--dark_on {
+  opacity: 0;
+  transition: opacity 0.45s ease-out 0s;
+}
+
+.intro_door_overlay[data-step="0"] .intro_door_img--full_lit {
+  opacity: 0;
+  transition: opacity 0.45s ease-out 0s;
+}
+
+.intro_door_overlay[data-step="0"] .intro_door_panel {
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.intro_door_overlay[data-step="0"] .intro_door_guide,
+.intro_door_overlay[data-step="0"] .intro_door_floor_fade {
+  transition: opacity 0.4s ease 0.45s, transform 0.4s ease 0.45s;
 }
 
 .intro_door_title {
@@ -4377,9 +4749,9 @@ textarea {
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transform-origin: 47.9% 56.9%;
+  transform-origin: 52.5% 63.3%;
   background: radial-gradient(
-    circle at 47.9% 56.9%,
+    circle at 52.5% 63.3%,
     #ffffff 0%,
     #faf8f5 28%,
     rgba(247, 245, 240, 0.6) 52%,
@@ -4458,13 +4830,16 @@ body.is_login_open {
   width: 100vw;
   height: 100vh;
   z-index: 9999;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background-color: #0d0d0d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(20px, 3vw, 48px);
+  background-color: #101010;
+  overflow: hidden;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: scale(0.98);
+  transform: scale(0.985);
   transition:
     opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
@@ -4479,70 +4854,95 @@ body.is_login_open {
   transform: scale(1);
 }
 
-/* 좌측 50%: 어두운 콘크리트 건축 배경 + SUV 전체샷 (앞·뒤 잘림 방지) */
+/* 독립 전체 화면 건축 공간 배경 레이어 (중앙 플로팅 카드와 완전 분리) */
+.login_bg_layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.login_bg_photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 52% 45%;
+  transform: scale(1.04);
+  filter: brightness(0.64) contrast(1.03) saturate(0.92);
+  display: block;
+}
+
+.login_bg_gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 78% 72% at 50% 48%,
+      rgba(33, 29, 25, 0.1) 0%,
+      rgba(16, 16, 16, 0.42) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(73, 56, 43, 0.34) 0%,
+      rgba(33, 29, 25, 0.46) 48%,
+      rgba(16, 16, 16, 0.68) 100%
+    );
+}
+
+/* 통합형 중앙 플로팅 카드 (78vw × 70vh, 내부 60:40, 외곽 단일 라운드·테두리·그림자) */
+.login_floating_card {
+  position: relative;
+  z-index: 2;
+  width: clamp(920px, 78vw, 1500px);
+  height: clamp(640px, 70vh, 780px);
+  display: grid;
+  grid-template-columns: 60% 40%;
+  gap: 0;
+  align-items: stretch;
+  border-radius: 20px;
+  border: 1px solid rgba(182, 154, 117, 0.42);
+  box-shadow:
+    0 36px 96px rgba(0, 0, 0, 0.72),
+    0 10px 30px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  background-color: #161514;
+}
+
+/* 좌측 60%: 기존 GV80 건축 공간 이미지 (전면·측면·후면·바퀴 잘림 방지) */
 .login_split_left {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: linear-gradient(180deg, #111112 0%, #161514 42%, #0e0e0f 100%);
-}
-
-.login_visual_backdrop {
-  position: absolute;
-  inset: -6%;
-  width: 112%;
-  max-width: none;
-  height: 112%;
-  object-fit: cover;
-  object-position: 52% 45%;
-  filter: blur(28px) brightness(0.28) saturate(0.65);
-  transform: scale(1.04);
-  pointer-events: none;
-  z-index: 0;
+  background-color: #161514;
 }
 
 .login_visual_img {
   position: absolute;
-  left: 50%;
-  bottom: 2%;
-  width: 122%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   max-width: none;
-  height: auto;
-  min-width: 112%;
-  transform: translateX(-52%);
   object-fit: cover;
-  object-position: 52% 65%;
+  object-position: 52% 62%;
   display: block;
-  filter: brightness(0.88) contrast(1.05);
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.35) 12%,
-    #000 28%,
-    #000 84%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.35) 12%,
-    #000 28%,
-    #000 84%,
-    transparent 100%
-  );
   z-index: 1;
 }
 
+/* 텍스트 가독성을 위해 이미지 상단에만 자연스러운 다크 그라데이션 적용 */
 .login_visual_overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.42) 0%,
-    rgba(0, 0, 0, 0.08) 38%,
-    rgba(0, 0, 0, 0) 68%,
-    rgba(0, 0, 0, 0.62) 100%
+    rgba(16, 16, 16, 0.68) 0%,
+    rgba(16, 16, 16, 0.36) 28%,
+    rgba(16, 16, 16, 0) 54%,
+    rgba(16, 16, 16, 0.34) 100%
   );
   pointer-events: none;
   z-index: 2;
@@ -4553,7 +4953,7 @@ body.is_login_open {
   z-index: 3;
   width: 100%;
   height: 100%;
-  padding: 40px 48px 32px;
+  padding: clamp(28px, 3vw, 40px) clamp(32px, 3.2vw, 48px) clamp(20px, 2.2vw, 28px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -4564,144 +4964,140 @@ body.is_login_open {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 36px;
+  gap: clamp(18px, 2vh, 28px);
 }
 
 .login_visual_logo_wrap {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   overflow: visible;
 }
 
+/* 기존 genesis_logo_header.png 그대로 사용: 필터·그림자·Glow·왜곡 없음, object-fit: contain */
 .login_visual_logo {
-  height: 76px;
+  height: 58px;
   width: auto;
   max-width: none;
   object-fit: contain;
   display: block;
-  margin-top: -18px;
-}
-
-.login_visual_wordmark {
-  margin-top: -18px;
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 300;
-  letter-spacing: 0.25em;
-  padding-left: 0.25em;
-  text-transform: uppercase;
-  color: #ffffff;
-  line-height: 1;
 }
 
 .login_visual_copy {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .login_visual_headline {
-  font-size: clamp(32px, 2.7vw, 50px);
+  font-size: clamp(28px, 2.3vw, 44px);
   font-weight: 300;
   letter-spacing: -0.015em;
-  line-height: 1.28;
+  line-height: 1.26;
   color: #ffffff;
 }
 
 .login_visual_subline {
-  font-size: clamp(16px, 1.25vw, 22px);
+  font-size: clamp(15px, 1.15vw, 20px);
   font-weight: 300;
   letter-spacing: -0.01em;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.84);
 }
 
 .login_visual_copy_footer {
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.62);
 }
 
-/* 우측 50%: 웜 아이보리 로그인 폼 */
+/* 우측 40%: 따뜻한 아이보리(#F5F2EB) 로그인 영역 — GenesisSans Text KR OTF Medium 500, 자간 -2.5% 통일 */
 .login_split_right {
   position: relative;
   width: 100%;
   height: 100%;
-  background-color: #f7f5f0;
-  color: #0d0d0d;
+  background-color: #f5f2eb;
+  color: #101010;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 64px 56px;
+  padding: clamp(32px, 3.6vh, 48px) clamp(28px, 3vw, 48px);
   overflow-y: auto;
 }
 
 .login_close_btn {
   position: absolute;
-  top: 40px;
-  right: 48px;
+  top: 24px;
+  right: 28px;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: none;
   border: 0;
+  font-family: var(--font-display);
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: #0d0d0d;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #101010;
   cursor: pointer;
   padding: 6px 4px;
   transition: color 0.25s var(--ease);
 }
 
 .login_close_btn:hover {
-  color: #c5a073;
+  color: #b69a75;
 }
 
 .login_close_x {
-  font-size: 20px;
-  font-weight: 300;
+  font-size: 19px;
+  font-weight: 400;
   line-height: 1;
 }
 
 .login_form_container {
   width: 100%;
-  max-width: 440px;
+  max-width: 390px;
 }
 
 .login_form_head {
-  margin-bottom: 42px;
+  margin-bottom: clamp(22px, 2.6vh, 30px);
 }
 
 .login_form_eyebrow {
   display: block;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  color: #b8976f;
-  margin-bottom: 12px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #b69a75;
+  margin-bottom: 8px;
 }
 
 .login_form_title {
-  font-size: 32px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 500;
   letter-spacing: -0.025em;
-  color: #0d0d0d;
+  color: #101010;
   line-height: 1.25;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .login_form_desc {
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
   color: #66615b;
-  line-height: 1.5;
+  line-height: 1.48;
 }
 
 .login_form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .login_field {
@@ -4710,29 +5106,35 @@ body.is_login_open {
 
 .login_line_input {
   width: 100%;
-  height: 52px;
-  padding: 10px 42px 10px 16px;
+  height: 48px;
+  padding: 10px 40px 10px 15px;
   background-color: #ffffff;
   border: 1px solid #d6cec2;
   border-radius: 8px;
+  font-family: var(--font-display);
   font-size: 15px;
-  color: #141414;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #101010;
   outline: none;
   transition: border-color 0.24s var(--ease), box-shadow 0.24s var(--ease);
 }
 
 .login_line_input::placeholder {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
   color: #9e9991;
   opacity: 1;
 }
 
 .login_line_input:focus {
-  border-color: #b8976f;
-  box-shadow: 0 0 0 3px rgba(184, 151, 111, 0.14);
+  border-color: #b69a75;
+  box-shadow: 0 0 0 3px rgba(182, 154, 117, 0.16);
 }
 
 .login_field--password .login_line_input {
-  padding-right: 74px;
+  padding-right: 72px;
 }
 
 .login_clear_btn {
@@ -4788,7 +5190,7 @@ body.is_login_open {
 }
 
 .login_pw_toggle:hover {
-  color: #b8976f;
+  color: #b69a75;
 }
 
 .login_eye_icon[hidden] {
@@ -4807,22 +5209,28 @@ body.is_login_open {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13.5px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
   color: #4a4844;
   cursor: pointer;
 }
 
 .login_keep_check input {
-  width: 16px;
-  height: 16px;
-  accent-color: #c5a073;
+  width: 15px;
+  height: 15px;
+  accent-color: #b69a75;
 }
 
 .login_find_links {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13.5px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
   color: #66615b;
 }
 
@@ -4831,7 +5239,7 @@ body.is_login_open {
 }
 
 .login_find_link:hover {
-  color: #c5a073;
+  color: #b69a75;
 }
 
 .login_find_sep {
@@ -4839,9 +5247,12 @@ body.is_login_open {
 }
 
 .login_form_feedback {
-  font-size: 13.5px;
-  min-height: 18px;
-  margin: -10px 0 -8px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  min-height: 16px;
+  margin: -6px 0 -4px;
   color: #9a4538;
 }
 
@@ -4851,14 +5262,15 @@ body.is_login_open {
 
 .login_submit_btn {
   width: 100%;
-  height: 56px;
-  background-color: #0d0d0d;
-  border: 1px solid #0d0d0d;
+  height: 52px;
+  background-color: #101010;
+  border: 1px solid #101010;
   border-radius: 8px;
   color: #ffffff;
+  font-family: var(--font-display);
   font-size: 16px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.025em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4884,9 +5296,12 @@ body.is_login_open {
 .login_social_divider {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin: 34px 0 22px;
-  font-size: 12.5px;
+  gap: 14px;
+  margin: clamp(20px, 2.4vh, 28px) 0 clamp(14px, 1.8vh, 18px);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
   color: #8c867e;
 }
 
@@ -4895,21 +5310,21 @@ body.is_login_open {
   content: '';
   flex: 1;
   height: 1px;
-  background-color: rgba(13, 13, 13, 0.12);
+  background-color: rgba(16, 16, 16, 0.12);
 }
 
 .login_social_row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 16px;
 }
 
 .login_social_btn {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  border: 1px solid #c5a073;
+  border: 1px solid #b69a75;
   background: transparent;
   color: #2a2826;
   display: inline-flex;
@@ -4920,15 +5335,18 @@ body.is_login_open {
 }
 
 .login_social_btn:hover {
-  background-color: #c5a073;
+  background-color: #b69a75;
   color: #ffffff;
   transform: translateY(-2px);
 }
 
 .login_signup_row {
-  margin-top: 34px;
+  margin-top: clamp(20px, 2.4vh, 28px);
   text-align: center;
+  font-family: var(--font-display);
   font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
   color: #66615b;
   display: flex;
   align-items: center;
@@ -4937,8 +5355,10 @@ body.is_login_open {
 }
 
 .login_signup_link {
-  color: #b8976f;
-  font-weight: 600;
+  color: #b69a75;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
   transition: opacity 0.2s var(--ease);
 }
 
@@ -4946,8 +5366,15 @@ body.is_login_open {
   opacity: 0.78;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1023px) {
   .login_overlay_modal {
+    padding: 20px;
+  }
+
+  .login_floating_card {
+    width: min(100%, 540px);
+    height: auto;
+    max-height: calc(100dvh - 40px);
     grid-template-columns: 1fr;
   }
 
@@ -4956,12 +5383,9 @@ body.is_login_open {
   }
 
   .login_split_right {
-    padding: 48px 24px;
-  }
-
-  .login_close_btn {
-    top: 24px;
-    right: 24px;
+    padding: 0 28px 40px;
+    height: auto;
+    max-height: calc(100dvh - 40px);
   }
 }
 
@@ -5305,10 +5729,17 @@ video {
     padding: 36px 28px;
   }
 
-  /* 로그인 모달: 1단 웜 아이보리 풀스크린 + 상단 로고 & 닫기 고정 */
+  /* 로그인 모달: 태블릿·모바일 통합 플로팅 카드 1열 전환 */
   .login_overlay_modal {
-    grid-template-columns: 1fr;
     height: 100dvh;
+    padding: 16px;
+  }
+
+  .login_floating_card {
+    width: min(100%, 520px);
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    grid-template-columns: 1fr;
   }
 
   .login_split_left {
@@ -5320,8 +5751,9 @@ video {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding: 0 24px 48px;
-    height: 100dvh;
+    padding: 0 24px 36px;
+    height: auto;
+    max-height: calc(100dvh - 32px);
     overflow-y: auto;
   }
 
@@ -5334,13 +5766,13 @@ video {
     top: 0;
     z-index: 10;
     width: 100%;
-    max-width: 520px;
+    max-width: 440px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 0 18px;
-    background-color: #f6f4f0;
-    margin-bottom: 16px;
+    padding: 20px 0 16px;
+    background-color: #f5f2eb;
+    margin-bottom: 12px;
   }
 
   .login_mobile_logo {

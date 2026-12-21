@@ -8,7 +8,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.min.css" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="preload" href="./assets/fonts/GenesisSansTextKROTFRegular.otf" as="font" type="font/otf" crossorigin />
+  <link rel="preload" href="./assets/fonts/GenesisSansTextKROTFMedium.otf" as="font" type="font/otf" crossorigin />
+  <link rel="preload" href="./assets/images/door-showroom-a-dark-off.jpg" as="image" />
+  <link rel="preload" href="./assets/images/door-showroom-b-dark-on.jpg?v=4" as="image" />
+  <link rel="preload" href="./assets/images/door-showroom-full.jpg" as="image" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <!-- 전체 메뉴 드로어 (햄버거 버튼 클릭 시) -->
@@ -173,8 +178,8 @@
           </div>
           <div class="container hero__content">
             <p class="hero__eyebrow">GENESIS</p>
-            <p class="hero__subtitle">가장 감성적인 하이브리드의 시작</p>
             <h1 class="hero__model">GV80</h1>
+            <p class="hero__subtitle">가장 감성적인 하이브리드의 시작</p>
             <div class="hero__cta-row">
               <a href="#vehicle" class="gold-underline-link hero__cta">차량 자세히 보기</a>
               <a href="#support" class="gold-underline-link hero__cta">견적 내기</a>
@@ -199,8 +204,8 @@
           </div>
           <div class="container hero__content">
             <p class="hero__eyebrow">GENESIS</p>
-            <p class="hero__subtitle">Take Your Wonder Further</p>
             <h2 class="hero__model">GV60</h2>
+            <p class="hero__subtitle">Take Your Wonder Further</p>
             <div class="hero__cta-row">
               <a href="#vehicle" class="gold-underline-link hero__cta">차량 자세히 보기</a>
               <a href="#support" class="gold-underline-link hero__cta">견적 내기</a>
@@ -225,8 +230,8 @@
           </div>
           <div class="container hero__content">
             <p class="hero__eyebrow">GENESIS</p>
-            <p class="hero__subtitle">위대한 여정의 시작,</p>
             <h2 class="hero__model">GV90</h2>
+            <p class="hero__subtitle">위대한 여정의 시작,</p>
             <div class="hero__cta-row">
               <a href="#vehicle" class="gold-underline-link hero__cta">차량 자세히 보기</a>
               <a href="#support" class="gold-underline-link hero__cta">견적 내기</a>
@@ -263,53 +268,34 @@
 
       <!-- 도입부 물리적 좌·우 슬라이딩 도어 인트로 (관성 보간 -> 문 열림 -> 두 줄 헤드라이트 점등 -> 줌인 -> 화이트 플래시 -> Main Hero) -->
       <div class="intro_door_overlay" id="intro_door_overlay" aria-label="제네시스 웰컴 인트로">
-        <!-- 배경 씬: door-open.png + 두 줄 헤드라이트 점등 발광 레이어 (동일 스케일·줌인) -->
+        <!-- 배경 씬: 3단계 픽셀 정합 이미지 크로스페이드 (Image A 어두운 OFF -> Image B 어두운 ON -> Image C 밝은 ON) -->
         <div class="intro_door_scene" id="intro_door_scene">
           <img
-            src="./assets/images/door-open.png?v=2"
-            alt="열린 제네시스 전시장 문과 내부 GV80"
-            class="intro_door_img intro_door_img--open"
+            src="./assets/images/door-showroom-a-dark-off.jpg"
+            alt="어두운 콘크리트 전시장과 제네시스 GV80 (헤드라이트 OFF)"
+            class="intro_door_img intro_door_img--dark_off"
             id="intro_door_open"
-            decoding="async"
+            decoding="sync"
             fetchpriority="high"
           />
-          <svg
-            class="intro_headlamp_ignition"
-            id="intro_headlamp_ignition"
-            viewBox="0 0 1920 1080"
-            preserveAspectRatio="xMidYMid slice"
+          <img
+            src="./assets/images/door-showroom-b-dark-on.jpg?v=4"
+            alt="어두운 콘크리트 전시장과 제네시스 GV80 (헤드라이트 ON)"
+            class="intro_door_img intro_door_img--dark_on"
+            id="intro_door_headlamps_on"
+            decoding="sync"
+            fetchpriority="high"
             aria-hidden="true"
-          >
-            <defs>
-              <filter id="headlampGlowWide" x="-150%" y="-250%" width="400%" height="600%">
-                <feGaussianBlur stdDeviation="24" />
-              </filter>
-              <filter id="headlampGlowCore" x="-80%" y="-150%" width="260%" height="400%">
-                <feGaussianBlur stdDeviation="5.5" />
-              </filter>
-            </defs>
-            <!-- 좌측(근거리) 두 줄 헤드라이트 넓은 글로우 -->
-            <g filter="url(#headlampGlowWide)" opacity="0.9">
-              <ellipse cx="920" cy="614" rx="88" ry="26" fill="#fff7ea" />
-            </g>
-            <!-- 좌측 두 줄 헤드라이트 LED 코어 -->
-            <g filter="url(#headlampGlowCore)" stroke="#ffffff" stroke-linecap="round">
-              <line x1="870" y1="600" x2="964" y2="611" stroke-width="5.5" />
-              <line x1="876" y1="619" x2="972" y2="629" stroke-width="5.5" />
-            </g>
-            <g stroke="#ffffff" stroke-linecap="round" opacity="0.95">
-              <line x1="872" y1="600" x2="962" y2="611" stroke-width="2.6" />
-              <line x1="878" y1="619" x2="970" y2="629" stroke-width="2.6" />
-            </g>
-            <!-- 우측(원거리) 두 줄 헤드라이트 글로우 & 코어 -->
-            <g filter="url(#headlampGlowWide)" opacity="0.65">
-              <ellipse cx="1166" cy="610" rx="40" ry="18" fill="#fff7ea" />
-            </g>
-            <g filter="url(#headlampGlowCore)" stroke="#ffffff" stroke-linecap="round">
-              <line x1="1152" y1="598" x2="1178" y2="603" stroke-width="4" />
-              <line x1="1155" y1="614" x2="1181" y2="619" stroke-width="4" />
-            </g>
-          </svg>
+          />
+          <img
+            src="./assets/images/door-showroom-full.jpg"
+            alt="따뜻한 콘크리트 전시장과 제네시스 GV80 (실내 조명 ON)"
+            class="intro_door_img intro_door_img--full_lit"
+            id="intro_door_full_lit"
+            decoding="sync"
+            fetchpriority="high"
+            aria-hidden="true"
+          />
         </div>
 
         <!-- 좌·우 물리적 슬라이딩 도어 패널 (door-close.png 문틈 경계 분할) -->
@@ -358,6 +344,7 @@
           decoding="async"
           aria-hidden="true"
         />
+        <div class="brand_figma_scrim" aria-hidden="true"></div>
         <div class="brand_light_rays" aria-hidden="true">
           <div class="brand_light_ray brand_light_ray_1"></div>
           <div class="brand_light_ray brand_light_ray_2"></div>
@@ -385,7 +372,7 @@
               <h3 class="story-card__title">제네시스의 탄생 배경</h3>
             </div>
             <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span>→</span></span>
+              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./assets/images/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
             </div>
           </article>
 
@@ -397,7 +384,7 @@
               <h3 class="story-card__title">제네시스의 방향성</h3>
             </div>
             <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span>→</span></span>
+              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./assets/images/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
             </div>
           </article>
 
@@ -406,10 +393,10 @@
             <div class="story-card__overlay"></div>
             <div class="story-card__top">
               <span class="story-card__tag">BRAND STORY | 브랜드 스토리</span>
-              <h3 class="story-card__title">기술로 완성하는 새로운 감성</h3>
+              <h3 class="story-card__title">기술로 여는 감성</h3>
             </div>
             <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span>→</span></span>
+              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./assets/images/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
             </div>
           </article>
 
@@ -421,7 +408,7 @@
               <h3 class="story-card__title">일상에 더 특별한 여정을</h3>
             </div>
             <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span>→</span></span>
+              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./assets/images/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
             </div>
           </article>
 
@@ -433,7 +420,7 @@
               <h3 class="story-card__title">더 나은 미래를 향한 여정</h3>
             </div>
             <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span>→</span></span>
+              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./assets/images/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
             </div>
           </article>
         </div>
@@ -1321,7 +1308,7 @@
     </div>
   </div>
 
-  <!-- 제네시스 계정 50:50 스플릿 풀스크린 로그인 모달 -->
+  <!-- 제네시스 계정 통합형 플로팅 카드 풀스크린 로그인 모달 -->
   <div
     class="login_overlay_modal"
     id="login_overlay_modal"
@@ -1330,26 +1317,30 @@
     aria-labelledby="login_modal_title"
     aria-hidden="true"
   >
-    <div class="login_split_left">
-      <img src="./assets/images/log_in.png" alt="" class="login_visual_backdrop" aria-hidden="true" />
-      <img src="./assets/images/log_in.png" alt="" class="login_visual_img" aria-hidden="true" />
-      <div class="login_visual_overlay" aria-hidden="true"></div>
-      <div class="login_visual_content">
-        <div class="login_visual_top">
-          <div class="login_visual_logo_wrap">
-            <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="login_visual_logo" />
-            <span class="login_visual_wordmark">GENESIS</span>
-          </div>
-          <div class="login_visual_copy">
-            <p class="login_visual_headline">위대한 여정의 시작,</p>
-            <p class="login_visual_subline">새로운 럭셔리의 가치를 경험해보세요.</p>
-          </div>
-        </div>
-        <p class="login_visual_copy_footer">© 2026 GENESIS. ALL RIGHTS RESERVED.</p>
-      </div>
+    <div class="login_bg_layer" aria-hidden="true">
+      <img src="./assets/images/login_bg_arch.jpg" alt="" class="login_bg_photo" />
+      <div class="login_bg_gradient"></div>
     </div>
 
-    <div class="login_split_right">
+    <div class="login_floating_card">
+      <div class="login_split_left">
+        <img src="./assets/images/log_in.png" alt="제네시스 GV80 전시장 전경" class="login_visual_img" />
+        <div class="login_visual_overlay" aria-hidden="true"></div>
+        <div class="login_visual_content">
+          <div class="login_visual_top">
+            <div class="login_visual_logo_wrap">
+              <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="login_visual_logo" />
+            </div>
+            <div class="login_visual_copy">
+              <p class="login_visual_headline">위대한 여정의 시작,</p>
+              <p class="login_visual_subline">새로운 럭셔리의 가치를 경험해보세요.</p>
+            </div>
+          </div>
+          <p class="login_visual_copy_footer">© 2026 GENESIS. ALL RIGHTS RESERVED.</p>
+        </div>
+      </div>
+
+      <div class="login_split_right">
       <div class="login_mobile_header">
         <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="login_mobile_logo" />
         <button type="button" class="login_close_btn login_close_btn--mobile" id="login_close_btn_mobile" aria-label="메인 페이지로 돌아가기">
@@ -1487,8 +1478,9 @@
         </p>
       </div>
     </div>
+    </div>
   </div>
 
-  <script src="./script.js"></script>
+  <script src="./script.js?v=12"></script>
 </body>
 </html>

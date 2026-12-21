@@ -21,6 +21,15 @@
   const introHeadlampBloom = document.getElementById('intro_headlamp_bloom');
   const introIvoryVeil = document.getElementById('intro_ivory_veil');
 
+  // 인트로 3단계 이미지 및 도어 이미지를 초기 로드 시 사전 디코딩해 1·2차 전환 첫 프레임 지연 차단
+  if (introDoorOverlay) {
+    introDoorOverlay.querySelectorAll('img').forEach((img) => {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
+  }
+
   const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
   const easeOutCubicHero = (t) => 1 - Math.pow(1 - t, 3);
   const easeInOutSineHero = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
@@ -53,11 +62,11 @@
   const getHeroPhaseMetrics = () => {
     const vh = Math.max(1, window.innerHeight);
     const totalScrollable = heroTrack ? Math.max(1, heroTrack.offsetHeight - vh) : 1;
-    const introSpan = isHeroReducedMotion || !introDoorOverlay ? 0 : Math.min(totalScrollable * 0.66, vh * 3.5);
-    const heroSpan = Math.max(1, totalScrollable - introSpan);
+    const introSpan = 0;
+    const heroSpan = totalScrollable;
     const scrolled = heroTrack ? clamp(-heroTrack.getBoundingClientRect().top, 0, totalScrollable) : 0;
-    const introP = introSpan > 0 ? clamp(scrolled / introSpan, 0, 1) : 1;
-    const heroP = clamp((scrolled - introSpan) / heroSpan, 0, 1);
+    const introP = introStep >= INTRO_MAX_STEP ? 1 : introStep / INTRO_MAX_STEP;
+    const heroP = clamp(scrolled / heroSpan, 0, 1);
     return { vh, totalScrollable, introSpan, heroSpan, scrolled, introP, heroP };
   };
 
@@ -150,175 +159,317 @@
   };
 
   const advanceHeroToNext = () => {
-    const { introP } = getHeroPhaseMetrics();
-    if (introP < 0.92 || hasTriggeredHeroAdvance || !isHeroInViewport()) return;
+    if (introStep < INTRO_MAX_STEP || hasTriggeredHeroAdvance || !isHeroInViewport()) return;
     hasTriggeredHeroAdvance = true;
     activateHeroSlide(activeHeroIndex + 1, { forceRestart: true });
   };
 
-  // 스크롤 관성 보간 상태 (rAF lerp: 묵직하고 부드러운 감쇠)
-  const INTRO_LERP_FACTOR = 0.08;
-  let introTargetP = 0;
-  let introCurrentP = 0;
-  let introRafId = null;
+  // 2회 휠 스크롤 기반 단계별 자동 재생 인트로
+  // step 0: 문 닫힘 & 헤드라이트 OFF
+  // step 1 (1st wheel): 1차 문 열림(±16%) + 헤드라이트 점등 후 정지
+  // step 2 (2nd wheel): A~F 연속 자동 재생 (문 완전 퇴장 ±46% -> 전체 차량 노출 & 짧은 유지 -> 헤드라이트 Dolly-in -> 화이트 전환 -> Main Hero 영상 자동 재생 & 스크롤 해제)
+  const INTRO_MAX_STEP = 2;
+  let introStep = isHeroReducedMotion || !introDoorOverlay || window.scrollY > 10 ? INTRO_MAX_STEP : 0;
+  let isIntroAnimating = false;
+  let introTimers = [];
 
-  const renderIntroDoorSequence = (p) => {
-    if (isHeroReducedMotion || !introDoorOverlay) {
-      if (siteHeader) siteHeader.classList.remove('is_intro_hidden');
-      return;
-    }
+  const clearIntroTimers = () => {
+    introTimers.forEach((id) => clearTimeout(id));
+    introTimers = [];
+  };
 
-    // 1) 12% ~ 50%: 물리적 좌·우 문 슬라이딩 (easeInOutCubic, 0% -> ±52%)
-    const doorRaw = clamp((p - 0.12) / 0.38, 0, 1);
-    const doorEased = easeInOutCubic(doorRaw);
-    const doorShift = (doorEased * 52).toFixed(3);
-    const isDoorsGone = doorEased >= 0.999;
+  const scheduleIntro = (fn, ms) => {
+    const id = setTimeout(fn, ms);
+    introTimers.push(id);
+    return id;
+  };
 
-    if (introDoorLeft) {
-      introDoorLeft.style.transform = `translate3d(-${doorShift}%, 0, 0)`;
-      introDoorLeft.style.visibility = isDoorsGone ? 'hidden' : 'visible';
-    }
-    if (introDoorRight) {
-      introDoorRight.style.transform = `translate3d(${doorShift}%, 0, 0)`;
-      introDoorRight.style.visibility = isDoorsGone ? 'hidden' : 'visible';
-    }
-
-    // 하단 다크 페이드 & WELCOME TO GENESIS 텍스트: 12% ~ 42% 부드럽게 위로 사라짐
-    const guideT = easeInOutCubic(clamp((p - 0.12) / 0.3, 0, 1));
-    const guideOpacity = Number((1 - guideT).toFixed(3));
-    if (introDoorGuide) {
-      introDoorGuide.style.opacity = String(guideOpacity);
-      introDoorGuide.style.transform = `translate3d(-50%, ${(-guideT * 12).toFixed(2)}px, 0)`;
-      introDoorGuide.style.visibility = guideOpacity > 0.002 ? 'visible' : 'hidden';
-    }
-    if (introDoorFloorFade) {
-      introDoorFloorFade.style.opacity = String(guideOpacity);
-      introDoorFloorFade.style.visibility = guideOpacity > 0.002 ? 'visible' : 'hidden';
-    }
-
-    // 2) 배경 씬 스케일:
-    //    12% ~ 50% 미세 전진 (1.0 -> 1.08) / 65% ~ 88% 헤드라이트 중심 줌인 (1.08 -> 3.4)
-    const advanceT = easeInOutCubic(doorRaw);
-    const zoomT = easeInOutCubic(clamp((p - 0.65) / 0.23, 0, 1));
-    const sceneScale = (1 + advanceT * 0.08 + zoomT * 2.32).toFixed(4);
-    if (introDoorScene) {
-      introDoorScene.style.transform = `scale(${sceneScale})`;
-    }
-
-    // 3) 50% ~ 65%: 두 줄 헤드라이트 점등 세레머니 (brightness 0.55 -> 1.0, LED 발광 0 -> 1)
-    const igniteT = easeInOutSineHero(clamp((p - 0.5) / 0.15, 0, 1));
-    if (introDoorOpen) {
-      const brightnessVal = (0.55 + igniteT * 0.45).toFixed(3);
-      introDoorOpen.style.filter = `brightness(${brightnessVal})`;
-    }
-    if (introHeadlampIgnition) {
-      const igniteOpacity = Number(igniteT.toFixed(3));
-      introHeadlampIgnition.style.opacity = String(igniteOpacity);
-    }
-
-    // 4) 65% ~ 88%: 헤드라이트 방사형 글로우 (opacity 0 -> 1, scale 0.4 -> 4.5)
-    if (introHeadlampBloom) {
-      const isBloomActive = p >= 0.65 && p < 0.89;
-      const bloomT = easeInOutSineHero(clamp((p - 0.65) / 0.21, 0, 1));
-      const bloomScale = (0.4 + bloomT * 4.1).toFixed(4);
-      introHeadlampBloom.style.opacity = isBloomActive ? String(Number(bloomT.toFixed(3))) : '0';
-      introHeadlampBloom.style.transform = `scale(${bloomScale})`;
-      introHeadlampBloom.style.visibility = isBloomActive ? 'visible' : 'hidden';
-    }
-
-    // 5) 65% ~ 100%: 웜 아이보리 화이트 플래시 (65%->86% 확산 / 86%->88% 유지 / 88%->100% 페이드아웃)
-    let veilOpacity = 0;
-    if (p >= 0.65 && p < 0.86) {
-      veilOpacity = easeInOutSineHero((p - 0.65) / 0.21);
-    } else if (p >= 0.86 && p <= 0.88) {
-      veilOpacity = 1;
-    } else if (p > 0.88 && p < 1) {
-      veilOpacity = 1 - easeInOutSineHero((p - 0.88) / 0.12);
-    }
-    const veilVal = Number(veilOpacity.toFixed(3));
-    if (introIvoryVeil) {
-      introIvoryVeil.style.opacity = String(veilVal);
-      introIvoryVeil.style.visibility = veilVal > 0.002 ? 'visible' : 'hidden';
-    }
-
-    // 화이트 완전 덮임 시점(86%)에 인트로 오버레이 숨김
-    introDoorOverlay.style.display = p >= 0.86 ? 'none' : '';
-
-    // 0% ~ 86% Main Hero 영상 차단/정지 잠금 -> 87%부터 노출 및 재생 시작
-    const isHeroVideoUnlocked = p >= 0.87;
+  const setHeroLayerVisible = (visible) => {
     if (heroSlidesWrap) {
-      heroSlidesWrap.style.opacity = isHeroVideoUnlocked ? '1' : '0';
-      heroSlidesWrap.style.visibility = isHeroVideoUnlocked ? 'visible' : 'hidden';
+      heroSlidesWrap.style.opacity = visible ? '1' : '0';
+      heroSlidesWrap.style.visibility = visible ? 'visible' : 'hidden';
       heroSlidesWrap.style.transform = '';
     }
-
-    if (isHeroVideoUnlocked && !hasIntroEnteredHero) {
-      hasIntroEnteredHero = true;
-      activateHeroSlide(0, { forceRestart: true });
-    } else if (p < 0.85) {
-      if (hasIntroEnteredHero || activeHeroIndex !== -1) {
-        hasIntroEnteredHero = false;
-        activeHeroIndex = -1;
-      }
-      lockAllHeroVideos();
-    }
-
-    // 92% ~ 100% 히어로 타이틀 & 인디케이터 등장
-    const uiFadeT = easeOutCubicHero(clamp((p - 0.92) / 0.08, 0, 1));
     heroContents.forEach((el) => {
-      el.style.opacity = p >= 0.995 ? '' : String(Number(uiFadeT.toFixed(3)));
-      el.style.transform = p >= 0.995 ? '' : `translate3d(0, ${((1 - uiFadeT) * 14).toFixed(1)}px, 0)`;
+      el.style.opacity = visible ? '' : '0';
+      el.style.transform = '';
     });
     if (heroProgressEl) {
-      heroProgressEl.style.opacity = p >= 0.995 ? '' : String(Number(uiFadeT.toFixed(3)));
-      heroProgressEl.style.pointerEvents = p >= 0.94 ? 'auto' : 'none';
-    }
-
-    // 상단 메뉴바 양방향 연동: currentProgress < 0.92 숨김 / >= 0.92 노출
-    if (siteHeader) {
-      siteHeader.classList.toggle('is_intro_hidden', p < 0.92);
+      heroProgressEl.style.opacity = visible ? '' : '0';
+      heroProgressEl.style.pointerEvents = visible ? 'auto' : 'none';
     }
   };
 
-  const tickIntroRaf = () => {
-    const diff = introTargetP - introCurrentP;
-    if (Math.abs(diff) < 0.0004) {
-      introCurrentP = introTargetP;
-      renderIntroDoorSequence(introCurrentP);
-      introRafId = null;
-      return;
-    }
-    introCurrentP += diff * INTRO_LERP_FACTOR;
-    renderIntroDoorSequence(introCurrentP);
-    introRafId = requestAnimationFrame(tickIntroRaf);
-  };
+  const applyIntroStepImmediate = (step) => {
+    clearIntroTimers();
+    isIntroAnimating = false;
+    introStep = step;
 
-  const updateIntroDoorSequence = (immediate = false) => {
-    if (isHeroReducedMotion || !introDoorOverlay) {
+    if (!introDoorOverlay || isHeroReducedMotion) {
+      document.body.classList.remove('is_intro_locked');
       if (siteHeader) siteHeader.classList.remove('is_intro_hidden');
+      setHeroLayerVisible(true);
+      hasIntroEnteredHero = true;
       return;
     }
-    introTargetP = getHeroPhaseMetrics().introP;
-    if (immediate) {
-      introCurrentP = introTargetP;
-      renderIntroDoorSequence(introCurrentP);
-      return;
+
+    if (introHeadlampBloom) {
+      introHeadlampBloom.style.transition = 'none';
+      introHeadlampBloom.style.opacity = '0';
+      introHeadlampBloom.style.visibility = 'hidden';
+      introHeadlampBloom.style.transform = 'scale(0.4)';
     }
-    if (introRafId === null) {
-      introRafId = requestAnimationFrame(tickIntroRaf);
+    if (introIvoryVeil) {
+      introIvoryVeil.style.transition = 'none';
+      introIvoryVeil.style.opacity = '0';
+      introIvoryVeil.style.visibility = 'hidden';
+    }
+
+    if (step === INTRO_MAX_STEP) {
+      introDoorOverlay.dataset.step = '3';
+      introDoorOverlay.style.display = 'none';
+      document.body.classList.remove('is_intro_locked');
+      if (siteHeader) siteHeader.classList.remove('is_intro_hidden');
+      setHeroLayerVisible(true);
+      hasIntroEnteredHero = true;
+    } else {
+      introDoorOverlay.style.display = '';
+      introDoorOverlay.dataset.step = String(step);
+      document.body.classList.add('is_intro_locked');
+      if (siteHeader) siteHeader.classList.add('is_intro_hidden');
+      setHeroLayerVisible(false);
+      hasIntroEnteredHero = false;
+      activeHeroIndex = -1;
+      lockAllHeroVideos();
     }
   };
+
+  const goToIntroStep = (nextStep) => {
+    if (!introDoorOverlay || isHeroReducedMotion) return;
+    const targetStep = clamp(nextStep, 0, INTRO_MAX_STEP);
+    if (targetStep === introStep || isIntroAnimating) return;
+
+    clearIntroTimers();
+    const prevStep = introStep;
+    introStep = targetStep;
+    isIntroAnimating = true;
+
+    // 0 -> 1 (STEP 02): 1차 문 열림(±16%) + 헤드라이트 점등 (락 1.05s)
+    if (prevStep === 0 && targetStep === 1) {
+      introDoorOverlay.style.display = '';
+      introDoorOverlay.dataset.step = '1';
+      document.body.classList.add('is_intro_locked');
+      if (siteHeader) siteHeader.classList.add('is_intro_hidden');
+      scheduleIntro(() => {
+        isIntroAnimating = false;
+      }, 1050);
+      return;
+    }
+
+    // 1 -> 0: 역스크롤 — 헤드라이트 소등 + 문 닫힘 + 텍스트 복원 (락 1.0s)
+    if (prevStep === 1 && targetStep === 0) {
+      introDoorOverlay.style.display = '';
+      introDoorOverlay.dataset.step = '0';
+      document.body.classList.add('is_intro_locked');
+      if (siteHeader) siteHeader.classList.add('is_intro_hidden');
+      scheduleIntro(() => {
+        isIntroAnimating = false;
+      }, 1000);
+      return;
+    }
+
+    // 1 -> 2 (2nd wheel): A~F 연속 자동 재생 타임라인 (문 완전 퇴장 ±46% -> 차량 전체 짧은 유지 -> 헤드라이트 Dolly-in -> 화이트 전환 -> Main Hero 영상 자동 재생 & 스크롤 해제)
+    if (prevStep === 1 && targetStep === 2) {
+      introDoorOverlay.style.display = '';
+      introDoorOverlay.dataset.step = '2';
+      document.body.classList.add('is_intro_locked');
+      if (siteHeader) siteHeader.classList.add('is_intro_hidden');
+
+      // A~B(문 완전 열림 0.9s + 실내 조명 활성화 1.0s) + 짧은 유지 후 -> D(헤드라이트 Dolly-in) 자동 시작 (전체 전환 약 1.8s~1.9s)
+      const dollyStartMs = 1050;
+      scheduleIntro(() => {
+        introDoorOverlay.dataset.step = '3';
+
+        if (introHeadlampBloom) {
+          introHeadlampBloom.style.transition = 'none';
+          introHeadlampBloom.style.opacity = '0';
+          introHeadlampBloom.style.transform = 'scale(0.45)';
+          introHeadlampBloom.style.visibility = 'visible';
+          void introHeadlampBloom.offsetWidth;
+          introHeadlampBloom.style.transition =
+            'opacity 0.45s ease-in-out 0.25s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s';
+          introHeadlampBloom.style.opacity = '0.45';
+          introHeadlampBloom.style.transform = 'scale(2.8)';
+        }
+      }, dollyStartMs);
+
+      // E: 헤드라이트 클로즈업 정점에서 웜 아이보리 화이트 베일 전환
+      scheduleIntro(() => {
+        if (introIvoryVeil) {
+          introIvoryVeil.style.transition = 'opacity 0.28s ease-in-out';
+          introIvoryVeil.style.visibility = 'visible';
+          introIvoryVeil.style.opacity = '1';
+        }
+      }, dollyStartMs + 520);
+
+      // F: Main Hero 영상 섹션 전환, 01 GV80 영상 자동 재생 및 헤더 노출 (약 1.85s 시점)
+      scheduleIntro(() => {
+        introDoorOverlay.style.display = 'none';
+        if (introHeadlampBloom) {
+          introHeadlampBloom.style.opacity = '0';
+          introHeadlampBloom.style.visibility = 'hidden';
+        }
+        setHeroLayerVisible(true);
+        hasIntroEnteredHero = true;
+        activateHeroSlide(0, { forceRestart: true });
+
+        if (introIvoryVeil) {
+          introIvoryVeil.style.transition = 'opacity 0.35s ease-out';
+          introIvoryVeil.style.opacity = '0';
+        }
+        if (siteHeader) {
+          siteHeader.classList.remove('is_intro_hidden');
+        }
+      }, dollyStartMs + 800);
+
+      // 전환 완료: 베일 정리 및 일반 페이지 스크롤 잠금 해제
+      scheduleIntro(() => {
+        if (introIvoryVeil) {
+          introIvoryVeil.style.visibility = 'hidden';
+        }
+        document.body.classList.remove('is_intro_locked');
+        isIntroAnimating = false;
+      }, dollyStartMs + 1160);
+      return;
+    }
+
+    // 2 -> 1: 역스크롤 — 영상 최상단에서 위로 휠 -> 화이트 전환 -> 헤드라이트 줌아웃 & 1차 열림(step 1) 복귀
+    if (prevStep === 2 && targetStep === 1) {
+      window.scrollTo(0, 0);
+      document.body.classList.add('is_intro_locked');
+      if (siteHeader) siteHeader.classList.add('is_intro_hidden');
+
+      if (introIvoryVeil) {
+        introIvoryVeil.style.transition = 'opacity 0.28s ease-out';
+        introIvoryVeil.style.visibility = 'visible';
+        introIvoryVeil.style.opacity = '1';
+      }
+
+      scheduleIntro(() => {
+        setHeroLayerVisible(false);
+        hasIntroEnteredHero = false;
+        activeHeroIndex = -1;
+        lockAllHeroVideos();
+
+        introDoorOverlay.style.display = '';
+        introDoorOverlay.dataset.step = '3';
+        [introDoorScene, introDoorLeft, introDoorRight].forEach((el) => {
+          if (el) el.style.transition = 'none';
+        });
+        void introDoorOverlay.offsetWidth;
+        [introDoorScene, introDoorLeft, introDoorRight].forEach((el) => {
+          if (el) el.style.transition = '';
+        });
+        introDoorOverlay.dataset.step = '1';
+
+        if (introIvoryVeil) {
+          introIvoryVeil.style.transition = 'opacity 0.4s ease-out';
+          introIvoryVeil.style.opacity = '0';
+        }
+      }, 300);
+
+      scheduleIntro(() => {
+        if (introIvoryVeil) {
+          introIvoryVeil.style.visibility = 'hidden';
+        }
+        isIntroAnimating = false;
+      }, 1200);
+    }
+  };
+
+  // 휠 / 터치 / 키보드 기반 2회 스크롤(0 -> 1 -> 2 자동 시퀀스) 핸들러
+  const isOverlayModalActive = () =>
+    document.body.classList.contains('is_login_open') ||
+    document.getElementById('navDrawer')?.classList.contains('is-open') ||
+    document.getElementById('compareModal')?.classList.contains('is-open');
+
+  window.addEventListener(
+    'wheel',
+    (event) => {
+      if (!introDoorOverlay || isHeroReducedMotion || isOverlayModalActive()) return;
+      if (Math.abs(event.deltaY) < 8) return;
+
+      if (introStep < INTRO_MAX_STEP) {
+        event.preventDefault();
+        if (isIntroAnimating) return;
+        if (event.deltaY > 0) {
+          goToIntroStep(introStep + 1);
+        } else if (event.deltaY < 0 && introStep > 0) {
+          goToIntroStep(introStep - 1);
+        }
+      } else if (window.scrollY <= 2 && event.deltaY < 0) {
+        event.preventDefault();
+        if (isIntroAnimating) return;
+        goToIntroStep(INTRO_MAX_STEP - 1);
+      }
+    },
+    { passive: false }
+  );
+
+  let introTouchStartY = null;
+  window.addEventListener(
+    'touchstart',
+    (event) => {
+      if (introStep < INTRO_MAX_STEP || window.scrollY <= 2) {
+        introTouchStartY = event.touches[0]?.clientY ?? null;
+      } else {
+        introTouchStartY = null;
+      }
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    'touchend',
+    (event) => {
+      if (introTouchStartY === null || !introDoorOverlay || isHeroReducedMotion || isOverlayModalActive()) return;
+      const endY = event.changedTouches[0]?.clientY ?? introTouchStartY;
+      const deltaY = introTouchStartY - endY;
+      introTouchStartY = null;
+      if (Math.abs(deltaY) < 40 || isIntroAnimating) return;
+
+      if (introStep < INTRO_MAX_STEP) {
+        if (deltaY > 0) goToIntroStep(introStep + 1);
+        else if (deltaY < 0 && introStep > 0) goToIntroStep(introStep - 1);
+      } else if (window.scrollY <= 2 && deltaY < 0) {
+        goToIntroStep(INTRO_MAX_STEP - 1);
+      }
+    },
+    { passive: true }
+  );
+
+  window.addEventListener('keydown', (event) => {
+    if (!introDoorOverlay || isHeroReducedMotion || isOverlayModalActive()) return;
+    if (introStep >= INTRO_MAX_STEP) return;
+    const tag = event.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ') {
+      event.preventDefault();
+      if (!isIntroAnimating) goToIntroStep(introStep + 1);
+    } else if ((event.key === 'ArrowUp' || event.key === 'PageUp') && introStep > 0) {
+      event.preventDefault();
+      if (!isIntroAnimating) goToIntroStep(introStep - 1);
+    }
+  });
 
   const syncHeroWithScroll = () => {
     if (!heroTrack || heroSlides.length === 0) return;
-    updateIntroDoorSequence(true);
-    if (isHeroProgrammaticScroll || !isHeroInViewport()) return;
-
-    const { introP } = getHeroPhaseMetrics();
-    if (introP < 0.95) {
+    if (introStep < INTRO_MAX_STEP) {
       lastScrollHeroIndex = 0;
       return;
     }
+    if (isHeroProgrammaticScroll || !isHeroInViewport()) return;
 
     const scrollIdx = getHeroScrollIndex();
     if (scrollIdx !== lastScrollHeroIndex) {
@@ -334,8 +485,7 @@
 
     videoEl.addEventListener('timeupdate', () => {
       if (idx !== activeHeroIndex || !isHeroInViewport()) return;
-      const { introP } = getHeroPhaseMetrics();
-      if (introP < 0.9) return;
+      if (introStep < INTRO_MAX_STEP) return;
 
       const dur = videoEl.duration;
       if (!Number.isFinite(dur) || dur <= 0) return;
@@ -376,7 +526,6 @@
         heroScrollLockTimer = setTimeout(() => {
           isHeroProgrammaticScroll = false;
           lastScrollHeroIndex = getHeroScrollIndex();
-          updateIntroDoorSequence(true);
         }, 700);
       }
     });
@@ -387,13 +536,10 @@
 
   if (heroSlides.length > 0) {
     lastScrollHeroIndex = getHeroScrollIndex();
-    if (isHeroReducedMotion || getHeroPhaseMetrics().introP >= 0.87) {
-      hasIntroEnteredHero = true;
+    applyIntroStepImmediate(introStep);
+    if (introStep >= INTRO_MAX_STEP) {
       activateHeroSlide(lastScrollHeroIndex, { forceRestart: true });
-    } else {
-      lockAllHeroVideos();
     }
-    updateIntroDoorSequence(true);
   }
 
   // 1. 헤더 스크롤 상태 & 햄버거 드로어
@@ -1061,21 +1207,67 @@
     }
   });
 
-  // 2-1. Section 01: 브랜드 스토리 뷰포트 진입 자동 시퀀스 (0.0s 배경무빙 → 0.40s 메인 텍스트 → 0.70s 5카드 스태거 + 재진입 복원)
+  // 2-1. Section 01: 브랜드 스토리 뷰포트 진입 자동 시퀀스
+  // 메인 타이틀: Intl.Segmenter 한글 완성 글자 단위 Random Character Reveal + Blur to Focus (0.6s, stagger 0.8s, 총 ~1.5s)
   const brandSection = document.getElementById('brand');
   if (brandSection) {
+    const brandTitleEl = brandSection.querySelector('.brand_head_reveal .section-head__title');
+    let brandTitleChars = [];
+
+    const assignRandomCharDelays = () => {
+      if (brandTitleChars.length === 0) return;
+      const count = brandTitleChars.length;
+      const indices = Array.from({ length: count }, (_, idx) => idx);
+      for (let i = count - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      // 0.1s 기본 오프셋 + 0.8s 랜덤 스태거 분배 + 0.6s 글자 지속시간 = 총 ~1.5s 완성
+      const baseOffsetMs = 100;
+      const staggerAmountMs = 800;
+      const denom = Math.max(1, count - 1);
+      indices.forEach((charIdx, order) => {
+        const delayMs = Math.round(baseOffsetMs + (order / denom) * staggerAmountMs);
+        brandTitleChars[charIdx].style.setProperty('--char-delay', `${delayMs}ms`);
+      });
+    };
+
+    if (brandTitleEl) {
+      const rawTitle = (brandTitleEl.textContent || '').trim();
+      brandTitleEl.setAttribute('aria-label', rawTitle);
+      const segments =
+        typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+          ? Array.from(new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(rawTitle), (s) => s.segment)
+          : Array.from(rawTitle);
+
+      const frag = document.createDocumentFragment();
+      brandTitleChars = [];
+      segments.forEach((seg) => {
+        if (/^\s+$/.test(seg)) {
+          frag.appendChild(document.createTextNode(seg));
+        } else {
+          const span = document.createElement('span');
+          span.className = 'brand_title_char';
+          span.setAttribute('aria-hidden', 'true');
+          span.textContent = seg;
+          brandTitleChars.push(span);
+          frag.appendChild(span);
+        }
+      });
+      brandTitleEl.textContent = '';
+      brandTitleEl.appendChild(frag);
+      assignRandomCharDelays();
+    }
+
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion || !('IntersectionObserver' in window)) {
       brandSection.classList.add('is_head_visible', 'is_cards_visible');
     } else {
-      let brandHeadTimer = null;
       let brandCardsTimer = null;
       let isBrandSequencePlayed = false;
 
       const clearBrandSequenceTimers = () => {
-        clearTimeout(brandHeadTimer);
         clearTimeout(brandCardsTimer);
-        brandHeadTimer = null;
         brandCardsTimer = null;
       };
 
@@ -1084,9 +1276,9 @@
         isBrandSequencePlayed = true;
         clearBrandSequenceTimers();
 
-        brandHeadTimer = setTimeout(() => {
-          brandSection.classList.add('is_head_visible');
-        }, 400);
+        assignRandomCharDelays();
+        // 섹션 진입 즉시 추가 대기 없이 Random Character Reveal 자동 재생
+        brandSection.classList.add('is_head_visible');
 
         brandCardsTimer = setTimeout(() => {
           brandSection.classList.add('is_cards_visible');
@@ -1167,6 +1359,10 @@
     ownershipAccordion &&
     ownershipCards.length > 0
   ) {
+    const ownershipWatermarkFill = ownershipWatermarkWrap
+      ? ownershipWatermarkWrap.querySelector('.ownership_watermark_fill')
+      : null;
+    const ownershipSubhead = ownershipBody.querySelector('.ownership-subhead');
     const ownershipFullscreenBar = document.getElementById('ownership_fullscreen_bar');
     const isOwnershipReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -1174,162 +1370,336 @@
     const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
     if (isOwnershipReduced) {
+      ownershipHeroText.style.opacity = '1';
       if (ownershipWatermarkWrap) ownershipWatermarkWrap.style.setProperty('--fill-progress', '100%');
+      ownershipBody.style.opacity = '1';
+      ownershipBody.style.pointerEvents = 'auto';
+      ownershipHeroScene.style.opacity = '0';
       ownershipBody.classList.add('is_watermark_visible', 'is_revealed', 'is_fullscreen');
       ownershipAccordion.classList.add('is_revealed');
       if (ownershipFullscreenBar) ownershipFullscreenBar.setAttribute('aria-hidden', 'false');
     } else {
-      let isOwnershipScrollTicking = false;
-      let prevOwnershipScrollY = window.scrollY;
-      let ownershipZone = 'above'; // 'above' | 'ivory' | 'below'
-      let ownershipIvoryStage = 'idle'; // 'idle' | 'watermark' | 'cards' | 'fullscreen'
-      let ownershipStageTimer = null;
+      // 단일 양방향 Master Timeline (정방향 0.0~4.0s, 역방향 4.0~0.0s 약 3.2s)
+      const TL_DURATION = 4.0;
+      const FORWARD_SPEED = 1.0;
+      const REVERSE_SPEED = 1.25; // 4.0 / 1.25 = 3.2s
 
-      const clearOwnershipStageTimer = () => {
-        if (ownershipStageTimer !== null) {
-          clearTimeout(ownershipStageTimer);
-          ownershipStageTimer = null;
-        }
-      };
+      let tlTime = 0; // 0.0 ~ 4.0
+      let ownershipState = 'idle'; // 'idle' | 'playing' | 'complete' | 'reversing'
+      let tlRafId = null;
+      let lastFrameTs = null;
+      let ownershipArrivalCooldownUntil = 0;
+      let hasSnappedOwnershipOnEntry = false;
 
-      const setOwnershipIvoryStage = (nextStage) => {
-        if (ownershipIvoryStage === nextStage) return;
-        ownershipIvoryStage = nextStage;
+      // Master Timeline 제어 대상의 CSS transition을 해제해 rAF가 100% 정방향/역방향 대칭 제어
+      if (ownershipWatermarkWrap) ownershipWatermarkWrap.style.transition = 'none';
+      if (ownershipWatermarkFill) ownershipWatermarkFill.style.transition = 'none';
+      if (ownershipSubhead) ownershipSubhead.style.transition = 'none';
+      if (ownershipFullscreenBar) ownershipFullscreenBar.style.transition = 'none';
+      ownershipAccordion.style.transition = 'none';
+      ownershipCards.forEach((card) => {
+        card.style.transition = 'flex 0.6s cubic-bezier(0.22, 1, 0.36, 1)';
+        const bg = card.querySelector('.ownership-card__bg');
+        const content = card.querySelector('.ownership-card__content');
+        if (bg) bg.style.transition = 'none';
+        if (content) content.style.transition = 'none';
+      });
 
-        const showWatermark = nextStage !== 'idle';
-        const showCards = nextStage === 'cards' || nextStage === 'fullscreen';
-        const showFullscreen = nextStage === 'fullscreen';
+      const renderOwnershipTimeline = (tRaw) => {
+        const t = Math.min(TL_DURATION, Math.max(0, tRaw));
+        tlTime = t;
 
-        ownershipBody.classList.toggle('is_watermark_visible', showWatermark);
-        ownershipBody.classList.toggle('is_revealed', showCards);
-        ownershipAccordion.classList.toggle('is_revealed', showCards);
-        ownershipBody.classList.toggle('is_fullscreen', showFullscreen);
-
-        if (ownershipFullscreenBar) {
-          ownershipFullscreenBar.setAttribute('aria-hidden', String(!showFullscreen));
-        }
-
-        if (!showFullscreen) {
-          clearOwnershipActive();
-        }
-      };
-
-      const updateOwnershipSequence = () => {
-        isOwnershipScrollTicking = false;
-
-        const currentScrollY = window.scrollY;
-        const scrollDir = currentScrollY < prevOwnershipScrollY ? 'up' : 'down';
-        prevOwnershipScrollY = currentScrollY;
-
-        const rect = ownershipSection.getBoundingClientRect();
-        const vh = Math.max(1, window.innerHeight);
-        const scrollable = Math.max(1, ownershipSection.offsetHeight - vh);
-        const p = clamp01(-rect.top / scrollable);
-
-        // 1~3단계 (0.00 ~ 0.50): 배너 이미지 → 메인 텍스트 등장 → 함께 퇴장 + 웜 아이보리 전환
-        const textInT = easeOutCubic(clamp01((p - 0.14) / 0.12));
-        const exitT = easeInOutCubic(clamp01((p - 0.34) / 0.16));
-
-        const heroSceneOpacity = 1 - exitT;
-        ownershipHeroScene.style.opacity = heroSceneOpacity.toFixed(3);
-        ownershipHeroScene.style.pointerEvents = exitT < 0.5 ? 'auto' : 'none';
-
-        if (ownershipHeroBgImg) {
-          const bgScale = 1 + 0.04 * exitT;
-          ownershipHeroBgImg.style.transform = `scale(${bgScale.toFixed(4)})`;
-        }
+        // STEP A (0.00~1.10s): 다크 그라데이션 활성화 + 메인 텍스트 단순 Fade-in (별도 라인·마스크 효과 없음)
+        const scrimT = easeOutCubic(clamp01(t / 0.45));
+        const textFadeT = easeOutCubic(clamp01(t / 0.65));
 
         if (ownershipHeroTextScrim) {
-          const scrimOpacity = 0.22 + 0.78 * textInT;
-          ownershipHeroTextScrim.style.opacity = scrimOpacity.toFixed(3);
+          ownershipHeroTextScrim.style.opacity = (0.22 + 0.78 * scrimT).toFixed(3);
         }
 
-        const heroTextOpacity = textInT * (1 - exitT);
-        const heroTextY = 26 * (1 - textInT) - 24 * exitT;
-        ownershipHeroText.style.opacity = heroTextOpacity.toFixed(3);
-        ownershipHeroText.style.transform = `translate3d(0, ${heroTextY.toFixed(2)}px, 0)`;
-
-        // 웜 아이보리 배경 진입 & 하단 GENESIS OWNERSHIP 워터마크 필인
+        // STEP B (1.10~1.70s): White / Warm Ivory Transition
+        const exitT = easeInOutCubic(clamp01((t - 1.1) / 0.6));
+        ownershipHeroText.style.opacity = (textFadeT * (1 - exitT)).toFixed(3);
+        ownershipHeroScene.style.opacity = (1 - exitT).toFixed(3);
+        ownershipHeroScene.style.pointerEvents = exitT < 0.5 ? 'auto' : 'none';
+        if (ownershipHeroBgImg) {
+          ownershipHeroBgImg.style.transform = `scale(${(1 + 0.04 * exitT).toFixed(4)})`;
+        }
         ownershipBody.style.opacity = exitT.toFixed(3);
         ownershipBody.style.pointerEvents = exitT >= 0.5 ? 'auto' : 'none';
 
-        const fillPercent = clamp01((p - 0.48) / 0.24) * 100;
+        // STEP C (1.65~2.60s): GENESIS OWNERSHIP 워터마크 0% -> 100% Color Fill
+        const wmInT = easeOutCubic(clamp01((t - 1.5) / 0.35));
+        const wmOutT = easeOutCubic(clamp01((t - 3.05) / 0.45));
+        const wmOpacity = wmInT * (1 - wmOutT);
+        const fillPct = easeInOutCubic(clamp01((t - 1.65) / 0.95)) * 100;
+
         if (ownershipWatermarkWrap) {
-          ownershipWatermarkWrap.style.setProperty('--fill-progress', `${fillPercent.toFixed(2)}%`);
+          ownershipWatermarkWrap.style.opacity = wmOpacity.toFixed(3);
+          ownershipWatermarkWrap.style.setProperty('--fill-progress', `${fillPct.toFixed(2)}%`);
         }
 
-        // 구역 판별 ('above' | 'ivory' | 'below')
-        const nextZone = rect.bottom <= vh * 0.2 ? 'below' : p < 0.48 ? 'above' : 'ivory';
-        const prevZone = ownershipZone;
-        ownershipZone = nextZone;
+        // STEP D (2.40~3.30s): 라이트 헤더 & 4개 서비스 이미지 순차 등장 (역재생 시 4->3->2->1 역순 소멸)
+        const subInT = easeOutCubic(clamp01((t - 2.4) / 0.4));
+        const subOutT = easeOutCubic(clamp01((t - 3.0) / 0.45));
+        if (ownershipSubhead) {
+          const subOp = subInT * (1 - subOutT);
+          const subY = 22 * (1 - subInT) - 18 * subOutT;
+          ownershipSubhead.style.opacity = subOp.toFixed(3);
+          ownershipSubhead.style.transform = `translate3d(0, ${subY.toFixed(2)}px, 0)`;
+          ownershipSubhead.style.pointerEvents = subOp > 0.5 ? 'auto' : 'none';
+        }
 
-        if (nextZone === 'above') {
-          // 역순 3단계: 위쪽 이탈 시 완전 리셋 (재진입 시 1단계부터 재실행)
-          clearOwnershipStageTimer();
-          setOwnershipIvoryStage('idle');
-        } else if (nextZone === 'below') {
-          // 아래쪽 섹션으로 이탈 시 풀스크린 균등 상태(25%) 유지 대기
-          clearOwnershipStageTimer();
-          clearOwnershipActive();
-          setOwnershipIvoryStage('fullscreen');
-        } else if (prevZone === 'below') {
-          // 역순 1단계: 아래 섹션에서 위로 재진입 → 풀스크린 균등 4분할로 먼저 노출
-          clearOwnershipStageTimer();
-          clearOwnershipActive();
-          setOwnershipIvoryStage('fullscreen');
+        const accOpacity = easeOutCubic(clamp01((t - 2.4) / 0.35));
 
-          // 역순 2단계: 0.6s 호흡 후 풀스크린 → 중앙 4개 카드 & 다크 차콜 헤더로 수축 복원
-          ownershipStageTimer = setTimeout(() => {
-            ownershipStageTimer = null;
-            if (ownershipZone === 'ivory' && ownershipIvoryStage === 'fullscreen') {
-              setOwnershipIvoryStage('cards');
-            }
-          }, 600);
-        } else if (p < 0.72) {
-          // 정방향 1단계(워터마크 페이드인) 또는 역순 3단계 진입(카드 퇴장 후 워터마크 노출)
-          clearOwnershipStageTimer();
-          setOwnershipIvoryStage('watermark');
-        } else {
-          // p >= 0.72 구간
-          if (ownershipIvoryStage === 'idle' || ownershipIvoryStage === 'watermark') {
-            // 정방향 2단계: 중앙 4개 카드 & 다크 차콜 라이트 헤더 등장
-            clearOwnershipStageTimer();
-            setOwnershipIvoryStage('cards');
+        // STEP E (3.00~4.00s): 서비스 이미지 풀스크린 확대 + 상단 다크 오버레이 헤더 바
+        const fsT = easeInOutCubic(clamp01((t - 3.0) / 1.0));
+        const insetTop = 11 * (1 - fsT);
+        const insetBot = 7 * (1 - fsT);
+        const radiusPx = 8 * (1 - fsT);
+        const accYVh = 6.2 * (1 - fsT);
+        const accScale = 0.77 + 0.23 * fsT;
 
-            // 정방향 3단계: 0.6s 호흡 후 GPU clip-path 100vw x 100vh 풀스크린 확대 + 상단 다크 오버레이 헤더 바 전환
-            ownershipStageTimer = setTimeout(() => {
-              ownershipStageTimer = null;
-              if (ownershipZone === 'ivory' && ownershipIvoryStage === 'cards') {
-                setOwnershipIvoryStage('fullscreen');
-              }
-            }, 600);
-          } else if (scrollDir === 'up' && p < 0.8 && ownershipIvoryStage === 'fullscreen') {
-            // 역방향으로 빠르게 올라오는 경우 즉시 중앙 카드 수축 복원
-            clearOwnershipStageTimer();
-            setOwnershipIvoryStage('cards');
+        ownershipAccordion.style.opacity = accOpacity.toFixed(3);
+        ownershipAccordion.style.clipPath = `inset(${insetTop.toFixed(2)}% 0% ${insetBot.toFixed(2)}% 0% round ${radiusPx.toFixed(2)}px)`;
+        ownershipAccordion.style.transform = `translate3d(0, ${accYVh.toFixed(2)}vh, 0) scale(${accScale.toFixed(4)})`;
+        ownershipAccordion.style.pointerEvents = t >= TL_DURATION - 0.02 ? 'auto' : 'none';
+
+        ownershipCards.forEach((card, idx) => {
+          const cardStart = 2.42 + idx * 0.1;
+          const cardT = easeOutCubic(clamp01((t - cardStart) / 0.52));
+          card.style.clipPath = `inset(${((1 - cardT) * 100).toFixed(2)}% 0 0 0)`;
+
+          const bg = card.querySelector('.ownership-card__bg');
+          if (bg) {
+            const bgScale = 1.16 - 0.14 * cardT;
+            bg.style.transform = `scale(${bgScale.toFixed(4)})`;
           }
-        }
 
-        const parallaxNorm = ownershipIvoryStage === 'cards' ? clamp01((p - 0.72) / 0.28) * 2 - 1 : 0;
-        ownershipCards.forEach((card) => {
-          const parallaxEl = card.querySelector('.ownership_card_parallax');
-          if (!parallaxEl) return;
-          const speed = Number(card.dataset.parallaxSpeed || 14);
-          const offsetY = parallaxNorm * speed;
-          parallaxEl.style.transform = `translate3d(0, ${offsetY.toFixed(2)}px, 0)`;
+          const content = card.querySelector('.ownership-card__content');
+          if (content) {
+            const cT = easeOutCubic(clamp01((t - (cardStart + 0.12)) / 0.4));
+            content.style.opacity = cT.toFixed(3);
+            content.style.transform = `translate3d(0, ${(16 * (1 - cT)).toFixed(2)}px, 0)`;
+          }
         });
+
+        const barT = easeOutCubic(clamp01((t - 3.2) / 0.65));
+        if (ownershipFullscreenBar) {
+          ownershipFullscreenBar.style.opacity = barT.toFixed(3);
+          ownershipFullscreenBar.style.transform = `translate3d(0, ${(-16 * (1 - barT)).toFixed(2)}px, 0)`;
+          ownershipFullscreenBar.style.pointerEvents = barT > 0.8 ? 'auto' : 'none';
+          ownershipFullscreenBar.setAttribute('aria-hidden', String(barT <= 0.5));
+        }
+
+        ownershipBody.classList.toggle('is_fullscreen', t >= TL_DURATION - 0.02);
+        ownershipBody.classList.toggle('is_revealed', t >= 2.4);
+        ownershipAccordion.classList.toggle('is_revealed', t >= 2.4);
       };
 
-      const handleOwnershipSequenceScroll = () => {
-        if (!isOwnershipScrollTicking) {
-          isOwnershipScrollTicking = true;
-          window.requestAnimationFrame(updateOwnershipSequence);
+      const stopTimelineLoop = () => {
+        if (tlRafId !== null) {
+          cancelAnimationFrame(tlRafId);
+          tlRafId = null;
+        }
+        lastFrameTs = null;
+      };
+
+      const snapToOwnershipTop = () => {
+        const top = ownershipSection.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top, behavior: 'auto' });
+      };
+
+      const playOwnershipForward = () => {
+        if (ownershipState !== 'idle') return;
+        stopTimelineLoop();
+        clearOwnershipActive();
+        snapToOwnershipTop();
+        ownershipState = 'playing';
+        document.body.classList.add('is_ownership_locked');
+
+        const stepForward = (now) => {
+          if (lastFrameTs === null) lastFrameTs = now;
+          const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+          lastFrameTs = now;
+
+          const nextT = Math.min(TL_DURATION, tlTime + dt * FORWARD_SPEED);
+          renderOwnershipTimeline(nextT);
+
+          if (nextT < TL_DURATION) {
+            tlRafId = requestAnimationFrame(stepForward);
+          } else {
+            stopTimelineLoop();
+            ownershipState = 'complete';
+            ownershipCards.forEach((card) => {
+              const bg = card.querySelector('.ownership-card__bg');
+              if (bg) {
+                bg.style.transition = '';
+                bg.style.transform = '';
+              }
+            });
+            document.body.classList.remove('is_ownership_locked');
+          }
+        };
+        tlRafId = requestAnimationFrame(stepForward);
+      };
+
+      const playOwnershipReverse = () => {
+        if (ownershipState !== 'complete') return;
+        stopTimelineLoop();
+        clearOwnershipActive();
+        ownershipCards.forEach((card) => {
+          const bg = card.querySelector('.ownership-card__bg');
+          if (bg) bg.style.transition = 'none';
+        });
+        snapToOwnershipTop();
+        ownershipState = 'reversing';
+        document.body.classList.add('is_ownership_locked');
+
+        const stepReverse = (now) => {
+          if (lastFrameTs === null) lastFrameTs = now;
+          const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+          lastFrameTs = now;
+
+          const nextT = Math.max(0, tlTime - dt * REVERSE_SPEED);
+          renderOwnershipTimeline(nextT);
+
+          if (nextT > 0) {
+            tlRafId = requestAnimationFrame(stepReverse);
+          } else {
+            stopTimelineLoop();
+            ownershipState = 'idle';
+            ownershipArrivalCooldownUntil = performance.now() + 260;
+            document.body.classList.remove('is_ownership_locked');
+          }
+        };
+        tlRafId = requestAnimationFrame(stepReverse);
+      };
+
+      const isOwnershipDesktopActive = () => window.innerWidth > 1023;
+      const isOwnershipInControlBand = () => {
+        const rect = ownershipSection.getBoundingClientRect();
+        return rect.top <= 80 && rect.top >= -80;
+      };
+
+      // 초기 위치 동기화 (이미 #ownership 아래에서 로드된 경우 complete 상태로 초기화)
+      const initOwnershipState = () => {
+        const rect = ownershipSection.getBoundingClientRect();
+        if (rect.bottom < 0) {
+          ownershipState = 'complete';
+          renderOwnershipTimeline(TL_DURATION);
+        } else {
+          ownershipState = 'idle';
+          renderOwnershipTimeline(0);
         }
       };
+      initOwnershipState();
 
-      window.addEventListener('scroll', handleOwnershipSequenceScroll, { passive: true });
-      window.addEventListener('resize', handleOwnershipSequenceScroll, { passive: true });
-      updateOwnershipSequence();
+      // 다른 섹션으로 완전히 이탈했다가 다시 돌아올 때 항상 동일하게 재작동하도록 상태 자동 동기화
+      // - 위쪽 섹션(#hero/#brand/#vehicle 등)으로 이탈 시: idle(t=0)로 완전 초기화 -> 재진입 시 정방향 전체 자동 재생
+      // - 아래쪽 섹션(#service/#membership/#support 등)으로 이탈 시: complete(t=4.0)로 동기화 -> 위로 재진입 시 역방향 전체 자동 역재생
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!isOwnershipDesktopActive()) return;
+          if (ownershipState === 'playing' || ownershipState === 'reversing') return;
+          const rect = ownershipSection.getBoundingClientRect();
+          const vh = Math.max(1, window.innerHeight);
+
+          if (rect.top >= vh * 0.92) {
+            hasSnappedOwnershipOnEntry = false;
+            if (ownershipState !== 'idle' || tlTime > 0) {
+              clearOwnershipActive();
+              ownershipCards.forEach((card) => {
+                const bg = card.querySelector('.ownership-card__bg');
+                if (bg) bg.style.transition = 'none';
+              });
+              ownershipState = 'idle';
+              renderOwnershipTimeline(0);
+            }
+            return;
+          }
+
+          if (rect.bottom <= vh * 0.08) {
+            hasSnappedOwnershipOnEntry = false;
+            if (ownershipState !== 'complete' || tlTime < TL_DURATION) {
+              clearOwnershipActive();
+              ownershipState = 'complete';
+              renderOwnershipTimeline(TL_DURATION);
+              ownershipCards.forEach((card) => {
+                const bg = card.querySelector('.ownership-card__bg');
+                if (bg) {
+                  bg.style.transition = '';
+                  bg.style.transform = '';
+                }
+              });
+            }
+            return;
+          }
+
+          if (Math.abs(rect.top) <= 60) {
+            if (!hasSnappedOwnershipOnEntry) {
+              hasSnappedOwnershipOnEntry = true;
+              ownershipArrivalCooldownUntil = performance.now() + 260;
+            }
+          } else if (Math.abs(rect.top) > 140) {
+            hasSnappedOwnershipOnEntry = false;
+          }
+        },
+        { passive: true }
+      );
+
+      // 양방향 마우스 휠 트리거 (재생 중 모든 중복 입력 차단)
+      window.addEventListener(
+        'wheel',
+        (event) => {
+          if (!isOwnershipDesktopActive() || isOverlayModalActive()) return;
+          if (Math.abs(event.deltaY) < 8) return;
+
+          if (ownershipState === 'playing' || ownershipState === 'reversing') {
+            event.preventDefault();
+            return;
+          }
+
+          if (!isOwnershipInControlBand()) return;
+
+          if (event.deltaY > 0 && ownershipState === 'idle') {
+            event.preventDefault();
+            if (performance.now() < ownershipArrivalCooldownUntil) {
+              snapToOwnershipTop();
+              return;
+            }
+            playOwnershipForward();
+          } else if (event.deltaY < 0 && ownershipState === 'complete') {
+            event.preventDefault();
+            playOwnershipReverse();
+          }
+        },
+        { passive: false }
+      );
+
+      // 키보드(ArrowDown/PageDown/ArrowUp/PageUp) 지원
+      window.addEventListener('keydown', (event) => {
+        if (!isOwnershipDesktopActive() || isOverlayModalActive()) return;
+        const tag = event.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (ownershipState === 'playing' || ownershipState === 'reversing') {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(event.key)) {
+            event.preventDefault();
+          }
+          return;
+        }
+        if (!isOwnershipInControlBand()) return;
+
+        if ((event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ') && ownershipState === 'idle') {
+          event.preventDefault();
+          playOwnershipForward();
+        } else if ((event.key === 'ArrowUp' || event.key === 'PageUp') && ownershipState === 'complete') {
+          event.preventDefault();
+          playOwnershipReverse();
+        }
+      });
     }
   }
 
@@ -1963,30 +2333,8 @@
   initBrandParticles();
 
   // ------------------------------------------------------------------
-  // 9. 전 섹션 스티키 머무름(Sticky Dwell) 뷰포트 초과 높이 자동 보정
+  // 9. 스티키 머무름 보정 비활성화 (#hero, #ownership, #news_journal 외 화면 고정 해제)
   // ------------------------------------------------------------------
-  const initStickyDwellOffsets = () => {
-    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isReducedMotion) return;
-
-    const stickyViewports = document.querySelectorAll(
-      '.service_sticky_viewport, .support_sticky_viewport'
-    );
-    if (stickyViewports.length === 0) return;
-
-    const updateDwellTopOffsets = () => {
-      const vh = window.innerHeight;
-      stickyViewports.forEach((vp) => {
-        const stickyTop = Math.min(0, vh - vp.offsetHeight);
-        vp.style.top = `${stickyTop}px`;
-      });
-    };
-
-    updateDwellTopOffsets();
-    window.addEventListener('resize', updateDwellTopOffsets, { passive: true });
-  };
-
-  initStickyDwellOffsets();
 
   // ------------------------------------------------------------------
   // 10. GENESIS Customer Support (#service) 대각선 스태거 진입 리빌
@@ -2059,7 +2407,7 @@
   initFooterLogoBackToTop();
 
   // ------------------------------------------------------------------
-  // 12. GENESIS News & Journal (#news_journal) 하단 워터마크 스크롤 좌->우 컬러 채움
+  // 12. GENESIS News & Journal (#news_journal) 하단 워터마크 1회 스크롤 진입 시 0%->100% 천천히 완충
   // ------------------------------------------------------------------
   const initNewsJournalWatermark = () => {
     const newsSection = document.getElementById('news_journal');
@@ -2072,26 +2420,59 @@
       return;
     }
 
-    let rafId = null;
+    let scrollRafId = null;
+    let fillRafId = null;
+    let hasTriggeredFill = false;
+
+    const cancelFillAnim = () => {
+      if (fillRafId !== null) {
+        window.cancelAnimationFrame(fillRafId);
+        fillRafId = null;
+      }
+    };
+
+    const startSlowWatermarkFill = () => {
+      cancelFillAnim();
+      const durationMs = 1800;
+      const startTime = performance.now();
+      const stepFill = (now) => {
+        const rawT = clamp((now - startTime) / durationMs, 0, 1);
+        const eased = 1 - Math.pow(1 - rawT, 3);
+        newsWatermark.style.setProperty('--news-fill-progress', `${(eased * 100).toFixed(2)}%`);
+        if (rawT < 1) {
+          fillRafId = window.requestAnimationFrame(stepFill);
+        } else {
+          fillRafId = null;
+        }
+      };
+      fillRafId = window.requestAnimationFrame(stepFill);
+    };
 
     const updateNewsFill = () => {
-      rafId = null;
+      scrollRafId = null;
       const rect = newsSection.getBoundingClientRect();
       const vh = Math.max(1, window.innerHeight);
-      const dwellSpan = Math.max(1, newsSection.offsetHeight - vh);
-      // 섹션 진입(vh * 0.55)부터 스티키 머무름 후반부(-dwellSpan * 0.85)까지 0% -> 100% 순차 채움
-      const startY = vh * 0.55;
-      const endY = -dwellSpan * 0.85;
-      const rawProgress = (startY - rect.top) / Math.max(1, startY - endY);
-      const progress = clamp(rawProgress, 0, 1);
-      newsWatermark.style.setProperty('--news-fill-progress', `${(progress * 100).toFixed(2)}%`);
+
+      if (rect.top <= vh * 0.35 && rect.bottom > vh * 0.15) {
+        if (!hasTriggeredFill) {
+          hasTriggeredFill = true;
+          startSlowWatermarkFill();
+        }
+      } else if (rect.top > vh * 0.9 || rect.bottom < vh * 0.05) {
+        if (hasTriggeredFill) {
+          hasTriggeredFill = false;
+          cancelFillAnim();
+          newsWatermark.style.setProperty('--news-fill-progress', '0%');
+        }
+      }
     };
 
     const scheduleNewsFill = () => {
-      if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(updateNewsFill);
+      if (scrollRafId !== null) return;
+      scrollRafId = window.requestAnimationFrame(updateNewsFill);
     };
 
+    newsWatermark.style.setProperty('--news-fill-progress', '0%');
     updateNewsFill();
     window.addEventListener('scroll', scheduleNewsFill, { passive: true });
     window.addEventListener('resize', scheduleNewsFill, { passive: true });
