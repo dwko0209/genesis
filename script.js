@@ -1774,10 +1774,84 @@
     }
   };
 
+  const membershipSection = document.getElementById('membership');
+  const membershipTabsWrap = document.querySelector('#membership .membership-tabs');
+  const membershipTabsArr = Array.from(membershipTabs);
+  const MEMBERSHIP_AUTO_MS = 4500;
+  let membershipAutoTimer = null;
+  let isMembershipInView = false;
+  let isMembershipHovered = false;
+  const isMembershipReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const stopMembershipAuto = () => {
+    if (membershipAutoTimer !== null) {
+      clearInterval(membershipAutoTimer);
+      membershipAutoTimer = null;
+    }
+  };
+
+  const advanceMembershipTab = () => {
+    if (membershipTabsArr.length === 0) return;
+    const curIdx = membershipTabsArr.findIndex((btn) => btn.dataset.tab === currentMembershipId);
+    const nextIdx = (curIdx + 1) % membershipTabsArr.length;
+    activateMembershipTab(membershipTabsArr[nextIdx]);
+  };
+
+  const startMembershipAuto = () => {
+    if (isMembershipReduced || !isMembershipInView || isMembershipHovered || membershipTabsArr.length < 2) return;
+    stopMembershipAuto();
+    membershipAutoTimer = setInterval(advanceMembershipTab, MEMBERSHIP_AUTO_MS);
+  };
+
   membershipTabs.forEach((btn) => {
-    btn.addEventListener('mouseenter', () => activateMembershipTab(btn));
-    btn.addEventListener('click', () => activateMembershipTab(btn));
+    btn.addEventListener('mouseenter', () => {
+      isMembershipHovered = true;
+      stopMembershipAuto();
+      activateMembershipTab(btn);
+    });
+    btn.addEventListener('click', () => {
+      activateMembershipTab(btn);
+      startMembershipAuto();
+    });
+    btn.addEventListener('focus', () => {
+      isMembershipHovered = true;
+      stopMembershipAuto();
+      activateMembershipTab(btn);
+    });
   });
+
+  if (membershipTabsWrap) {
+    membershipTabsWrap.addEventListener('mouseleave', () => {
+      isMembershipHovered = false;
+      startMembershipAuto();
+    });
+    membershipTabsWrap.addEventListener('focusout', (e) => {
+      if (!membershipTabsWrap.contains(e.relatedTarget)) {
+        isMembershipHovered = false;
+        startMembershipAuto();
+      }
+    });
+  }
+
+  if (membershipSection && 'IntersectionObserver' in window) {
+    const membershipObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          isMembershipInView = entry.isIntersecting;
+          if (isMembershipInView) {
+            startMembershipAuto();
+          } else {
+            stopMembershipAuto();
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+    membershipObserver.observe(membershipSection);
+  } else {
+    isMembershipInView = true;
+    startMembershipAuto();
+  }
 
   // 5. Section 04 고객 서비스 카드 클릭 시 문의 유형 자동 선택
   const typePills = document.querySelectorAll('#inquiryTypePills .type-pill');
