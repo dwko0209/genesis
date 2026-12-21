@@ -2337,11 +2337,16 @@
   // ------------------------------------------------------------------
 
   // ------------------------------------------------------------------
-  // 10. GENESIS Customer Support (#service) 대각선 스태거 진입 리빌
+  // 10. GENESIS Customer Support (#service) Diagonal Wave + Mask Reveal 양방향 타임라인
+  //     (Card Duration 0.65s, Diagonal Stagger 0.12s, Y 24->0px, Image Scale 1.05->1.0, 총 ~1.2s)
   // ------------------------------------------------------------------
   const initServiceDiagonalReveal = () => {
     const serviceSection = document.getElementById('service');
     if (!serviceSection) return;
+
+    const serviceHead = serviceSection.querySelector('.service_head_reveal');
+    const serviceCards = Array.from(serviceSection.querySelectorAll('.service-card'));
+    if (serviceCards.length === 0) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion || !('IntersectionObserver' in window)) {
@@ -2349,27 +2354,192 @@
       return;
     }
 
-    let revealDoneTimer = null;
+    // 3열 x 2행 대각선 웨이브 그룹 (0: 차량 관련 문의 / 1: 정비 서비스·멤버십 문의 / 2: 거점 찾기·MY GENESIS / 3: 블루링크)
+    const diagonalWaveIndex = [0, 1, 2, 1, 2, 3];
+    const CARD_DURATION = 0.65;
+    const DIAGONAL_STAGGER = 0.12;
+    const CARD_BASE_START = 0.15;
+    const TL_TOTAL = 1.2; // 0.15 + 3*0.12 + 0.65 = 1.16s (~1.2s)
+    const easePower3Out = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 
-    const serviceObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.16) {
-            serviceSection.classList.add('is_revealed');
-            clearTimeout(revealDoneTimer);
-            revealDoneTimer = setTimeout(() => {
-              serviceSection.classList.add('is_reveal_done');
-            }, 950);
-          } else if (!entry.isIntersecting) {
-            clearTimeout(revealDoneTimer);
-            serviceSection.classList.remove('is_revealed', 'is_reveal_done');
-          }
-        });
-      },
-      { threshold: [0, 0.16] }
-    );
+    const cardParts = serviceCards.map((card, idx) => ({
+      card,
+      bg: card.querySelector('.service-card__bg'),
+      top: card.querySelector('.service-card__top'),
+      bottom: card.querySelector('.service-card__bottom'),
+      start: CARD_BASE_START + (diagonalWaveIndex[idx] ?? idx) * DIAGONAL_STAGGER,
+    }));
 
-    serviceObserver.observe(serviceSection);
+    let tlTime = 0;
+    let serviceState = 'idle'; // 'idle' | 'playing' | 'complete' | 'reversing'
+    let rafId = null;
+    let lastTs = null;
+
+    const clearInlineForHover = () => {
+      if (serviceHead) {
+        serviceHead.style.transition = '';
+        serviceHead.style.opacity = '';
+        serviceHead.style.transform = '';
+      }
+      cardParts.forEach(({ card, bg, top, bottom }) => {
+        card.style.transition = '';
+        card.style.opacity = '';
+        card.style.transform = '';
+        if (bg) {
+          bg.style.transition = '';
+          bg.style.clipPath = '';
+          bg.style.transform = '';
+        }
+        if (top) top.style.opacity = '';
+        if (bottom) bottom.style.opacity = '';
+      });
+    };
+
+    const disableTransitionsForTimeline = () => {
+      if (serviceHead) serviceHead.style.transition = 'none';
+      cardParts.forEach(({ card, bg }) => {
+        card.style.transition = 'none';
+        if (bg) bg.style.transition = 'none';
+      });
+    };
+
+    const renderServiceTimeline = (tRaw) => {
+      const t = clamp(tRaw, 0, TL_TOTAL);
+      tlTime = t;
+
+      // 상단 헤더 먼저 부드럽게 등장 (0.00 ~ 0.45s)
+      if (serviceHead) {
+        const headT = easePower3Out(t / 0.45);
+        serviceHead.style.opacity = headT.toFixed(3);
+        serviceHead.style.transform = `translate3d(0, ${(18 * (1 - headT)).toFixed(2)}px, 0)`;
+      }
+
+      // 6개 카드 대각선 웨이브 + Mask Reveal(하->상) + Image Scale(1.05->1.0) + 내부 텍스트 Fade-in
+      cardParts.forEach(({ card, bg, top, bottom, start }) => {
+        const cardT = easePower3Out((t - start) / CARD_DURATION);
+        card.style.opacity = cardT.toFixed(3);
+        card.style.transform = `translate3d(0, ${(24 * (1 - cardT)).toFixed(2)}px, 0)`;
+
+        if (bg) {
+          const insetTop = (1 - cardT) * 100;
+          const imgScale = 1.05 - 0.05 * cardT;
+          bg.style.clipPath = `inset(${insetTop.toFixed(2)}% 0% 0% 0%)`;
+          bg.style.transform = `scale(${imgScale.toFixed(4)})`;
+        }
+
+        const textT = easePower3Out((t - (start + 0.14)) / 0.45);
+        if (top) top.style.opacity = textT.toFixed(3);
+        if (bottom) bottom.style.opacity = textT.toFixed(3);
+      });
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastTs = null;
+    };
+
+    const playServiceForward = () => {
+      if (serviceState === 'playing' || serviceState === 'complete') return;
+      stopLoop();
+      serviceState = 'playing';
+      serviceSection.classList.remove('is_reveal_done');
+      disableTransitionsForTimeline();
+
+      const stepForward = (now) => {
+        if (lastTs === null) lastTs = now;
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        const nextT = Math.min(TL_TOTAL, tlTime + dt);
+        renderServiceTimeline(nextT);
+
+        if (nextT < TL_TOTAL) {
+          rafId = requestAnimationFrame(stepForward);
+        } else {
+          stopLoop();
+          serviceState = 'complete';
+          serviceSection.classList.add('is_revealed', 'is_reveal_done');
+          clearInlineForHover();
+        }
+      };
+      rafId = requestAnimationFrame(stepForward);
+    };
+
+    const playServiceReverse = () => {
+      if (serviceState === 'reversing' || serviceState === 'idle') return;
+      stopLoop();
+      serviceState = 'reversing';
+      serviceSection.classList.remove('is_reveal_done', 'is_revealed');
+      disableTransitionsForTimeline();
+
+      const stepReverse = (now) => {
+        if (lastTs === null) lastTs = now;
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        const nextT = Math.max(0, tlTime - dt * 1.15);
+        renderServiceTimeline(nextT);
+
+        if (nextT > 0) {
+          rafId = requestAnimationFrame(stepReverse);
+        } else {
+          stopLoop();
+          serviceState = 'idle';
+        }
+      };
+      rafId = requestAnimationFrame(stepReverse);
+    };
+
+    // 초기 숨김 상태 세팅 (이미 뷰포트 안에 있으면 즉시 정방향 재생)
+    disableTransitionsForTimeline();
+    renderServiceTimeline(0);
+
+    let scrollTicking = false;
+    const syncServiceWithViewport = () => {
+      scrollTicking = false;
+      const rect = serviceSection.getBoundingClientRect();
+      const vh = Math.max(1, window.innerHeight);
+
+      // 정방향 진입 구역 (상단이 뷰포트 72% 이하로 진입): 좌상단 -> 우하단 대각선 웨이브 정재생
+      if (rect.top <= vh * 0.72 && rect.bottom >= vh * 0.2) {
+        if (serviceState === 'idle' || serviceState === 'reversing') {
+          playServiceForward();
+        }
+        return;
+      }
+
+      // 위쪽 이전 섹션으로 되돌아갈 때 (상단이 뷰포트 82% 아래로 밀려남): 우하단 -> 좌상단 대각선 역재생
+      if (rect.top > vh * 0.82) {
+        if (serviceState === 'complete' || serviceState === 'playing') {
+          playServiceReverse();
+        }
+        return;
+      }
+
+      // 아래쪽 섹션(#membership 등)으로 완전히 벗어난 경우 다음 재진입을 위해 조용히 초기화
+      if (rect.bottom < vh * 0.05) {
+        if (serviceState !== 'idle' || tlTime > 0) {
+          stopLoop();
+          serviceState = 'idle';
+          serviceSection.classList.remove('is_revealed', 'is_reveal_done');
+          disableTransitionsForTimeline();
+          renderServiceTimeline(0);
+        }
+      }
+    };
+
+    const onServiceScroll = () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(syncServiceWithViewport);
+    };
+
+    syncServiceWithViewport();
+    window.addEventListener('scroll', onServiceScroll, { passive: true });
+    window.addEventListener('resize', onServiceScroll, { passive: true });
   };
 
   initServiceDiagonalReveal();

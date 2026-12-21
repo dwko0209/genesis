@@ -2526,10 +2526,8 @@ body.is_ownership_locked {
   background-color: var(--bg-dark-card);
   border: 1px solid rgba(255, 255, 255, 0.08);
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
-  transition:
-    opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--service-delay, 0ms),
-    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--service-delay, 0ms);
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.32s ease 0ms, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0ms;
   will-change: opacity, transform;
 }
 
@@ -2555,7 +2553,15 @@ body.is_ownership_locked {
 .service-card__bg {
   position: absolute;
   inset: 0;
+  clip-path: inset(100% 0% 0% 0%);
+  transform: scale(1.05);
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: clip-path, transform;
+}
+
+.section--service.is_revealed .service-card__bg {
+  clip-path: inset(0% 0% 0% 0%);
+  transform: scale(1);
 }
 
 .service-card__bg--1 { background: url('./assets/images/sec04_service_card01_inquiry.png') center / cover no-repeat; }
