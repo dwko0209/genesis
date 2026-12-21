@@ -1029,7 +1029,7 @@ body.is_ownership_locked {
   color: #ffffff;
   letter-spacing: -1.5px;
   line-height: 1;
-  margin-bottom: clamp(10px, 0.94vw, 18px);
+  margin-bottom: clamp(14px, 1vw, 20px);
 }
 
 .vehicle__head .section-head__desc {
@@ -1261,13 +1261,14 @@ body.is_ownership_locked {
 .brand_sticky_viewport {
   position: relative;
   top: auto;
-  height: 100vh;
+  height: auto;
+  min-height: clamp(960px, 99.01vw, 1901px);
   width: 100%;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 64px 0 20px;
+  justify-content: flex-start;
+  padding: clamp(160px, 18.39vw, 353px) 0 clamp(180px, 27.03vw, 519px);
   background-color: #0b0b0c;
 }
 
@@ -1465,7 +1466,7 @@ body.is_ownership_locked {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: clamp(32px, 6.2vh, 68px);
+  margin-bottom: clamp(80px, 8.65vw, 166px);
 }
 
 .brand__inner .section-head__eyebrow {
@@ -1517,12 +1518,12 @@ body.is_ownership_locked {
 }
 
 .brand-bento {
-  max-width: 1340px;
+  max-width: 1407px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 679.68fr 337.45fr 337.45fr;
   grid-template-rows: auto auto;
-  gap: 24px;
+  gap: 26px;
 }
 
 .story-card {
@@ -1851,7 +1852,7 @@ body.is_ownership_locked {
   color: #ffffff;
   letter-spacing: -1.5px;
   line-height: 1;
-  margin-bottom: clamp(10px, 0.94vw, 18px);
+  margin-bottom: clamp(14px, 1vw, 20px);
   white-space: nowrap;
 }
 
@@ -2423,11 +2424,11 @@ body.is_ownership_locked {
 .service_sticky_viewport {
   position: relative;
   top: auto;
-  min-height: 100vh;
+  min-height: clamp(960px, 99.01vw, 1901px);
   width: 100%;
   display: flex;
-  align-items: center;
-  padding: clamp(72px, 6.4vh, 84px) 0 clamp(40px, 4vh, 56px);
+  align-items: flex-start;
+  padding: clamp(160px, 18.8vw, 361px) 0 clamp(180px, 25.52vw, 490px);
   background: linear-gradient(0deg, #0b0b0c 27.36%, rgb(46, 46, 48) 115.93%);
 }
 
@@ -2461,7 +2462,7 @@ body.is_ownership_locked {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: clamp(32px, 4.4vh, 52px);
+  margin-bottom: clamp(96px, 10.94vw, 210px);
 }
 
 .section--service .section-head__eyebrow {
@@ -2750,9 +2751,10 @@ body.is_ownership_locked {
 .membership_sticky_viewport {
   position: relative;
   top: auto;
-  height: 100vh;
+  height: auto;
+  min-height: clamp(960px, 99.01vw, 1901px);
   width: 100%;
-  padding: clamp(112px, 11.5vh, 132px) 0 clamp(44px, 4.5vh, 58px);
+  padding: clamp(160px, 18.8vw, 361px) 0 clamp(160px, 22vw, 420px);
   background:
     linear-gradient(-37deg, rgba(11, 11, 12, 0.2) 59%, rgba(114, 114, 114, 0.14) 85%),
     #0b0b0c;
@@ -2764,10 +2766,10 @@ body.is_ownership_locked {
 .membership-photo-wrap {
   position: absolute;
   right: 0;
-  top: 13%;
-  bottom: 23%;
-  width: 57vw;
-  height: auto;
+  top: clamp(240px, 24.5vw, 470px);
+  bottom: auto;
+  width: 58vw;
+  height: clamp(420px, 34.4vw, 660px);
   z-index: 1;
   isolation: isolate;
   overflow: hidden;
@@ -2869,11 +2871,10 @@ body.is_ownership_locked {
   position: relative;
   max-width: var(--content-max);
   z-index: 5;
-  min-height: 100%;
-  height: 100%;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 #membership .section-head {
@@ -2898,7 +2899,7 @@ body.is_ownership_locked {
   color: #ffffff;
   letter-spacing: -1.5px;
   line-height: 1;
-  margin-bottom: clamp(10px, 0.94vw, 18px);
+  margin-bottom: clamp(14px, 1vw, 20px);
 }
 
 #membership .section-head__desc {
@@ -2912,9 +2913,9 @@ body.is_ownership_locked {
 }
 
 .membership-bottom-info {
-  margin-top: auto;
-  padding-top: clamp(72px, 10vh, 140px);
-  margin-bottom: 24px;
+  margin-top: 0;
+  padding-top: clamp(280px, 34.4vw, 660px);
+  margin-bottom: 36px;
 }
 
 .membership-cta {
@@ -2950,7 +2951,7 @@ body.is_ownership_locked {
 .membership-divider {
   height: 1px;
   background: rgba(119, 118, 111, 0.4);
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
 .membership-tabs {
@@ -3112,6 +3113,7 @@ body.is_ownership_locked {
 
 .news_journal_title {
   color: #141414;
+  margin-bottom: clamp(14px, 1vw, 20px);
 }
 
 .news_journal_desc {
@@ -3199,8 +3201,8 @@ body.is_ownership_locked {
 .news_marquee_set {
   display: flex;
   align-items: stretch;
-  gap: 26px;
-  padding-right: 26px;
+  gap: 32px;
+  padding-right: 32px;
 }
 
 .news_card {
@@ -3367,9 +3369,9 @@ body.is_ownership_locked {
 .support_sticky_viewport {
   position: relative;
   top: auto;
-  min-height: 100vh;
+  min-height: auto;
   width: 100%;
-  padding: clamp(88px, 8.6vh, 102px) 0 clamp(44px, 4.5vh, 64px);
+  padding: clamp(120px, 9.4vw, 180px) 0 clamp(120px, 9.4vw, 180px);
   background: #f6f4f0;
   overflow: hidden;
   display: flex;
@@ -3387,7 +3389,7 @@ body.is_ownership_locked {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  gap: 80px;
+  gap: clamp(56px, 5vw, 96px);
   padding: 0;
   background: transparent;
   color: #141414;
@@ -3400,7 +3402,7 @@ body.is_ownership_locked {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 28px;
+  gap: 40px;
   padding-top: 0;
 }
 
@@ -3410,8 +3412,8 @@ body.is_ownership_locked {
 }
 
 .faq_search_wrap {
-  margin-top: 28px;
-  margin-bottom: 8px;
+  margin-top: 32px;
+  margin-bottom: 12px;
   height: 50px;
   padding: 0 16px;
   background-color: #fcfbf9;
@@ -3498,7 +3500,7 @@ body.is_ownership_locked {
 .support_left_lists {
   display: flex;
   flex-direction: column;
-  gap: 34px;
+  gap: 48px;
 }
 
 .support__head {
@@ -3518,6 +3520,7 @@ body.is_ownership_locked {
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.2;
+  margin-bottom: 16px;
 }
 
 .support_desc {
@@ -3733,7 +3736,7 @@ body.is_ownership_locked {
 }
 
 .consult-head {
-  margin-bottom: 24px;
+  margin-bottom: 30px;
 }
 
 .consult-head h3 {
@@ -3752,13 +3755,13 @@ body.is_ownership_locked {
 .consult-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
 .form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 20px;
 }
 
 .form-field {

@@ -1294,14 +1294,14 @@
       const brandObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.16) {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.1) {
               startBrandRevealSequence();
             } else if (!entry.isIntersecting) {
               resetBrandRevealSequence();
             }
           });
         },
-        { threshold: [0, 0.16] }
+        { threshold: [0, 0.1] }
       );
 
       brandObserver.observe(brandSection);
@@ -2577,16 +2577,16 @@
       const rect = serviceSection.getBoundingClientRect();
       const vh = Math.max(1, window.innerHeight);
 
-      // 정방향 진입 구역 (상단이 뷰포트 72% 이하로 진입): 좌상단 -> 우하단 대각선 웨이브 정재생
-      if (rect.top <= vh * 0.72 && rect.bottom >= vh * 0.2) {
+      // 정방향 진입 구역 (상단 여백 361px 기준 헤더 진입 시점): 좌상단 -> 우하단 대각선 웨이브 정재생
+      if (rect.top <= vh * 0.58 && rect.bottom >= vh * 0.2) {
         if (serviceState === 'idle' || serviceState === 'reversing') {
           playServiceForward();
         }
         return;
       }
 
-      // 위쪽 이전 섹션으로 되돌아갈 때 (상단이 뷰포트 82% 아래로 밀려남): 우하단 -> 좌상단 대각선 역재생
-      if (rect.top > vh * 0.82) {
+      // 위쪽 이전 섹션으로 되돌아갈 때 (상단이 뷰포트 72% 아래로 밀려남): 우하단 -> 좌상단 대각선 역재생
+      if (rect.top > vh * 0.72) {
         if (serviceState === 'complete' || serviceState === 'playing') {
           playServiceReverse();
         }
