@@ -2474,8 +2474,234 @@
   initBrandParticles();
 
   // ------------------------------------------------------------------
-  // 9. 스티키 머무름 보정 비활성화 (#hero, #ownership, #news_journal 외 화면 고정 해제)
+  // 9. 각 콘텐츠 섹션 도착 시 1회 화면 고정(Snap & Hold) -> 다음 스크롤 시 해제
+  //    대상: #brand, #vehicle, #service, #membership, #news_journal, #support
+  //    (#hero 2회 스냅 인트로 및 #ownership 양방향 마스터 타임라인은 기존 그대로 유지)
   // ------------------------------------------------------------------
+  const initSectionContentSnapHold = () => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const sectionSpecs = [
+      { id: 'brand', topSel: '.section-head', bottomSel: '.brand-bento', mode: 'center-bounds' },
+      { id: 'vehicle', mode: 'center-section' },
+      { id: 'service', topSel: '.section-head', bottomSel: '.service-grid', mode: 'center-bounds' },
+      { id: 'membership', topSel: '.section-head', bottomSel: '.membership-tabs', mode: 'center-bounds' },
+      { id: 'news_journal', topSel: '.news_journal_head_wrap', bottomSel: '.news_marquee_viewport', mode: 'center-bounds' },
+      { id: 'support', topSel: '.support-panel', bottomSel: '.support-panel', mode: 'center-bounds' },
+    ];
+
+    const targets = sectionSpecs
+      .map((spec) => {
+        const el = document.getElementById(spec.id);
+        return el ? { ...spec, el } : null;
+      })
+      .filter(Boolean);
+
+    if (targets.length === 0) return;
+
+    let heldSectionId = null;
+    let holdSettledAt = 0;
+    let snapRafId = null;
+    let isSnapping = false;
+    let navBypassUntil = 0;
+    let lastScrollY = window.scrollY;
+    const releasedSections = new Set();
+
+    const isBlockedByOtherLock = () =>
+      window.innerWidth <= 1023 ||
+      document.body.classList.contains('is_intro_locked') ||
+      document.body.classList.contains('is_login_open') ||
+      document.getElementById('navDrawer')?.classList.contains('is-open') ||
+      document.getElementById('compareModal')?.classList.contains('is-open');
+
+    const getLayoutTop = (el) => {
+      let top = 0;
+      let node = el;
+      while (node) {
+        top += node.offsetTop || 0;
+        node = node.offsetParent;
+      }
+      return top;
+    };
+
+    const getFocusScrollY = (item) => {
+      const vh = Math.max(1, window.innerHeight);
+      const secTop = getLayoutTop(item.el);
+      const secHeight = item.el.offsetHeight;
+
+      if (item.mode === 'center-section') {
+        return Math.round(secTop + Math.max(0, (secHeight - vh) / 2));
+      }
+
+      const topEl = item.topSel ? item.el.querySelector(item.topSel) : null;
+      const bottomEl = item.bottomSel ? item.el.querySelector(item.bottomSel) : null;
+      if (topEl && bottomEl) {
+        const topY = getLayoutTop(topEl);
+        const bottomY = getLayoutTop(bottomEl) + bottomEl.offsetHeight;
+        const contentHeight = bottomY - topY;
+        const headerOffset = 36;
+        if (contentHeight < vh - 96) {
+          return Math.round(topY - (vh - contentHeight) / 2 - headerOffset * 0.25);
+        }
+        return Math.round(topY - 96);
+      }
+
+      return Math.round(secTop + Math.max(0, (secHeight - vh) / 2));
+    };
+
+    const cancelSnapAnim = () => {
+      if (snapRafId !== null) {
+        window.cancelAnimationFrame(snapRafId);
+        snapRafId = null;
+      }
+      isSnapping = false;
+    };
+
+    const snapAndHoldSection = (item, targetY) => {
+      cancelSnapAnim();
+      heldSectionId = item.id;
+      isSnapping = true;
+      const startY = window.scrollY;
+      const delta = targetY - startY;
+      const durationMs = Math.abs(delta) < 12 ? 120 : 420;
+      holdSettledAt = performance.now() + durationMs + 140;
+
+      if (Math.abs(delta) < 2) {
+        window.scrollTo(0, targetY);
+        isSnapping = false;
+        lastScrollY = targetY;
+        return;
+      }
+
+      const startTime = performance.now();
+      const stepSnap = (now) => {
+        const t = clamp((now - startTime) / durationMs, 0, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const nextY = Math.round(startY + delta * eased);
+        window.scrollTo(0, nextY);
+        lastScrollY = nextY;
+
+        if (t < 1) {
+          snapRafId = window.requestAnimationFrame(stepSnap);
+        } else {
+          snapRafId = null;
+          isSnapping = false;
+          lastScrollY = window.scrollY;
+        }
+      };
+
+      snapRafId = window.requestAnimationFrame(stepSnap);
+    };
+
+    const releaseHold = (idToRelease) => {
+      cancelSnapAnim();
+      if (idToRelease) {
+        releasedSections.add(idToRelease);
+      }
+      heldSectionId = null;
+    };
+
+    // 앵커 내비게이션 클릭 시에는 스냅 방해 없이 목적지로 바로 이동
+    document.addEventListener('click', (event) => {
+      const anchor = event.target?.closest?.('a[href^="#"]');
+      if (!anchor) return;
+      cancelSnapAnim();
+      heldSectionId = null;
+      navBypassUntil = performance.now() + 950;
+    });
+
+    // 고정 상태에서 1) 안착 쿨타임 동안은 관성 휠 흡수, 2) 안착 후 다음 스크롤 입력 시 고정 해제
+    window.addEventListener(
+      'wheel',
+      (event) => {
+        if (isBlockedByOtherLock()) return;
+        if (Math.abs(event.deltaY) < 4) return;
+
+        if (heldSectionId !== null) {
+          const now = performance.now();
+          if (isSnapping || now < holdSettledAt) {
+            event.preventDefault();
+            return;
+          }
+          // 안착 완료 후 다음 스크롤 시 고정 해제하고 자연스럽게 이동
+          if (Math.abs(event.deltaY) >= 10) {
+            releaseHold(heldSectionId);
+          }
+        }
+      },
+      { passive: false }
+    );
+
+    // 키보드 스크롤 시에도 고정 해제 지원
+    window.addEventListener('keydown', (event) => {
+      if (heldSectionId === null) return;
+      if (
+        event.key === 'ArrowDown' ||
+        event.key === 'ArrowUp' ||
+        event.key === 'PageDown' ||
+        event.key === 'PageUp' ||
+        event.key === ' '
+      ) {
+        releaseHold(heldSectionId);
+      }
+    });
+
+    // 스크롤 진행 중 각 섹션의 콘텐츠 포커스 지점에 도달하면 1회 부드럽게 스냅 고정
+    let scrollCheckRaf = null;
+    const onScrollCheck = () => {
+      scrollCheckRaf = null;
+      const curY = window.scrollY;
+      const prevY = lastScrollY;
+      lastScrollY = curY;
+
+      if (isSnapping || isBlockedByOtherLock()) return;
+      if (performance.now() < navBypassUntil) return;
+
+      const vh = Math.max(1, window.innerHeight);
+
+      // 충분히 벗어난 섹션은 다시 진입할 때 재작동하도록 해제 목록에서 제거
+      targets.forEach((item) => {
+        if (!releasedSections.has(item.id)) return;
+        const focusY = getFocusScrollY(item);
+        if (Math.abs(curY - focusY) > Math.max(vh * 0.65, 620)) {
+          releasedSections.delete(item.id);
+        }
+      });
+
+      if (heldSectionId !== null) return;
+
+      const scrollingDown = curY > prevY;
+      const scrollingUp = curY < prevY;
+      if (!scrollingDown && !scrollingUp) return;
+
+      const triggerZone = 150;
+      for (let i = 0; i < targets.length; i += 1) {
+        const item = targets[i];
+        if (releasedSections.has(item.id)) continue;
+
+        const focusY = getFocusScrollY(item);
+        const crossedDown = scrollingDown && prevY < focusY - 24 && curY >= focusY - triggerZone && curY <= focusY + 260;
+        const crossedUp = scrollingUp && prevY > focusY + 24 && curY <= focusY + triggerZone && curY >= focusY - 260;
+
+        if (crossedDown || crossedUp) {
+          snapAndHoldSection(item, focusY);
+          break;
+        }
+      }
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (scrollCheckRaf !== null) return;
+        scrollCheckRaf = window.requestAnimationFrame(onScrollCheck);
+      },
+      { passive: true }
+    );
+  };
+
+  initSectionContentSnapHold();
 
   // ------------------------------------------------------------------
   // 10. GENESIS Customer Support (#service) Diagonal Wave + Mask Reveal 양방향 타임라인
