@@ -63,6 +63,7 @@
   --container-max: 1600px;
   --content-max: 1472px;
   --grid-left: clamp(24px, 13.5%, 257px);
+  --hero-grid-x: clamp(24px, 11.04vw, 212px);
   --shadow-text: 0px 4px 4px #0000002b;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }

@@ -176,6 +176,10 @@ video {
 }
 
 @media (max-width: 1023px) {
+  :root {
+    --hero-grid-x: 32px;
+  }
+
   .container,
   .site-footer .container,
   .ownership-wrap,
@@ -582,6 +586,10 @@ video {
 }
 
 @media (max-width: 767px) {
+  :root {
+    --hero-grid-x: 20px;
+  }
+
   .container,
   .site-footer .container,
   .ownership-wrap,

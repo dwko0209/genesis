@@ -44,10 +44,10 @@
           <span class="drawer-link__ko">전동화 비전</span>
           <span class="drawer-link__en">· Electrified</span>
         </a>
-        <a href="#vehicle" class="drawer-link">
+        <a href="#vehicle" id="drawer_vehicle_btn" class="drawer-link" data-open-vehicle-modal="true" role="button">
           <span class="drawer-link__num">03</span>
-          <span class="drawer-link__ko">맞춤 구매</span>
-          <span class="drawer-link__en">· Bespoke &amp; Purchase</span>
+          <span class="drawer-link__ko">나에게 맞는 제네시스 찾기</span>
+          <span class="drawer-link__en">· Vehicle Finder</span>
         </a>
         <a href="#ownership" class="drawer-link">
           <span class="drawer-link__num">04</span>
@@ -426,118 +426,6 @@
               <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./asset/img/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
             </div>
           </article>
-        </div>
-      </div>
-      </div>
-    </section>
-
-    <!-- ==================== SECTION 02: 차량 추천 (160vh 스티키 머무름) ==================== -->
-    <section id="vehicle" class="section section--vehicle">
-      <div class="vehicle_sticky_viewport">
-      <div class="vehicle__photo" aria-hidden="true"></div>
-      <div class="vehicle__gradient" aria-hidden="true"></div>
-      <div class="section_edge_fade_top" aria-hidden="true"></div>
-      <div class="section_edge_fade_bottom" aria-hidden="true"></div>
-
-      <div class="container vehicle__inner">
-        <div class="section-head vehicle__head">
-          <p class="section-head__eyebrow">VEHICLE RECOMMENDATION</p>
-          <h2 class="section-head__title">나에게 맞는 제네시스 찾기</h2>
-          <p class="section-head__desc">당신의 라이프스타일, 그에 맞는 제네시스.</p>
-        </div>
-
-        <!-- 각도 전환 컨트롤 (정측면 보기 <-> 측면 보기) -->
-        <div class="vehicle-angle-toggle" id="vehicleAngleToggle" role="tablist" aria-label="차량 각도 전환">
-          <button type="button" class="angle-toggle-btn is-active" role="tab" aria-selected="true" data-angle="threeQuarter">정측면 보기</button>
-          <button type="button" class="angle-toggle-btn" role="tab" aria-selected="false" data-angle="side">측면 보기</button>
-        </div>
-
-        <!-- 분리된 좌·우 차량 스테이지 슬롯 (동일 전장·동일 수평 접지선 + 자연스러운 차량 전환) -->
-        <div class="vehicle-stage-cars" id="vehicleStageCars" data-angle="threeQuarter" aria-live="polite">
-          <div class="stage-car stage-car--left" id="stage-car-left">
-            <div class="stage_car_motion" id="stageCarLeftMotion">
-              <div class="stage-car__visual" id="stageCarLeftVisual">
-                <img src="./asset/img/gv70-left.png?v=2" alt="Electrified GV70 · 전동화 SUV" class="stage-car__img" id="stageCarLeftImg" data-flip="false" />
-              </div>
-            </div>
-          </div>
-          <div class="stage-car stage-car--right" id="stage-car-right">
-            <div class="stage_car_motion" id="stageCarRightMotion">
-              <div class="stage-car__visual" id="stageCarRightVisual">
-                <img src="./asset/img/gv60-right.png" alt="GV60 · 럭셔리 전기 SUV" class="stage-car__img" id="stageCarRightImg" data-flip="false" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 하단 차량 캡션 및 좌·우 드롭다운 -->
-        <div class="vehicle-labels">
-          <div class="vehicle-label vehicle-label--left">
-            <span class="vehicle-label__tag">선택 차량</span>
-            <div class="compare-select-wrap" id="primarySelectWrap">
-              <button type="button" class="compare-select-trigger" id="primarySelectTrigger" aria-haspopup="listbox" aria-expanded="false">
-                <span class="vehicle-label__name" id="primaryCarName">GV80 · 준대형 HEV SUV</span>
-                <svg class="compare-select-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-              <ul class="compare-select-menu" id="primarySelectMenu" role="listbox" hidden></ul>
-            </div>
-          </div>
-          <div class="vehicle-label vehicle-label--right">
-            <span class="vehicle-label__tag">비교 추천 차량</span>
-            <div class="compare-select-wrap" id="compareSelectWrap">
-              <button type="button" class="compare-select-trigger" id="compareSelectTrigger" aria-haspopup="listbox" aria-expanded="false">
-                <span class="vehicle-label__name" id="compareCarName">Electrified GV70 · 전동화 SUV</span>
-                <svg class="compare-select-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-              <ul class="compare-select-menu" id="compareSelectMenu" role="listbox" hidden></ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- 피그마 Main_select 글래스 패널 (1280px) -->
-        <div class="vehicle-filter-panel">
-          <div class="vehicle-filter-panel__top">
-            <div>
-              <h3 class="vehicle-filter-panel__title">추천 기준</h3>
-              <p class="vehicle-filter-panel__sub">라이프 스타일에 맞춰서 선택해주세요.</p>
-            </div>
-            <button type="button" class="text-arrow-btn" id="openCompareModal">
-              <span>나에게 맞는 차량 비교하기</span>
-              <img src="./asset/img/icon_arrow_right_vehicle.svg" alt="" width="16" height="8" />
-            </button>
-          </div>
-
-          <div class="vehicle-filter-groups">
-            <div class="filter-group" data-filter-key="type">
-              <span class="filter-group__label">선호 차종</span>
-              <div class="filter-group__btns">
-                <button type="button" class="filter-btn" data-value="승용">승용</button>
-                <button type="button" class="filter-btn is-active" data-value="SUV">SUV</button>
-              </div>
-            </div>
-
-            <div class="filter-group" data-filter-key="purpose">
-              <span class="filter-group__label">주행 목적</span>
-              <div class="filter-group__btns">
-                <button type="button" class="filter-btn" data-value="출퇴근">출퇴근</button>
-                <button type="button" class="filter-btn is-active" data-value="패밀리카">패밀리카</button>
-                <button type="button" class="filter-btn" data-value="장거리">장거리</button>
-              </div>
-            </div>
-
-            <div class="filter-group" data-filter-key="fuel">
-              <span class="filter-group__label">선호 연료</span>
-              <div class="filter-group__btns">
-                <button type="button" class="filter-btn" data-value="가솔린">가솔린</button>
-                <button type="button" class="filter-btn is-active" data-value="HEV">HEV</button>
-                <button type="button" class="filter-btn" data-value="EV">EV</button>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
       </div>
@@ -1274,6 +1162,134 @@
     </div>
   </footer>
 
+  <!-- 독립 풀스크린 모달: 나에게 맞는 제네시스 찾기 (VEHICLE RECOMMENDATION) -->
+  <div
+    class="vehicle_modal_overlay"
+    id="vehicle_modal_overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="vehicle_modal_title"
+    aria-hidden="true"
+  >
+    <button type="button" class="vehicle_modal_close" id="vehicle_modal_close" aria-label="나에게 맞는 제네시스 찾기 닫기">
+      <span>CLOSE</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19" />
+      </svg>
+    </button>
+    <div class="vehicle_modal_scroll" id="vehicle_modal_scroll">
+<section id="vehicle" class="section section--vehicle section--vehicle-modal">
+      <div class="vehicle_sticky_viewport">
+      <div class="vehicle__photo" aria-hidden="true"></div>
+      <div class="vehicle__gradient" aria-hidden="true"></div>
+      <div class="section_edge_fade_top" aria-hidden="true"></div>
+      <div class="section_edge_fade_bottom" aria-hidden="true"></div>
+
+      <div class="container vehicle__inner">
+        <div class="section-head vehicle__head">
+          <p class="section-head__eyebrow">VEHICLE RECOMMENDATION</p>
+          <h2 class="section-head__title" id="vehicle_modal_title">나에게 맞는 제네시스 찾기</h2>
+          <p class="section-head__desc">당신의 라이프스타일, 그에 맞는 제네시스.</p>
+        </div>
+
+        <!-- 각도 전환 컨트롤 (정측면 보기 <-> 측면 보기) -->
+        <div class="vehicle-angle-toggle" id="vehicleAngleToggle" role="tablist" aria-label="차량 각도 전환">
+          <button type="button" class="angle-toggle-btn is-active" role="tab" aria-selected="true" data-angle="threeQuarter">정측면 보기</button>
+          <button type="button" class="angle-toggle-btn" role="tab" aria-selected="false" data-angle="side">측면 보기</button>
+        </div>
+
+        <!-- 분리된 좌·우 차량 스테이지 슬롯 (동일 전장·동일 수평 접지선 + 자연스러운 차량 전환) -->
+        <div class="vehicle-stage-cars" id="vehicleStageCars" data-angle="threeQuarter" aria-live="polite">
+          <div class="stage-car stage-car--left" id="stage-car-left">
+            <div class="stage_car_motion" id="stageCarLeftMotion">
+              <div class="stage-car__visual" id="stageCarLeftVisual">
+                <img src="./asset/img/gv70-left.png?v=2" alt="Electrified GV70 · 전동화 SUV" class="stage-car__img" id="stageCarLeftImg" data-flip="false" />
+              </div>
+            </div>
+          </div>
+          <div class="stage-car stage-car--right" id="stage-car-right">
+            <div class="stage_car_motion" id="stageCarRightMotion">
+              <div class="stage-car__visual" id="stageCarRightVisual">
+                <img src="./asset/img/gv60-right.png" alt="GV60 · 럭셔리 전기 SUV" class="stage-car__img" id="stageCarRightImg" data-flip="false" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 차량 캡션 및 좌·우 드롭다운 -->
+        <div class="vehicle-labels">
+          <div class="vehicle-label vehicle-label--left">
+            <span class="vehicle-label__tag">선택 차량</span>
+            <div class="compare-select-wrap" id="primarySelectWrap">
+              <button type="button" class="compare-select-trigger" id="primarySelectTrigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="vehicle-label__name" id="primaryCarName">GV80 · 준대형 HEV SUV</span>
+                <svg class="compare-select-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <ul class="compare-select-menu" id="primarySelectMenu" role="listbox" hidden></ul>
+            </div>
+          </div>
+          <div class="vehicle-label vehicle-label--right">
+            <span class="vehicle-label__tag">비교 추천 차량</span>
+            <div class="compare-select-wrap" id="compareSelectWrap">
+              <button type="button" class="compare-select-trigger" id="compareSelectTrigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="vehicle-label__name" id="compareCarName">Electrified GV70 · 전동화 SUV</span>
+                <svg class="compare-select-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <ul class="compare-select-menu" id="compareSelectMenu" role="listbox" hidden></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 피그마 Main_select 글래스 패널 (1280px) -->
+        <div class="vehicle-filter-panel">
+          <div class="vehicle-filter-panel__top">
+            <div>
+              <h3 class="vehicle-filter-panel__title">추천 기준</h3>
+              <p class="vehicle-filter-panel__sub">라이프 스타일에 맞춰서 선택해주세요.</p>
+            </div>
+            <button type="button" class="text-arrow-btn" id="openCompareModal">
+              <span>나에게 맞는 차량 비교하기</span>
+              <img src="./asset/img/icon_arrow_right_vehicle.svg" alt="" width="16" height="8" />
+            </button>
+          </div>
+
+          <div class="vehicle-filter-groups">
+            <div class="filter-group" data-filter-key="type">
+              <span class="filter-group__label">선호 차종</span>
+              <div class="filter-group__btns">
+                <button type="button" class="filter-btn" data-value="승용">승용</button>
+                <button type="button" class="filter-btn is-active" data-value="SUV">SUV</button>
+              </div>
+            </div>
+
+            <div class="filter-group" data-filter-key="purpose">
+              <span class="filter-group__label">주행 목적</span>
+              <div class="filter-group__btns">
+                <button type="button" class="filter-btn" data-value="출퇴근">출퇴근</button>
+                <button type="button" class="filter-btn is-active" data-value="패밀리카">패밀리카</button>
+                <button type="button" class="filter-btn" data-value="장거리">장거리</button>
+              </div>
+            </div>
+
+            <div class="filter-group" data-filter-key="fuel">
+              <span class="filter-group__label">선호 연료</span>
+              <div class="filter-group__btns">
+                <button type="button" class="filter-btn" data-value="가솔린">가솔린</button>
+                <button type="button" class="filter-btn is-active" data-value="HEV">HEV</button>
+                <button type="button" class="filter-btn" data-value="EV">EV</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+    </div>
+  </div>
   <!-- 차량 비교 모달 -->
   <div class="modal-backdrop" id="compareModal" aria-hidden="true">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">

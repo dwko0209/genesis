@@ -10,7 +10,7 @@
   position: relative;
 }
 
-/* ==================== 섹션 상·하단 소프트 비네팅 & 1.5px 샴페인 코퍼 골드 헤어라인 ==================== */
+/* ==================== 섹션 상·하단 연속 배경 그라데이션 연결 (구분선 제거) ==================== */
 .section_edge_fade_top,
 .section_edge_fade_bottom {
   position: absolute;
@@ -22,46 +22,26 @@
 
 .section_edge_fade_top {
   top: 0;
-  height: 120px;
+  height: 180px;
   background: linear-gradient(
     0deg,
-    rgba(8, 8, 10, 0) 0%,
-    rgba(8, 8, 10, 0.38) 45%,
-    rgba(8, 8, 10, 0.8) 80%,
-    rgba(8, 8, 10, 0.96) 100%
+    rgba(11, 11, 12, 0) 0%,
+    rgba(11, 11, 12, 0.22) 38%,
+    rgba(11, 11, 12, 0.62) 74%,
+    #0b0b0c 100%
   );
 }
 
 .section_edge_fade_bottom {
   bottom: 0;
-  height: 110px;
+  height: 180px;
   background: linear-gradient(
     180deg,
-    rgba(8, 8, 10, 0) 0%,
-    rgba(8, 8, 10, 0.35) 45%,
-    rgba(8, 8, 10, 0.78) 80%,
-    rgba(8, 8, 10, 0.96) 100%
+    rgba(11, 11, 12, 0) 0%,
+    rgba(11, 11, 12, 0.22) 38%,
+    rgba(11, 11, 12, 0.62) 74%,
+    #0b0b0c 100%
   );
-}
-
-.section_edge_fade_bottom::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 1.5px;
-  z-index: 25;
-  background: linear-gradient(
-    90deg,
-    rgba(200, 162, 122, 0) 0%,
-    rgba(200, 162, 122, 0.25) 18%,
-    rgba(232, 198, 158, 0.78) 50%,
-    rgba(200, 162, 122, 0.25) 82%,
-    rgba(200, 162, 122, 0) 100%
-  );
-  box-shadow: 0 0 10px rgba(215, 178, 136, 0.35);
 }
 
 .section-head {
@@ -175,6 +155,9 @@
 }
 
 .site-header__inner {
+  max-width: none;
+  padding-left: var(--hero-grid-x);
+  padding-right: var(--hero-grid-x);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -251,12 +234,12 @@
   top: 0;
   left: 0;
   bottom: 0;
-  width: min(1040px, 95vw);
+  width: min(1100px, 95vw);
   background: #101210;
   border-right: 1px solid rgba(198, 164, 119, 0.25);
   z-index: 220;
   display: grid;
-  grid-template-columns: 400px 1fr;
+  grid-template-columns: 460px 1fr;
   transform: translateX(-100%);
   transition: transform 0.4s var(--ease);
 }
@@ -411,6 +394,7 @@
   gap: 8px;
   font-size: 18px;
   padding: 12px 0;
+  white-space: nowrap;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   transition: padding-left 0.25s var(--ease), border-color 0.25s var(--ease);
 }
@@ -425,6 +409,8 @@
 .drawer-link__ko {
   color: #f5f2ee;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: color 0.25s var(--ease);
 }
 
@@ -432,6 +418,8 @@
   color: rgba(245, 242, 238, 0.65);
   font-size: 15px;
   font-weight: 400;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: color 0.25s var(--ease);
 }
 
@@ -609,6 +597,92 @@ body.is_ownership_locked {
 .footer-copy {
   font-size: 13.5px;
   color: #7a756e;
+}
+
+/* ==================== 독립 풀스크린 모달: 나에게 맞는 제네시스 찾기 ==================== */
+.vehicle_modal_overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 260;
+  background-color: #0b0b0c;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
+}
+
+.vehicle_modal_overlay.is_open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.vehicle_modal_scroll {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vehicle_modal_close {
+  position: fixed;
+  top: 36px;
+  right: var(--hero-grid-x);
+  z-index: 270;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: color 0.25s var(--ease), opacity 0.25s var(--ease);
+}
+
+.vehicle_modal_close:hover,
+.vehicle_modal_close:focus-visible {
+  color: var(--accent-champagne);
+  outline: none;
+}
+
+.vehicle_modal_overlay .vehicle_sticky_viewport {
+  height: 100vh;
+  min-height: 820px;
+}
+
+.vehicle_modal_overlay .vehicle__head {
+  top: clamp(72px, 6.2vw, 118px);
+}
+
+@media (max-width: 1180px) {
+  .vehicle_modal_close {
+    top: 24px;
+  }
+
+  .vehicle_modal_overlay .vehicle_sticky_viewport {
+    height: auto !important;
+    min-height: 100vh !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vehicle_modal_overlay {
+    transition: none;
+  }
 }
 
 /* ==================== 모달 ==================== */

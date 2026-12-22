@@ -457,6 +457,7 @@
   // 휠 / 터치 / 키보드 기반 2회 스크롤(0 -> 1 -> 2 자동 시퀀스) 핸들러
   const isOverlayModalActive = () =>
     document.body.classList.contains('is_login_open') ||
+    document.body.classList.contains('is_vehicle_modal_open') ||
     document.getElementById('navDrawer')?.classList.contains('is-open') ||
     document.getElementById('compareModal')?.classList.contains('is-open');
 
@@ -632,8 +633,69 @@
     navDrawer.setAttribute('aria-hidden', String(!open));
     drawerBackdrop.setAttribute('aria-hidden', String(!open));
     hamBtn.setAttribute('aria-expanded', String(open));
-    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      document.body.style.overflow = 'hidden';
+    } else if (
+      !document.body.classList.contains('is_vehicle_modal_open') &&
+      !document.body.classList.contains('is_login_open')
+    ) {
+      document.body.style.overflow = '';
+    }
   };
+
+  // 독립 풀스크린 모달: 나에게 맞는 제네시스 찾기 (VEHICLE RECOMMENDATION)
+  const vehicleModalOverlay = document.getElementById('vehicle_modal_overlay');
+  const vehicleModalClose = document.getElementById('vehicle_modal_close');
+  const vehicleModalScroll = document.getElementById('vehicle_modal_scroll');
+  let vehicleModalOpenTimer = null;
+
+  const openVehicleModal = ({ fromDrawer = false } = {}) => {
+    if (!vehicleModalOverlay) return;
+    clearTimeout(vehicleModalOpenTimer);
+
+    const showModal = () => {
+      document.body.classList.add('is_vehicle_modal_open');
+      document.body.style.overflow = 'hidden';
+      vehicleModalOverlay.classList.add('is_open');
+      vehicleModalOverlay.setAttribute('aria-hidden', 'false');
+      if (vehicleModalScroll) vehicleModalScroll.scrollTop = 0;
+    };
+
+    if (fromDrawer && navDrawer.classList.contains('is-open')) {
+      setDrawer(false);
+      // 드로어가 완전히 닫힌 뒤 차량 추천 모달이 부드럽게 페이드인되어 두 모달 겹침/깜빡임 방지
+      vehicleModalOpenTimer = setTimeout(showModal, 240);
+    } else {
+      showModal();
+    }
+  };
+
+  const closeVehicleModal = () => {
+    if (!vehicleModalOverlay) return;
+    clearTimeout(vehicleModalOpenTimer);
+    vehicleModalOverlay.classList.remove('is_open');
+    vehicleModalOverlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('is_vehicle_modal_open');
+    if (
+      !navDrawer.classList.contains('is-open') &&
+      !document.body.classList.contains('is_login_open')
+    ) {
+      document.body.style.overflow = '';
+    }
+  };
+
+  if (vehicleModalClose) {
+    vehicleModalClose.addEventListener('click', closeVehicleModal);
+  }
+
+  // Hero '차량 자세히 보기' 등 모든 #vehicle 링크도 풀스크린 모달로 연결
+  document.querySelectorAll('a[href="#vehicle"]').forEach((link) => {
+    if (link.closest('#navDrawer')) return;
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      openVehicleModal({ fromDrawer: false });
+    });
+  });
 
   hamBtn.addEventListener('click', () => setDrawer(true));
   drawerClose.addEventListener('click', () => setDrawer(false));
@@ -641,6 +703,11 @@
   drawerLinks.forEach((link) =>
     link.addEventListener('click', (e) => {
       const href = link.getAttribute('href');
+      if (link.dataset.openVehicleModal === 'true' || href === '#vehicle') {
+        e.preventDefault();
+        openVehicleModal({ fromDrawer: true });
+        return;
+      }
       if (href && href.startsWith('#')) {
         const target = document.querySelector(href);
         if (target) {
@@ -1144,11 +1211,7 @@
         resolveByFilters();
         renderRecommendation(true);
       }
-      setDrawer(false);
-      const vehicleSec = document.getElementById('vehicle');
-      if (vehicleSec) {
-        setTimeout(() => vehicleSec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 180);
-      }
+      openVehicleModal({ fromDrawer: true });
     };
 
     card.addEventListener('click', activateCard);
@@ -1268,9 +1331,19 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (compareModal.classList.contains('is-open')) {
+        setCompareModal(false);
+        return;
+      }
+      if (typeof setInquiryModal === 'function' && document.getElementById('inquiryModal')?.classList.contains('is-open')) {
+        setInquiryModal(false);
+        return;
+      }
+      if (vehicleModalOverlay && vehicleModalOverlay.classList.contains('is_open')) {
+        closeVehicleModal();
+        return;
+      }
       setDrawer(false);
-      setCompareModal(false);
-      if (typeof setInquiryModal === 'function') setInquiryModal(false);
     }
   });
 
@@ -1446,17 +1519,20 @@
       ownershipAccordion.classList.add('is_revealed');
       if (ownershipFullscreenBar) ownershipFullscreenBar.setAttribute('aria-hidden', 'false');
     } else {
-      // 단일 양방향 Master Timeline (정방향 0.0~4.0s, 역방향 4.0~0.0s 약 3.2s)
-      const TL_DURATION = 4.0;
+      // 4구간 양방향 Master Timeline: Zone A(0~2.65s 아이보리/워터마크/타이틀/카드/풀스크린) -> Zone B(자유 탐색) -> Zone C(2.65~3.55s 특별한 케어 배너) -> Zone D(일반 스크롤)
+      const TL_CARDS_END = 2.65;
+      const TL_BANNER_END = 3.55;
       const FORWARD_SPEED = 1.0;
-      const REVERSE_SPEED = 1.25; // 4.0 / 1.25 = 3.2s
+      const REVERSE_SPEED = 1.15;
 
-      let tlTime = 0; // 0.0 ~ 4.0
-      let ownershipState = 'idle'; // 'idle' | 'playing' | 'complete' | 'reversing'
+      let tlTime = 0; // 0.0 ~ 3.55
+      // 'idle' | 'playing_cards' | 'cards_ready' | 'playing_banner' | 'banner_shown' | 'reversing_banner' | 'reversing_cards'
+      let ownershipState = 'idle';
       let tlRafId = null;
       let lastFrameTs = null;
-      let ownershipArrivalCooldownUntil = 0;
-      let hasSnappedOwnershipOnEntry = false;
+      let cardsReadyAt = 0;
+      let bannerReadyAt = 0;
+      let reverseBannerCooldownUntil = 0;
 
       // Master Timeline 제어 대상의 CSS transition을 해제해 rAF가 100% 정방향/역방향 대칭 제어
       if (ownershipWatermarkWrap) ownershipWatermarkWrap.style.transition = 'none';
@@ -1472,55 +1548,52 @@
         if (content) content.style.transition = 'none';
       });
 
+      const restoreCardBgHoverTransitions = () => {
+        ownershipCards.forEach((card) => {
+          const bg = card.querySelector('.ownership-card__bg');
+          if (bg) {
+            bg.style.transition = '';
+            bg.style.transform = '';
+          }
+        });
+      };
+
+      const disableCardBgTransitions = () => {
+        ownershipCards.forEach((card) => {
+          const bg = card.querySelector('.ownership-card__bg');
+          if (bg) bg.style.transition = 'none';
+        });
+      };
+
       const renderOwnershipTimeline = (tRaw) => {
-        const t = Math.min(TL_DURATION, Math.max(0, tRaw));
+        const t = Math.min(TL_BANNER_END, Math.max(0, tRaw));
         tlTime = t;
 
-        // STEP A (0.00~1.10s): 다크 그라데이션 활성화 + 메인 텍스트 단순 Fade-in (별도 라인·마스크 효과 없음)
-        const scrimT = easeOutCubic(clamp01(t / 0.45));
-        const textFadeT = easeOutCubic(clamp01(t / 0.65));
-
-        if (ownershipHeroTextScrim) {
-          ownershipHeroTextScrim.style.opacity = (0.22 + 0.78 * scrimT).toFixed(3);
-        }
-
-        // STEP B (1.10~1.70s): White / Warm Ivory Transition
-        const exitT = easeInOutCubic(clamp01((t - 1.1) / 0.6));
-        ownershipHeroText.style.opacity = (textFadeT * (1 - exitT)).toFixed(3);
-        ownershipHeroScene.style.opacity = (1 - exitT).toFixed(3);
-        ownershipHeroScene.style.pointerEvents = exitT < 0.5 ? 'auto' : 'none';
-        if (ownershipHeroBgImg) {
-          ownershipHeroBgImg.style.transform = `scale(${(1 + 0.04 * exitT).toFixed(4)})`;
-        }
-        ownershipBody.style.opacity = exitT.toFixed(3);
-        ownershipBody.style.pointerEvents = exitT >= 0.5 ? 'auto' : 'none';
-
-        // STEP C (1.65~2.60s): GENESIS OWNERSHIP 워터마크 0% -> 100% Color Fill
-        const wmInT = easeOutCubic(clamp01((t - 1.5) / 0.35));
-        const wmOutT = easeOutCubic(clamp01((t - 3.05) / 0.45));
+        // Zone A-1 (0.00~1.05s): 웜 아이보리 배경 + GENESIS OWNERSHIP 워터마크 0% -> 100% Color Fill
+        const wmInT = easeOutCubic(clamp01(t / 0.3));
+        const wmOutT = easeOutCubic(clamp01((t - 1.7) / 0.45));
         const wmOpacity = wmInT * (1 - wmOutT);
-        const fillPct = easeInOutCubic(clamp01((t - 1.65) / 0.95)) * 100;
+        const fillPct = easeInOutCubic(clamp01((t - 0.1) / 0.95)) * 100;
 
         if (ownershipWatermarkWrap) {
           ownershipWatermarkWrap.style.opacity = wmOpacity.toFixed(3);
           ownershipWatermarkWrap.style.setProperty('--fill-progress', `${fillPct.toFixed(2)}%`);
         }
 
-        // STEP D (2.40~3.30s): 라이트 헤더 & 4개 서비스 이미지 순차 등장 (역재생 시 4->3->2->1 역순 소멸)
-        const subInT = easeOutCubic(clamp01((t - 2.4) / 0.4));
-        const subOutT = easeOutCubic(clamp01((t - 3.0) / 0.45));
+        // Zone A-2 (0.95~1.85s): 통합 헤더 & 4개 서비스 카드 순차 펼침 (위치 고정, 풀스크린 시 화이트 전환)
+        const subInT = easeOutCubic(clamp01((t - 0.95) / 0.4));
         if (ownershipSubhead) {
-          const subOp = subInT * (1 - subOutT);
-          const subY = 22 * (1 - subInT) - 18 * subOutT;
-          ownershipSubhead.style.opacity = subOp.toFixed(3);
+          const subY = 22 * (1 - subInT);
+          ownershipSubhead.style.opacity = subInT.toFixed(3);
           ownershipSubhead.style.transform = `translate3d(0, ${subY.toFixed(2)}px, 0)`;
-          ownershipSubhead.style.pointerEvents = subOp > 0.5 ? 'auto' : 'none';
+          ownershipSubhead.style.pointerEvents = subInT > 0.5 && t <= TL_CARDS_END + 0.05 ? 'auto' : 'none';
+          ownershipSubhead.classList.toggle('is_white_tone', t >= 1.88);
         }
 
-        const accOpacity = easeOutCubic(clamp01((t - 2.4) / 0.35));
+        const accOpacity = easeOutCubic(clamp01((t - 0.95) / 0.35));
 
-        // STEP E (3.00~4.00s): 서비스 이미지 풀스크린 확대 + 상단 다크 오버레이 헤더 바
-        const fsT = easeInOutCubic(clamp01((t - 3.0) / 1.0));
+        // Zone A-3 (1.65~2.65s): 서비스 카드 풀스크린 확대 + 상단 반투명 다크 백드롭
+        const fsT = easeInOutCubic(clamp01((t - 1.65) / 1.0));
         const insetTop = 11 * (1 - fsT);
         const insetBot = 7 * (1 - fsT);
         const radiusPx = 8 * (1 - fsT);
@@ -1530,15 +1603,15 @@
         ownershipAccordion.style.opacity = accOpacity.toFixed(3);
         ownershipAccordion.style.clipPath = `inset(${insetTop.toFixed(2)}% 0% ${insetBot.toFixed(2)}% 0% round ${radiusPx.toFixed(2)}px)`;
         ownershipAccordion.style.transform = `translate3d(0, ${accYVh.toFixed(2)}vh, 0) scale(${accScale.toFixed(4)})`;
-        ownershipAccordion.style.pointerEvents = t >= TL_DURATION - 0.02 ? 'auto' : 'none';
+        ownershipAccordion.style.pointerEvents = t >= TL_CARDS_END - 0.02 && t <= TL_CARDS_END + 0.05 ? 'auto' : 'none';
 
         ownershipCards.forEach((card, idx) => {
-          const cardStart = 2.42 + idx * 0.1;
+          const cardStart = 0.98 + idx * 0.1;
           const cardT = easeOutCubic(clamp01((t - cardStart) / 0.52));
           card.style.clipPath = `inset(${((1 - cardT) * 100).toFixed(2)}% 0 0 0)`;
 
           const bg = card.querySelector('.ownership-card__bg');
-          if (bg) {
+          if (bg && t < TL_CARDS_END) {
             const bgScale = 1.16 - 0.14 * cardT;
             bg.style.transform = `scale(${bgScale.toFixed(4)})`;
           }
@@ -1551,17 +1624,35 @@
           }
         });
 
-        const barT = easeOutCubic(clamp01((t - 3.2) / 0.65));
+        const barT = easeOutCubic(clamp01((t - 1.85) / 0.65));
         if (ownershipFullscreenBar) {
           ownershipFullscreenBar.style.opacity = barT.toFixed(3);
-          ownershipFullscreenBar.style.transform = `translate3d(0, ${(-16 * (1 - barT)).toFixed(2)}px, 0)`;
-          ownershipFullscreenBar.style.pointerEvents = barT > 0.8 ? 'auto' : 'none';
-          ownershipFullscreenBar.setAttribute('aria-hidden', String(barT <= 0.5));
+          ownershipFullscreenBar.style.transform = 'none';
+          ownershipFullscreenBar.style.pointerEvents = 'none';
+          ownershipFullscreenBar.setAttribute('aria-hidden', 'true');
         }
 
-        ownershipBody.classList.toggle('is_fullscreen', t >= TL_DURATION - 0.02);
-        ownershipBody.classList.toggle('is_revealed', t >= 2.4);
-        ownershipAccordion.classList.toggle('is_revealed', t >= 2.4);
+        // Zone C (2.65~3.55s): 특별한 케어 차량 풀스크린 배너 등장 (이미지 + 텍스트 일체 표시, 중간 텍스트 소멸 단계 없음)
+        const bannerT = easeInOutCubic(clamp01((t - TL_CARDS_END) / (TL_BANNER_END - TL_CARDS_END)));
+        ownershipBody.style.opacity = '1';
+        ownershipBody.style.pointerEvents = bannerT < 0.5 ? 'auto' : 'none';
+
+        ownershipHeroScene.style.opacity = bannerT.toFixed(3);
+        ownershipHeroScene.style.pointerEvents = bannerT >= 0.5 ? 'auto' : 'none';
+        if (ownershipHeroTextScrim) {
+          ownershipHeroTextScrim.style.opacity = '1';
+        }
+        if (ownershipHeroText) {
+          ownershipHeroText.style.opacity = '1';
+        }
+        if (ownershipHeroBgImg) {
+          ownershipHeroBgImg.style.transform = `scale(${(1.035 - 0.035 * bannerT).toFixed(4)})`;
+        }
+
+        const isCardsFullscreen = t >= TL_CARDS_END - 0.02 && bannerT < 0.5;
+        ownershipBody.classList.toggle('is_fullscreen', isCardsFullscreen);
+        ownershipBody.classList.toggle('is_revealed', t >= 0.95);
+        ownershipAccordion.classList.toggle('is_revealed', t >= 0.95);
       };
 
       const stopTimelineLoop = () => {
@@ -1577,84 +1668,146 @@
         window.scrollTo({ top, behavior: 'auto' });
       };
 
-      const playOwnershipForward = () => {
+      // Zone A: Ownership 진입 시 워터마크 필인 -> 메인 타이틀 -> 4열 카드 펼침 -> 풀스크린 확대 자동 연속 재생
+      const playCardsSequence = () => {
         if (ownershipState !== 'idle') return;
         stopTimelineLoop();
         clearOwnershipActive();
+        disableCardBgTransitions();
         snapToOwnershipTop();
-        ownershipState = 'playing';
+        ownershipState = 'playing_cards';
         document.body.classList.add('is_ownership_locked');
 
-        const stepForward = (now) => {
+        const stepCards = (now) => {
           if (lastFrameTs === null) lastFrameTs = now;
           const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
           lastFrameTs = now;
 
-          const nextT = Math.min(TL_DURATION, tlTime + dt * FORWARD_SPEED);
+          const nextT = Math.min(TL_CARDS_END, tlTime + dt * FORWARD_SPEED);
           renderOwnershipTimeline(nextT);
 
-          if (nextT < TL_DURATION) {
-            tlRafId = requestAnimationFrame(stepForward);
+          if (nextT < TL_CARDS_END) {
+            tlRafId = requestAnimationFrame(stepCards);
           } else {
             stopTimelineLoop();
-            ownershipState = 'complete';
-            ownershipCards.forEach((card) => {
-              const bg = card.querySelector('.ownership-card__bg');
-              if (bg) {
-                bg.style.transition = '';
-                bg.style.transform = '';
-              }
-            });
+            ownershipState = 'cards_ready';
+            cardsReadyAt = performance.now() + 550;
+            restoreCardBgHoverTransitions();
             document.body.classList.remove('is_ownership_locked');
           }
         };
-        tlRafId = requestAnimationFrame(stepForward);
+        tlRafId = requestAnimationFrame(stepCards);
       };
 
-      const playOwnershipReverse = () => {
-        if (ownershipState !== 'complete') return;
+      // Zone C: 사용자 자유 탐색 후 새 하향 스크롤 시 특별한 케어 차량 풀스크린 배너 등장
+      const playBannerForward = () => {
+        if (ownershipState !== 'cards_ready') return;
         stopTimelineLoop();
         clearOwnershipActive();
-        ownershipCards.forEach((card) => {
-          const bg = card.querySelector('.ownership-card__bg');
-          if (bg) bg.style.transition = 'none';
-        });
         snapToOwnershipTop();
-        ownershipState = 'reversing';
+        ownershipState = 'playing_banner';
         document.body.classList.add('is_ownership_locked');
 
-        const stepReverse = (now) => {
+        const stepBanner = (now) => {
           if (lastFrameTs === null) lastFrameTs = now;
           const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
           lastFrameTs = now;
 
-          const nextT = Math.max(0, tlTime - dt * REVERSE_SPEED);
+          const nextT = Math.min(TL_BANNER_END, tlTime + dt * FORWARD_SPEED);
+          renderOwnershipTimeline(nextT);
+
+          if (nextT < TL_BANNER_END) {
+            tlRafId = requestAnimationFrame(stepBanner);
+          } else {
+            stopTimelineLoop();
+            ownershipState = 'banner_shown';
+            bannerReadyAt = performance.now() + 420;
+            // 배너 등장 완료 즉시 일반 페이지 스크롤 복귀 (이미지+텍스트가 함께 위로 이동하며 다음 섹션 등장)
+            document.body.classList.remove('is_ownership_locked');
+          }
+        };
+        tlRafId = requestAnimationFrame(stepBanner);
+      };
+
+      // 역방향: 특별한 케어 배너 -> 4열 풀스크린 카드 탐색 상태로 부드럽게 복귀
+      const playBannerReverse = () => {
+        if (ownershipState !== 'banner_shown') return;
+        stopTimelineLoop();
+        clearOwnershipActive();
+        snapToOwnershipTop();
+        ownershipState = 'reversing_banner';
+        document.body.classList.add('is_ownership_locked');
+
+        const stepBannerRev = (now) => {
+          if (lastFrameTs === null) lastFrameTs = now;
+          const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+          lastFrameTs = now;
+
+          const nextT = Math.max(TL_CARDS_END, tlTime - dt * REVERSE_SPEED);
+          renderOwnershipTimeline(nextT);
+
+          if (nextT > TL_CARDS_END) {
+            tlRafId = requestAnimationFrame(stepBannerRev);
+          } else {
+            stopTimelineLoop();
+            ownershipState = 'cards_ready';
+            cardsReadyAt = performance.now() + 450;
+            restoreCardBgHoverTransitions();
+            document.body.classList.remove('is_ownership_locked');
+          }
+        };
+        tlRafId = requestAnimationFrame(stepBannerRev);
+      };
+
+      // 역방향: 풀스크린 카드 -> 아이보리 초기 상태로 복원 후 위쪽 섹션(#brand)으로 자연스럽게 스크롤 가능
+      const playCardsReverse = () => {
+        if (ownershipState !== 'cards_ready') return;
+        stopTimelineLoop();
+        clearOwnershipActive();
+        disableCardBgTransitions();
+        snapToOwnershipTop();
+        ownershipState = 'reversing_cards';
+        document.body.classList.add('is_ownership_locked');
+
+        const stepCardsRev = (now) => {
+          if (lastFrameTs === null) lastFrameTs = now;
+          const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+          lastFrameTs = now;
+
+          const nextT = Math.max(0, tlTime - dt * 1.4);
           renderOwnershipTimeline(nextT);
 
           if (nextT > 0) {
-            tlRafId = requestAnimationFrame(stepReverse);
+            tlRafId = requestAnimationFrame(stepCardsRev);
           } else {
             stopTimelineLoop();
             ownershipState = 'idle';
-            ownershipArrivalCooldownUntil = performance.now() + 260;
             document.body.classList.remove('is_ownership_locked');
+            // 역재생 완료 후 Brand Story 방향으로 자연스럽게 이탈할 수 있도록 살짝 상단으로 이동
+            const top = ownershipSection.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({ top: Math.max(0, top - 220), behavior: 'smooth' });
           }
         };
-        tlRafId = requestAnimationFrame(stepReverse);
+        tlRafId = requestAnimationFrame(stepCardsRev);
       };
 
       const isOwnershipDesktopActive = () => window.innerWidth > 1023;
+      const isOwnershipAnimating = () =>
+        ownershipState === 'playing_cards' ||
+        ownershipState === 'playing_banner' ||
+        ownershipState === 'reversing_banner' ||
+        ownershipState === 'reversing_cards';
       const isOwnershipInControlBand = () => {
         const rect = ownershipSection.getBoundingClientRect();
         return rect.top <= 80 && rect.top >= -80;
       };
 
-      // 초기 위치 동기화 (이미 #ownership 아래에서 로드된 경우 complete 상태로 초기화)
+      // 초기 위치 동기화 (이미 #ownership 아래에서 로드된 경우 banner_shown 상태로 초기화)
       const initOwnershipState = () => {
         const rect = ownershipSection.getBoundingClientRect();
         if (rect.bottom < 0) {
-          ownershipState = 'complete';
-          renderOwnershipTimeline(TL_DURATION);
+          ownershipState = 'banner_shown';
+          renderOwnershipTimeline(TL_BANNER_END);
         } else {
           ownershipState = 'idle';
           renderOwnershipTimeline(0);
@@ -1662,84 +1815,93 @@
       };
       initOwnershipState();
 
-      // 다른 섹션으로 완전히 이탈했다가 다시 돌아올 때 항상 동일하게 재작동하도록 상태 자동 동기화
-      // - 위쪽 섹션(#hero/#brand/#vehicle 등)으로 이탈 시: idle(t=0)로 완전 초기화 -> 재진입 시 정방향 전체 자동 재생
-      // - 아래쪽 섹션(#service/#membership/#support 등)으로 이탈 시: complete(t=4.0)로 동기화 -> 위로 재진입 시 역방향 전체 자동 역재생
+      // 스크롤 진입 감지(Zone A 자동 재생) 및 섹션 이탈 시 재진입 초기화
       window.addEventListener(
         'scroll',
         () => {
-          if (!isOwnershipDesktopActive()) return;
-          if (ownershipState === 'playing' || ownershipState === 'reversing') return;
+          if (!isOwnershipDesktopActive() || isOverlayModalActive()) return;
+          if (isOwnershipAnimating()) return;
           const rect = ownershipSection.getBoundingClientRect();
           const vh = Math.max(1, window.innerHeight);
 
-          if (rect.top >= vh * 0.92) {
-            hasSnappedOwnershipOnEntry = false;
+          // 위쪽 섹션(#brand)으로 충분히 이탈 시 idle(t=0)로 초기화 -> 재진입 시 Zone A 전체 자동 재생
+          if (rect.top >= vh * 0.88) {
             if (ownershipState !== 'idle' || tlTime > 0) {
               clearOwnershipActive();
-              ownershipCards.forEach((card) => {
-                const bg = card.querySelector('.ownership-card__bg');
-                if (bg) bg.style.transition = 'none';
-              });
+              disableCardBgTransitions();
               ownershipState = 'idle';
               renderOwnershipTimeline(0);
             }
             return;
           }
 
+          // 아래쪽 섹션(#service 등)으로 이탈 시 banner_shown 유지 -> 역스크롤로 돌아와도 이미지+텍스트 그대로 표시
           if (rect.bottom <= vh * 0.08) {
-            hasSnappedOwnershipOnEntry = false;
-            if (ownershipState !== 'complete' || tlTime < TL_DURATION) {
+            if (ownershipState !== 'banner_shown' || tlTime < TL_BANNER_END) {
               clearOwnershipActive();
-              ownershipState = 'complete';
-              renderOwnershipTimeline(TL_DURATION);
-              ownershipCards.forEach((card) => {
-                const bg = card.querySelector('.ownership-card__bg');
-                if (bg) {
-                  bg.style.transition = '';
-                  bg.style.transform = '';
-                }
-              });
+              ownershipState = 'banner_shown';
+              renderOwnershipTimeline(TL_BANNER_END);
             }
+            reverseBannerCooldownUntil = performance.now() + 260;
             return;
           }
 
-          if (Math.abs(rect.top) <= 60) {
-            if (!hasSnappedOwnershipOnEntry) {
-              hasSnappedOwnershipOnEntry = true;
-              ownershipArrivalCooldownUntil = performance.now() + 260;
-            }
-          } else if (Math.abs(rect.top) > 140) {
-            hasSnappedOwnershipOnEntry = false;
+          // Brand Story에서 Ownership으로 진입 시 추가 스크롤 없이 Zone A(워터마크 -> 타이틀 -> 카드 -> 풀스크린) 자동 재생
+          if (ownershipState === 'idle' && rect.top <= vh * 0.22 && rect.top >= -vh * 0.25) {
+            playCardsSequence();
           }
         },
         { passive: true }
       );
 
-      // 양방향 마우스 휠 트리거 (재생 중 모든 중복 입력 차단)
+      // 양방향 마우스 휠 제어 (Zone B 자유 탐색 -> Zone C 배너 등장 -> Zone D 일반 스크롤)
       window.addEventListener(
         'wheel',
         (event) => {
           if (!isOwnershipDesktopActive() || isOverlayModalActive()) return;
-          if (Math.abs(event.deltaY) < 8) return;
+          if (Math.abs(event.deltaY) < 6) return;
 
-          if (ownershipState === 'playing' || ownershipState === 'reversing') {
+          if (isOwnershipAnimating()) {
             event.preventDefault();
             return;
           }
 
           if (!isOwnershipInControlBand()) return;
 
-          if (event.deltaY > 0 && ownershipState === 'idle') {
-            event.preventDefault();
-            if (performance.now() < ownershipArrivalCooldownUntil) {
-              snapToOwnershipTop();
+          if (ownershipState === 'cards_ready') {
+            // Zone B: 카드 확대 완료 직후의 잔여 관성 스크롤 차단
+            if (performance.now() < cardsReadyAt) {
+              event.preventDefault();
               return;
             }
-            playOwnershipForward();
-          } else if (event.deltaY < 0 && ownershipState === 'complete') {
-            event.preventDefault();
-            playOwnershipReverse();
+            if (event.deltaY > 0) {
+              // 새로운 하향 스크롤 입력 -> Zone C (특별한 케어 배너 등장)
+              event.preventDefault();
+              playBannerForward();
+            } else if (event.deltaY < 0) {
+              // 새로운 상향 스크롤 입력 -> 역재생 후 Brand Story 복귀
+              event.preventDefault();
+              playCardsReverse();
+            }
+            return;
+          }
+
+          if (ownershipState === 'banner_shown') {
+            // 배너 등장 직후 잔여 관성만 짧게 흡수, 이후 하향 스크롤은 일반 페이지 스크롤로 통과(Zone D)
+            if (event.deltaY > 0 && performance.now() < bannerReadyAt) {
+              event.preventDefault();
+              return;
+            }
+            // 배너 최상단에서 상향 스크롤 -> 카드 탐색 상태(Zone B)로 부드럽게 복귀
+            if (event.deltaY < 0) {
+              const rect = ownershipSection.getBoundingClientRect();
+              if (rect.top >= -24 && rect.top <= 40) {
+                event.preventDefault();
+                if (performance.now() >= reverseBannerCooldownUntil) {
+                  playBannerReverse();
+                }
+              }
+            }
           }
         },
         { passive: false }
@@ -1751,7 +1913,7 @@
         const tag = event.target?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-        if (ownershipState === 'playing' || ownershipState === 'reversing') {
+        if (isOwnershipAnimating()) {
           if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(event.key)) {
             event.preventDefault();
           }
@@ -1759,12 +1921,23 @@
         }
         if (!isOwnershipInControlBand()) return;
 
-        if ((event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ') && ownershipState === 'idle') {
-          event.preventDefault();
-          playOwnershipForward();
-        } else if ((event.key === 'ArrowUp' || event.key === 'PageUp') && ownershipState === 'complete') {
-          event.preventDefault();
-          playOwnershipReverse();
+        const isDown = event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ';
+        const isUp = event.key === 'ArrowUp' || event.key === 'PageUp';
+
+        if (ownershipState === 'cards_ready') {
+          if (isDown) {
+            event.preventDefault();
+            playBannerForward();
+          } else if (isUp) {
+            event.preventDefault();
+            playCardsReverse();
+          }
+        } else if (ownershipState === 'banner_shown' && isUp) {
+          const rect = ownershipSection.getBoundingClientRect();
+          if (rect.top >= -24 && rect.top <= 40) {
+            event.preventDefault();
+            playBannerReverse();
+          }
         }
       });
     }
@@ -2484,7 +2657,6 @@
 
     const sectionSpecs = [
       { id: 'brand', topSel: '.section-head', bottomSel: '.brand-bento', mode: 'center-bounds' },
-      { id: 'vehicle', mode: 'vehicle-frame' },
       { id: 'service', topSel: '.section-head', bottomSel: '.service-grid', mode: 'center-bounds' },
       { id: 'membership', topSel: '.section-head', bottomSel: '.membership-tabs', mode: 'center-bounds' },
       { id: 'news_journal', topSel: '.news_journal_head_wrap', bottomSel: '.news_marquee_viewport', mode: 'center-bounds' },
@@ -2512,6 +2684,7 @@
       window.innerWidth <= 1023 ||
       document.body.classList.contains('is_intro_locked') ||
       document.body.classList.contains('is_login_open') ||
+      document.body.classList.contains('is_vehicle_modal_open') ||
       document.getElementById('navDrawer')?.classList.contains('is-open') ||
       document.getElementById('compareModal')?.classList.contains('is-open');
 
