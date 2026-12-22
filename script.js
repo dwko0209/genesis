@@ -227,6 +227,8 @@
 
     if (step === INTRO_MAX_STEP) {
       introDoorOverlay.dataset.step = '3';
+      introDoorOverlay.style.transition = 'none';
+      introDoorOverlay.style.opacity = '0';
       introDoorOverlay.style.display = 'none';
       document.body.classList.remove('is_intro_locked');
       if (siteHeader) siteHeader.classList.remove('is_intro_hidden');
@@ -234,6 +236,8 @@
       hasIntroEnteredHero = true;
     } else {
       introDoorOverlay.style.display = '';
+      introDoorOverlay.style.transition = 'none';
+      introDoorOverlay.style.opacity = '1';
       introDoorOverlay.dataset.step = String(step);
       document.body.classList.add('is_intro_locked');
       if (siteHeader) siteHeader.classList.add('is_intro_hidden');
@@ -278,112 +282,175 @@
       return;
     }
 
-    // 1 -> 2 (2nd wheel): A~F 연속 자동 재생 타임라인 (문 완전 퇴장 ±46% -> 차량 전체 짧은 유지 -> 헤드라이트 Dolly-in -> 화이트 전환 -> Main Hero 영상 자동 재생 & 스크롤 해제)
+    // 1 -> 2 (2nd wheel): 문 완전 퇴장(±46%) -> 헤드라이트 중심 부드러운 Dolly-in + 방사형 웜 화이트 블룸 확산 -> 사전 재생된 영상으로 자연스러운 Crossfade (단독 화이트 화면 제거)
     if (prevStep === 1 && targetStep === 2) {
       introDoorOverlay.style.display = '';
+      introDoorOverlay.style.transition = 'none';
+      introDoorOverlay.style.opacity = '1';
       introDoorOverlay.dataset.step = '2';
       document.body.classList.add('is_intro_locked');
       if (siteHeader) siteHeader.classList.add('is_intro_hidden');
 
-      // A~B(문 완전 열림 0.9s + 실내 조명 활성화 1.0s) + 짧은 유지 후 -> D(헤드라이트 Dolly-in) 자동 시작 (전체 전환 약 1.8s~1.9s)
-      const dollyStartMs = 1050;
+      const dollyStartMs = 980;
+
+      // 사전 영상 로딩 & 재생 준비: 크로스페이드 직전 숨겨진 상태에서 미리 재생 시작해 끊김·첫프레임 멈춤 방지
+      scheduleIntro(() => {
+        if (heroSlidesWrap) {
+          heroSlidesWrap.style.transition = 'none';
+          heroSlidesWrap.style.opacity = '0';
+          heroSlidesWrap.style.visibility = 'visible';
+          heroSlidesWrap.style.transform = 'scale(1.045)';
+        }
+        activateHeroSlide(0, { forceRestart: true });
+      }, dollyStartMs - 180);
+
+      // 헤드라이트(52.5% 63.3%) 방향 부드러운 Dolly-in + 방사형 웜 아이보리 소프트 블룸 확산 시작
       scheduleIntro(() => {
         introDoorOverlay.dataset.step = '3';
 
         if (introHeadlampBloom) {
           introHeadlampBloom.style.transition = 'none';
           introHeadlampBloom.style.opacity = '0';
-          introHeadlampBloom.style.transform = 'scale(0.45)';
+          introHeadlampBloom.style.transform = 'scale(0.35)';
           introHeadlampBloom.style.visibility = 'visible';
           void introHeadlampBloom.offsetWidth;
           introHeadlampBloom.style.transition =
-            'opacity 0.45s ease-in-out 0.25s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s';
-          introHeadlampBloom.style.opacity = '0.45';
-          introHeadlampBloom.style.transform = 'scale(2.8)';
+            'opacity 0.65s cubic-bezier(0.25, 0.1, 0.25, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1)';
+          introHeadlampBloom.style.opacity = '0.78';
+          introHeadlampBloom.style.transform = 'scale(2.55)';
         }
       }, dollyStartMs);
 
-      // E: 헤드라이트 클로즈업 정점에서 웜 아이보리 화이트 베일 전환
+      // 빛 확산 중 오버랩 크로스페이드: 차량 이미지가 서서히 녹아 사라지며 이미 움직이고 있는 영상이 자연스럽게 등장
       scheduleIntro(() => {
-        if (introIvoryVeil) {
-          introIvoryVeil.style.transition = 'opacity 0.28s ease-in-out';
-          introIvoryVeil.style.visibility = 'visible';
-          introIvoryVeil.style.opacity = '1';
+        if (heroSlidesWrap) {
+          void heroSlidesWrap.offsetWidth;
+          heroSlidesWrap.style.transition =
+            'opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1)';
+          heroSlidesWrap.style.opacity = '1';
+          heroSlidesWrap.style.transform = 'scale(1)';
         }
-      }, dollyStartMs + 520);
-
-      // F: Main Hero 영상 섹션 전환, 01 GV80 영상 자동 재생 및 헤더 노출 (약 1.85s 시점)
-      scheduleIntro(() => {
-        introDoorOverlay.style.display = 'none';
-        if (introHeadlampBloom) {
-          introHeadlampBloom.style.opacity = '0';
-          introHeadlampBloom.style.visibility = 'hidden';
-        }
-        setHeroLayerVisible(true);
+        introDoorOverlay.style.transition = 'opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1)';
+        introDoorOverlay.style.opacity = '0';
         hasIntroEnteredHero = true;
-        activateHeroSlide(0, { forceRestart: true });
+      }, dollyStartMs + 360);
 
-        if (introIvoryVeil) {
-          introIvoryVeil.style.transition = 'opacity 0.35s ease-out';
-          introIvoryVeil.style.opacity = '0';
+      // 확산된 빛이 영상 속으로 부드럽게 녹아들며 소멸 + 히어로 텍스트·헤더 노출
+      scheduleIntro(() => {
+        if (introHeadlampBloom) {
+          introHeadlampBloom.style.transition =
+            'opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s ease-out';
+          introHeadlampBloom.style.opacity = '0';
+          introHeadlampBloom.style.transform = 'scale(3.1)';
+        }
+        heroContents.forEach((el) => {
+          el.style.opacity = '';
+          el.style.transform = '';
+        });
+        if (heroProgressEl) {
+          heroProgressEl.style.opacity = '';
+          heroProgressEl.style.pointerEvents = 'auto';
         }
         if (siteHeader) {
           siteHeader.classList.remove('is_intro_hidden');
         }
-      }, dollyStartMs + 800);
+      }, dollyStartMs + 620);
 
-      // 전환 완료: 베일 정리 및 일반 페이지 스크롤 잠금 해제
+      // 전환 완료: 오버레이 정리 및 스크롤 잠금 해제
       scheduleIntro(() => {
-        if (introIvoryVeil) {
-          introIvoryVeil.style.visibility = 'hidden';
+        introDoorOverlay.style.display = 'none';
+        introDoorOverlay.style.transition = 'none';
+        if (heroSlidesWrap) {
+          heroSlidesWrap.style.transition = '';
+          heroSlidesWrap.style.transform = '';
+        }
+        if (introHeadlampBloom) {
+          introHeadlampBloom.style.visibility = 'hidden';
+          introHeadlampBloom.style.transition = 'none';
         }
         document.body.classList.remove('is_intro_locked');
         isIntroAnimating = false;
-      }, dollyStartMs + 1160);
+      }, dollyStartMs + 1320);
       return;
     }
 
-    // 2 -> 1: 역스크롤 — 영상 최상단에서 위로 휠 -> 화이트 전환 -> 헤드라이트 줌아웃 & 1차 열림(step 1) 복귀
+    // 2 -> 1: 역스크롤 — 영상 최상단에서 위로 휠 -> 방사형 빛 통과 크로스페이드 -> 헤드라이트 줌아웃 & 1차 열림(step 1) 복귀
     if (prevStep === 2 && targetStep === 1) {
       window.scrollTo(0, 0);
       document.body.classList.add('is_intro_locked');
       if (siteHeader) siteHeader.classList.add('is_intro_hidden');
 
-      if (introIvoryVeil) {
-        introIvoryVeil.style.transition = 'opacity 0.28s ease-out';
-        introIvoryVeil.style.visibility = 'visible';
-        introIvoryVeil.style.opacity = '1';
+      heroContents.forEach((el) => {
+        el.style.opacity = '0';
+      });
+      if (heroProgressEl) {
+        heroProgressEl.style.opacity = '0';
+        heroProgressEl.style.pointerEvents = 'none';
       }
+
+      // 인트로 레이어를 줌인(step 3) 상태, opacity 0으로 준비한 뒤 빛 확산과 함께 크로스페이드 복귀
+      introDoorOverlay.style.display = '';
+      introDoorOverlay.style.transition = 'none';
+      introDoorOverlay.style.opacity = '0';
+      introDoorOverlay.dataset.step = '3';
+      [introDoorScene, introDoorLeft, introDoorRight].forEach((el) => {
+        if (el) el.style.transition = 'none';
+      });
+      void introDoorOverlay.offsetWidth;
+      [introDoorScene, introDoorLeft, introDoorRight].forEach((el) => {
+        if (el) el.style.transition = '';
+      });
+
+      if (introHeadlampBloom) {
+        introHeadlampBloom.style.transition = 'none';
+        introHeadlampBloom.style.opacity = '0';
+        introHeadlampBloom.style.transform = 'scale(2.4)';
+        introHeadlampBloom.style.visibility = 'visible';
+        void introHeadlampBloom.offsetWidth;
+        introHeadlampBloom.style.transition =
+          'opacity 0.42s ease-out, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
+        introHeadlampBloom.style.opacity = '0.55';
+        introHeadlampBloom.style.transform = 'scale(1.15)';
+      }
+
+      introDoorOverlay.style.transition = 'opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1)';
+      introDoorOverlay.style.opacity = '1';
+
+      if (heroSlidesWrap) {
+        heroSlidesWrap.style.transition =
+          'opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)';
+        heroSlidesWrap.style.opacity = '0';
+        heroSlidesWrap.style.transform = 'scale(1.04)';
+      }
+
+      // 줌인 상태가 겹쳐진 직후 부드럽게 줌아웃 + 도어 1차 위치 복원 + 빛 소멸
+      scheduleIntro(() => {
+        introDoorOverlay.dataset.step = '1';
+
+        if (introHeadlampBloom) {
+          introHeadlampBloom.style.transition =
+            'opacity 0.55s ease-out, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
+          introHeadlampBloom.style.opacity = '0';
+          introHeadlampBloom.style.transform = 'scale(0.35)';
+        }
+      }, 220);
 
       scheduleIntro(() => {
         setHeroLayerVisible(false);
+        if (heroSlidesWrap) {
+          heroSlidesWrap.style.transition = '';
+          heroSlidesWrap.style.transform = '';
+        }
         hasIntroEnteredHero = false;
         activeHeroIndex = -1;
         lockAllHeroVideos();
 
-        introDoorOverlay.style.display = '';
-        introDoorOverlay.dataset.step = '3';
-        [introDoorScene, introDoorLeft, introDoorRight].forEach((el) => {
-          if (el) el.style.transition = 'none';
-        });
-        void introDoorOverlay.offsetWidth;
-        [introDoorScene, introDoorLeft, introDoorRight].forEach((el) => {
-          if (el) el.style.transition = '';
-        });
-        introDoorOverlay.dataset.step = '1';
-
-        if (introIvoryVeil) {
-          introIvoryVeil.style.transition = 'opacity 0.4s ease-out';
-          introIvoryVeil.style.opacity = '0';
-        }
-      }, 300);
-
-      scheduleIntro(() => {
-        if (introIvoryVeil) {
-          introIvoryVeil.style.visibility = 'hidden';
+        if (introHeadlampBloom) {
+          introHeadlampBloom.style.visibility = 'hidden';
+          introHeadlampBloom.style.transition = 'none';
         }
         isIntroAnimating = false;
-      }, 1200);
+      }, 1150);
     }
   };
 

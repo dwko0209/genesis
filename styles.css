@@ -799,8 +799,8 @@ body.is_ownership_locked {
   position: relative;
   top: auto;
   width: 100%;
-  height: 100vh;
-  min-height: 760px;
+  height: clamp(820px, 61.5625vw, 1182px);
+  min-height: 820px;
   overflow: hidden;
   background-color: #0b0b0c;
 }
@@ -819,7 +819,7 @@ body.is_ownership_locked {
   position: absolute;
   left: 11%;
   right: 11%;
-  bottom: 43.0%;
+  bottom: 41.2%;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -960,7 +960,7 @@ body.is_ownership_locked {
 .vehicle-angle-toggle {
   position: absolute;
   right: max(40px, calc((100% - 1280px) / 2 + 4px));
-  top: 25.5%;
+  top: 27.92%;
   z-index: 6;
   display: inline-flex;
   align-items: center;
@@ -1007,7 +1007,7 @@ body.is_ownership_locked {
 .vehicle__head {
   position: absolute;
   left: max(40px, calc((100% - var(--content-max)) / 2 + 40px));
-  top: 132px;
+  top: clamp(92px, 6.875vw, 132px);
   margin-bottom: 0;
   z-index: 5;
 }
@@ -1029,7 +1029,7 @@ body.is_ownership_locked {
   color: #ffffff;
   letter-spacing: -1.5px;
   line-height: 1;
-  margin-bottom: clamp(14px, 1vw, 20px);
+  margin-bottom: clamp(10px, 0.94vw, 18px);
 }
 
 .vehicle__head .section-head__desc {
@@ -1065,7 +1065,7 @@ body.is_ownership_locked {
 
 .vehicle-label--right {
   left: 60%;
-  top: 59.5%;
+  top: 60.0%;
   align-items: flex-start;
   z-index: 6;
 }
@@ -1155,7 +1155,7 @@ body.is_ownership_locked {
 .vehicle-filter-panel {
   position: absolute;
   left: 50%;
-  top: 67.8%;
+  top: 67.0%;
   transform: translateX(-50%);
   width: 66.67%;
   max-width: 1280px;
@@ -3028,7 +3028,7 @@ body.is_ownership_locked {
 /* ==================== SECTION 04.5: 뉴스 & 저널 (웜 아이보리 무한 마키 + 스크롤 필 워터마크) ==================== */
 .section--news_journal {
   position: relative;
-  height: 150vh;
+  height: auto;
   padding: 0;
   background-color: #f6f4f0;
   color: #141414;
@@ -3078,11 +3078,12 @@ body.is_ownership_locked {
 }
 
 .news_journal_sticky_viewport {
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  position: relative;
+  top: auto;
+  height: auto;
+  min-height: clamp(960px, 99.01vw, 1901px);
   width: 100%;
-  padding: clamp(104px, 10.5vh, 124px) 0 clamp(132px, 14vh, 162px);
+  padding: clamp(140px, 16.04vw, 308px) 0 clamp(240px, 32.4vw, 622px);
   background: linear-gradient(180deg, #f6f4f0 0%, #f3f0ea 100%);
   overflow: hidden;
   display: flex;
@@ -3108,19 +3109,36 @@ body.is_ownership_locked {
 }
 
 .news_journal_eyebrow {
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.25vw, 24px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
   color: #9a7449;
+  margin-bottom: clamp(14px, 1.25vw, 24px);
 }
 
 .news_journal_title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.125vw, 60px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.025em;
   color: #141414;
-  margin-bottom: clamp(14px, 1vw, 20px);
+  margin-bottom: clamp(16px, 1.72vw, 33px);
 }
 
 .news_journal_desc {
+  font-size: clamp(15px, 1.45vw, 27.84px);
+  font-weight: 200;
+  line-height: 1.35;
+  letter-spacing: -0.7px;
   color: #555555;
 }
 
 .news_journal_all_link {
+  position: relative;
+  top: clamp(0px, 10.94vw, 210px);
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -3144,7 +3162,7 @@ body.is_ownership_locked {
   position: relative;
   z-index: 3;
   width: 100vw;
-  margin: auto 0;
+  margin: clamp(96px, 14.06vw, 270px) 0 0;
   padding: 12px 0 16px;
   overflow: hidden;
 }
@@ -3201,8 +3219,8 @@ body.is_ownership_locked {
 .news_marquee_set {
   display: flex;
   align-items: stretch;
-  gap: 32px;
-  padding-right: 32px;
+  gap: 26px;
+  padding-right: 26px;
 }
 
 .news_card {
@@ -3314,8 +3332,8 @@ body.is_ownership_locked {
 /* 하단 대형 워터마크 GENESIS NEWS (Ownership과 위치·크기·자간 동일 + 스크롤 좌->우 컬러 필 + 미세 패럴랙스) */
 .news_watermark_wrap {
   position: absolute;
-  right: 2.5%;
-  bottom: 24px;
+  right: 3.75%;
+  bottom: clamp(64px, 8.39vw, 161px);
   display: inline-block;
   pointer-events: none;
   user-select: none;
@@ -3369,9 +3387,9 @@ body.is_ownership_locked {
 .support_sticky_viewport {
   position: relative;
   top: auto;
-  min-height: auto;
+  min-height: clamp(820px, 61.5625vw, 1182px);
   width: 100%;
-  padding: clamp(120px, 9.4vw, 180px) 0 clamp(120px, 9.4vw, 180px);
+  padding: clamp(88px, 7.55vw, 145px) 0 clamp(64px, 5.31vw, 102px);
   background: #f6f4f0;
   overflow: hidden;
   display: flex;
@@ -3389,7 +3407,7 @@ body.is_ownership_locked {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  gap: clamp(56px, 5vw, 96px);
+  gap: 80px;
   padding: 0;
   background: transparent;
   color: #141414;
@@ -3402,7 +3420,7 @@ body.is_ownership_locked {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 40px;
+  gap: 28px;
   padding-top: 0;
 }
 
@@ -3412,8 +3430,8 @@ body.is_ownership_locked {
 }
 
 .faq_search_wrap {
-  margin-top: 32px;
-  margin-bottom: 12px;
+  margin-top: 28px;
+  margin-bottom: 8px;
   height: 50px;
   padding: 0 16px;
   background-color: #fcfbf9;
@@ -3500,7 +3518,7 @@ body.is_ownership_locked {
 .support_left_lists {
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 34px;
 }
 
 .support__head {
@@ -3520,7 +3538,7 @@ body.is_ownership_locked {
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.2;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 .support_desc {
@@ -3736,7 +3754,7 @@ body.is_ownership_locked {
 }
 
 .consult-head {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
 }
 
 .consult-head h3 {
@@ -3755,13 +3773,13 @@ body.is_ownership_locked {
 .consult-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 .form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
 }
 
 .form-field {
@@ -4490,6 +4508,8 @@ body.is_ownership_locked {
   z-index: 40;
   overflow: hidden;
   background-color: #050506;
+  opacity: 1;
+  will-change: opacity;
 }
 
 .intro_door_scene {
@@ -4679,10 +4699,10 @@ body.is_ownership_locked {
   transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Step 3 (자동 이어짐): 차량 두 줄 헤드라이트(52.5% 63.3%) 중심 부드러운 카메라 Dolly-in -> 영상 전환 */
+/* Step 3 (자동 이어짐): 차량 두 줄 헤드라이트(52.5% 63.3%) 중심 부드러운 가감속 Dolly-in -> 빛 확산 크로스페이드 */
 .intro_door_overlay[data-step="3"] .intro_door_scene {
-  transform: scale(2.85);
-  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(2.95);
+  transition: transform 1.25s cubic-bezier(0.32, 0.04, 0.22, 1);
 }
 
 /* 역스크롤(1 -> 0): Image B -> Image A 복원 + 문 닫힘 + 텍스트 복원 */
@@ -4760,27 +4780,22 @@ body.is_ownership_locked {
   visibility: hidden;
   transform-origin: 52.5% 63.3%;
   background: radial-gradient(
-    circle at 52.5% 63.3%,
-    #ffffff 0%,
-    #faf8f5 28%,
-    rgba(247, 245, 240, 0.6) 52%,
-    rgba(247, 245, 240, 0) 74%
+    ellipse 58% 48% at 52.5% 63.3%,
+    rgba(255, 250, 240, 0.88) 0%,
+    rgba(248, 239, 224, 0.62) 26%,
+    rgba(236, 223, 202, 0.32) 52%,
+    rgba(224, 208, 184, 0.08) 72%,
+    rgba(224, 208, 184, 0) 88%
   );
+  filter: blur(28px);
   mix-blend-mode: screen;
   will-change: transform, opacity;
 }
 
+/* 기존 전체 화이트 베일 비활성화 (헤드라이트 방사형 빛 확산 + 영상 크로스페이드로 대체) */
 .intro_ivory_veil {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 45;
+  display: none;
   pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f7f5f0 68%, #efece5 100%);
-  will-change: opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5681,6 +5696,10 @@ video {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
+  }
+
+  .news_journal_all_link {
+    top: auto;
   }
 
   .news_marquee_viewport {
