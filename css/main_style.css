@@ -390,7 +390,7 @@
 .vehicle-angle-toggle {
   position: absolute;
   right: max(40px, calc((100% - 1280px) / 2 + 4px));
-  top: 27.92%;
+  top: 22.8%;
   z-index: 6;
   display: inline-flex;
   align-items: center;
@@ -2196,7 +2196,7 @@
 .membership-photo-wrap {
   position: absolute;
   right: 0;
-  top: clamp(240px, 24.5vw, 470px);
+  top: clamp(290px, 29.4vw, 565px);
   bottom: auto;
   width: 58vw;
   height: clamp(420px, 34.4vw, 660px);

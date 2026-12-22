@@ -2484,7 +2484,7 @@
 
     const sectionSpecs = [
       { id: 'brand', topSel: '.section-head', bottomSel: '.brand-bento', mode: 'center-bounds' },
-      { id: 'vehicle', mode: 'center-section' },
+      { id: 'vehicle', mode: 'vehicle-frame' },
       { id: 'service', topSel: '.section-head', bottomSel: '.service-grid', mode: 'center-bounds' },
       { id: 'membership', topSel: '.section-head', bottomSel: '.membership-tabs', mode: 'center-bounds' },
       { id: 'news_journal', topSel: '.news_journal_head_wrap', bottomSel: '.news_marquee_viewport', mode: 'center-bounds' },
@@ -2529,6 +2529,11 @@
       const vh = Math.max(1, window.innerHeight);
       const secTop = getLayoutTop(item.el);
       const secHeight = item.el.offsetHeight;
+
+      if (item.mode === 'vehicle-frame') {
+        // 나에게 맞는 제네시스 찾기: 상단 헤어라인·타이틀·차량·추천 기준 패널 전체가 한 화면에 들어오는 최적 프레임
+        return Math.round(secTop + Math.min(26, Math.max(0, (secHeight - vh) * 0.25)));
+      }
 
       if (item.mode === 'center-section') {
         return Math.round(secTop + Math.max(0, (secHeight - vh) / 2));
@@ -2675,14 +2680,16 @@
       const scrollingUp = curY < prevY;
       if (!scrollingDown && !scrollingUp) return;
 
-      const triggerZone = 150;
+      const triggerZone = 220;
       for (let i = 0; i < targets.length; i += 1) {
         const item = targets[i];
         if (releasedSections.has(item.id)) continue;
 
         const focusY = getFocusScrollY(item);
-        const crossedDown = scrollingDown && prevY < focusY - 24 && curY >= focusY - triggerZone && curY <= focusY + 260;
-        const crossedUp = scrollingUp && prevY > focusY + 24 && curY <= focusY + triggerZone && curY >= focusY - 260;
+        const crossedDown =
+          scrollingDown && prevY < focusY + 40 && curY >= focusY - triggerZone && curY <= focusY + 340;
+        const crossedUp =
+          scrollingUp && prevY > focusY - 40 && curY <= focusY + triggerZone && curY >= focusY - 340;
 
         if (crossedDown || crossedUp) {
           snapAndHoldSection(item, focusY);
