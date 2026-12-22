@@ -458,6 +458,7 @@
   const isOverlayModalActive = () =>
     document.body.classList.contains('is_login_open') ||
     document.body.classList.contains('is_vehicle_modal_open') ||
+    document.body.classList.contains('is_support_page_open') ||
     document.getElementById('navDrawer')?.classList.contains('is-open') ||
     document.getElementById('compareModal')?.classList.contains('is-open');
 
@@ -610,12 +611,18 @@
     }
   }
 
-  // 1. 헤더 스크롤 상태 & 햄버거 드로어
+  // 1. 헤더 스크롤 상태 & 햄버거 드로어 (좌측 메인 메뉴 / 우측 모델 라인업 패널 독립 상태 관리)
   const hamBtn = document.getElementById('hamBtn');
   const navDrawer = document.getElementById('navDrawer');
   const drawerBackdrop = document.getElementById('drawerBackdrop');
   const drawerClose = document.getElementById('drawerClose');
+  const drawerModelsTrigger = document.getElementById('drawerModelsTrigger');
+  const drawerModelsPanel = document.getElementById('drawerModelsPanel');
+  const drawerModelsClose = document.getElementById('drawerModelsClose');
   const drawerLinks = document.querySelectorAll('.drawer-link, .nav-drawer__utility a');
+
+  let isDrawerOpen = false;
+  let isDrawerModelsOpen = false;
 
   const onScroll = () => {
     if (window.scrollY > 40) {
@@ -627,21 +634,136 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  const setDrawerModels = (open) => {
+    const nextState = Boolean(open) && isDrawerOpen;
+    if (isDrawerModelsOpen === nextState) {
+      if (!nextState) {
+        navDrawer.classList.remove('is-models-open');
+        if (drawerModelsPanel) drawerModelsPanel.setAttribute('aria-hidden', 'true');
+        if (drawerModelsTrigger) {
+          drawerModelsTrigger.classList.remove('is-active');
+          drawerModelsTrigger.setAttribute('aria-expanded', 'false');
+        }
+      }
+      return;
+    }
+
+    isDrawerModelsOpen = nextState;
+    navDrawer.classList.toggle('is-models-open', nextState);
+    if (drawerModelsPanel) {
+      drawerModelsPanel.setAttribute('aria-hidden', String(!nextState));
+      if (nextState) drawerModelsPanel.scrollTop = 0;
+    }
+    if (drawerModelsTrigger) {
+      drawerModelsTrigger.classList.toggle('is-active', nextState);
+      drawerModelsTrigger.setAttribute('aria-expanded', String(nextState));
+    }
+  };
+
   const setDrawer = (open) => {
-    navDrawer.classList.toggle('is-open', open);
-    drawerBackdrop.classList.toggle('is-open', open);
-    navDrawer.setAttribute('aria-hidden', String(!open));
-    drawerBackdrop.setAttribute('aria-hidden', String(!open));
-    hamBtn.setAttribute('aria-expanded', String(open));
-    if (open) {
+    const nextOpen = Boolean(open);
+    isDrawerOpen = nextOpen;
+
+    // 햄버거 메뉴 최초 진입 시 및 전체 닫힘 시 항상 우측 모델 라인업 패널을 닫힘 상태로 초기화
+    setDrawerModels(false);
+
+    navDrawer.classList.toggle('is-open', nextOpen);
+    drawerBackdrop.classList.toggle('is-open', nextOpen);
+    navDrawer.setAttribute('aria-hidden', String(!nextOpen));
+    drawerBackdrop.setAttribute('aria-hidden', String(!nextOpen));
+    hamBtn.setAttribute('aria-expanded', String(nextOpen));
+    if (nextOpen) {
       document.body.style.overflow = 'hidden';
     } else if (
       !document.body.classList.contains('is_vehicle_modal_open') &&
+      !document.body.classList.contains('is_support_page_open') &&
       !document.body.classList.contains('is_login_open')
     ) {
       document.body.style.overflow = '';
     }
   };
+
+  // 독립 고객지원 페이지 오버레이 & 글로벌 Q&A 플로팅 버튼 제어
+  const supportPageOverlay = document.getElementById('support_page_overlay');
+  const supportPageScroll = document.getElementById('support_page_scroll');
+  const supportPageClose = document.getElementById('support_page_close');
+  const supportPageLogoBtn = document.getElementById('support_page_logo_btn');
+  const globalQaFab = document.getElementById('global_qa_fab');
+  let savedMainScrollYForSupport = null;
+
+  const openSupportPage = () => {
+    if (!supportPageOverlay) return;
+    // 이미 고객지원 페이지가 열려 있으면 중복 오픈하지 않고 상단으로만 부드럽게 이동
+    if (supportPageOverlay.classList.contains('is_open')) {
+      if (supportPageScroll && supportPageScroll.scrollTop > 10) {
+        supportPageScroll.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    savedMainScrollYForSupport = window.scrollY;
+    if (navDrawer && navDrawer.classList.contains('is-open')) {
+      setDrawer(false);
+    }
+    if (vehicleModalOverlay && vehicleModalOverlay.classList.contains('is_open')) {
+      closeVehicleModal();
+    }
+
+    document.body.classList.add('is_support_page_open');
+    document.body.style.overflow = 'hidden';
+    supportPageOverlay.classList.add('is_open');
+    supportPageOverlay.setAttribute('aria-hidden', 'false');
+    if (supportPageScroll) supportPageScroll.scrollTop = 0;
+    if (globalQaFab) {
+      globalQaFab.classList.add('is_active');
+      globalQaFab.setAttribute('aria-expanded', 'true');
+    }
+  };
+
+  const closeSupportPage = () => {
+    if (!supportPageOverlay || !supportPageOverlay.classList.contains('is_open')) return;
+    if (typeof setInquiryModal === 'function') setInquiryModal(false);
+    supportPageOverlay.classList.remove('is_open');
+    supportPageOverlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('is_support_page_open');
+    if (globalQaFab) {
+      globalQaFab.classList.remove('is_active');
+      globalQaFab.setAttribute('aria-expanded', 'false');
+    }
+    if (
+      !navDrawer.classList.contains('is-open') &&
+      !document.body.classList.contains('is_vehicle_modal_open') &&
+      !document.body.classList.contains('is_login_open')
+    ) {
+      document.body.style.overflow = '';
+    }
+    if (savedMainScrollYForSupport !== null) {
+      window.scrollTo({ top: savedMainScrollYForSupport, behavior: 'auto' });
+      savedMainScrollYForSupport = null;
+    }
+  };
+
+  if (globalQaFab) {
+    globalQaFab.addEventListener('click', () => openSupportPage());
+  }
+  if (supportPageClose) {
+    supportPageClose.addEventListener('click', closeSupportPage);
+  }
+  if (supportPageLogoBtn) {
+    supportPageLogoBtn.addEventListener('click', closeSupportPage);
+  }
+
+  // 기존 #support 링크(히어로 CTA, 오너십·고객서비스 카드, 멤버십·뉴스·푸터 등) 클릭 시 독립 고객지원 페이지로 연결
+  document.querySelectorAll('a[href="#support"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const inquiryType = link.dataset.inquiryType;
+      if (inquiryType && typeof selectInquiryType === 'function') {
+        selectInquiryType(inquiryType);
+      }
+      openSupportPage();
+    });
+  });
 
   // 독립 풀스크린 모달: 나에게 맞는 제네시스 찾기 (VEHICLE RECOMMENDATION)
   const vehicleModalOverlay = document.getElementById('vehicle_modal_overlay');
@@ -678,6 +800,7 @@
     document.body.classList.remove('is_vehicle_modal_open');
     if (
       !navDrawer.classList.contains('is-open') &&
+      !document.body.classList.contains('is_support_page_open') &&
       !document.body.classList.contains('is_login_open')
     ) {
       document.body.style.overflow = '';
@@ -700,8 +823,19 @@
   hamBtn.addEventListener('click', () => setDrawer(true));
   drawerClose.addEventListener('click', () => setDrawer(false));
   drawerBackdrop.addEventListener('click', () => setDrawer(false));
+  if (drawerModelsClose) {
+    drawerModelsClose.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setDrawerModels(false);
+    });
+  }
   drawerLinks.forEach((link) =>
     link.addEventListener('click', (e) => {
+      if (link.dataset.drawerModels === 'true') {
+        e.preventDefault();
+        setDrawerModels(!isDrawerModelsOpen);
+        return;
+      }
       const href = link.getAttribute('href');
       if (link.dataset.openVehicleModal === 'true' || href === '#vehicle') {
         e.preventDefault();
@@ -1259,9 +1393,7 @@
           : `${cleanModel} 시승신청 문의가 자동 선택되었습니다. 희망 일정을 입력해 주세요.`;
     }
 
-    if (supportSec) {
-      supportSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    openSupportPage();
     if (contentInput) {
       setTimeout(() => contentInput.focus({ preventScroll: true }), 420);
     }
@@ -1337,6 +1469,10 @@
       }
       if (typeof setInquiryModal === 'function' && document.getElementById('inquiryModal')?.classList.contains('is-open')) {
         setInquiryModal(false);
+        return;
+      }
+      if (supportPageOverlay && supportPageOverlay.classList.contains('is_open')) {
+        closeSupportPage();
         return;
       }
       if (vehicleModalOverlay && vehicleModalOverlay.classList.contains('is_open')) {
@@ -2660,7 +2796,6 @@
       { id: 'service', topSel: '.section-head', bottomSel: '.service-grid', mode: 'center-bounds' },
       { id: 'membership', topSel: '.section-head', bottomSel: '.membership-tabs', mode: 'center-bounds' },
       { id: 'news_journal', topSel: '.news_journal_head_wrap', bottomSel: '.news_marquee_viewport', mode: 'center-bounds' },
-      { id: 'support', topSel: '.support-panel', bottomSel: '.support-panel', mode: 'center-bounds' },
     ];
 
     const targets = sectionSpecs
@@ -2685,6 +2820,7 @@
       document.body.classList.contains('is_intro_locked') ||
       document.body.classList.contains('is_login_open') ||
       document.body.classList.contains('is_vehicle_modal_open') ||
+      document.body.classList.contains('is_support_page_open') ||
       document.getElementById('navDrawer')?.classList.contains('is-open') ||
       document.getElementById('compareModal')?.classList.contains('is-open');
 

@@ -34,7 +34,7 @@
         </button>
       </div>
       <nav class="nav-drawer__list">
-        <a href="#hero" class="drawer-link is-active" data-drawer-models="true">
+        <a href="#hero" class="drawer-link" id="drawerModelsTrigger" data-drawer-models="true" role="button" aria-expanded="false" aria-controls="drawerModelsPanel">
           <span class="drawer-link__num">01</span>
           <span class="drawer-link__ko">모델 라인업</span>
           <span class="drawer-link__en">· Models</span>
@@ -73,10 +73,18 @@
     </div>
 
     <!-- 우측 모델 라인업 8종 패널 (피그마 2680:1462 원본 이미지) -->
-    <div class="nav-drawer__models" aria-label="제네시스 전체 모델 라인업">
+    <div class="nav-drawer__models" id="drawerModelsPanel" aria-label="제네시스 전체 모델 라인업" aria-hidden="true">
+      <div class="nav-drawer__models-inner">
       <div class="drawer-models__head">
         <span>MODELS LINEUP</span>
-        <strong>전체 모델 8종</strong>
+        <div class="drawer-models__head-right">
+          <strong>전체 모델 8종</strong>
+          <button type="button" class="drawer-close drawer-models__close" id="drawerModelsClose" aria-label="모델 라인업 패널 닫기">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M5 5l14 14M19 5L5 19" />
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="drawer-models__grid">
         <div class="drawer-model-card" role="button" tabindex="0" data-model-type="승용" data-model-fuel="가솔린" data-model-name="G90">
@@ -135,6 +143,7 @@
           <img src="./asset/img/model_gv60.png" alt="GV60" class="drawer-model-card__img" />
           <div class="drawer-model-card__badges"><span class="fuel-badge">EV</span></div>
         </div>
+      </div>
       </div>
     </div>
   </aside>
@@ -941,8 +950,95 @@
       </div>
     </section>
 
-    <!-- ==================== SECTION 05: 고객 지원 (모던 에디토리얼 비대칭 2컬럼 스플릿) ==================== -->
-    <section id="support" class="section section--support editorial_reveal_section">
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-col">
+          <h4>GENESIS Information</h4>
+          <ul class="footer-links">
+            <li><a href="#brand">브랜드 소개</a></li>
+            <li><a href="#news_journal">뉴스룸</a></li>
+            <li><a href="#support">채용 정보</a></li>
+            <li><a href="#support">제휴 문의</a></li>
+            <li><a href="#hero">글로벌 사이트</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col footer_col_center">
+          <h4>Customer Center</h4>
+          <a href="tel:080-700-6000" class="footer_center_phone">080-700-6000</a>
+          <p class="footer_center_hours">평일 09:00–18:00 · 긴급출동 24시간 연중무휴</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Follow GENESIS</h4>
+          <div class="footer-sns">
+            <a href="#hero" aria-label="Instagram">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+                <circle cx="12" cy="12" r="4.2" />
+                <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
+            <a href="#hero" aria-label="YouTube">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="4" />
+                <polygon points="10,9.2 15.5,12 10,14.8" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
+            <a href="#hero" aria-label="Facebook">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5h3l.7-3.5h-3.7V7.8c0-.8.5-1.3 1.4-1.3H15V3z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-logo-box" id="footer_logo_top_btn" role="button" tabindex="0" aria-label="맨 위로 이동">
+          <img src="./asset/img/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img genesis-logo-img--footer" />
+        </div>
+      </div>
+
+      <div class="footer-divider"></div>
+
+      <div class="footer-bottom">
+        <ul class="footer-policy">
+          <li><a href="#hero">사이트맵</a></li>
+          <li><a href="#hero">쿠키 정책</a></li>
+          <li><a href="#hero">이용약관</a></li>
+          <li><a href="#hero" class="footer_policy_privacy"><strong>개인정보 처리방침</strong></a></li>
+          <li><a href="#hero">법적 고지</a></li>
+        </ul>
+        <p class="footer-copy">© Copyright 2026 Hyundai Motor Company. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 독립 고객지원 페이지 오버레이: GENESIS Customer Support (무엇을 도와드릴까요?) -->
+  <div
+    class="support_page_overlay"
+    id="support_page_overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="support_page_title"
+    aria-hidden="true"
+  >
+    <header class="support_page_header">
+      <button type="button" class="support_page_logo_btn" id="support_page_logo_btn" aria-label="메인 페이지로 돌아가기">
+        <img src="./asset/img/genesis_logo_header.png?v=3" alt="GENESIS" class="support_page_logo_img" />
+      </button>
+      <button type="button" class="support_page_close" id="support_page_close" aria-label="메인 페이지로 돌아가기">
+        <span>MAIN PAGE</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" />
+        </svg>
+      </button>
+    </header>
+    <div class="support_page_scroll" id="support_page_scroll">
+<section id="support" class="section section--support editorial_reveal_section is_editorial_visible">
       <div class="support_sticky_viewport">
       <div class="container support__inner">
         <div class="support-panel">
@@ -950,7 +1046,7 @@
             <div class="support_left_top">
               <div class="section-head support__head">
                 <p class="section-head__eyebrow support_eyebrow editorial_stagger_item" style="--stagger-delay: 0s;">GENESIS Customer Support</p>
-                <h2 class="section-head__title support_title editorial_stagger_item" style="--stagger-delay: 0.08s;">무엇을 도와드릴까요?</h2>
+                <h2 id="support_page_title" class="section-head__title support_title editorial_stagger_item" style="--stagger-delay: 0.08s;">무엇을 도와드릴까요?</h2>
                 <p class="section-head__desc support_desc editorial_stagger_item" style="--stagger-delay: 0.16s;">상담부터 서비스 안내까지, 필요한 순간마다 제네시스가 함께합니다.</p>
               </div>
 
@@ -1095,73 +1191,8 @@
       </div>
       </div>
     </section>
-  </main>
-
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-top">
-        <div class="footer-col">
-          <h4>GENESIS Information</h4>
-          <ul class="footer-links">
-            <li><a href="#brand">브랜드 소개</a></li>
-            <li><a href="#news_journal">뉴스룸</a></li>
-            <li><a href="#support">채용 정보</a></li>
-            <li><a href="#support">제휴 문의</a></li>
-            <li><a href="#hero">글로벌 사이트</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col footer_col_center">
-          <h4>Customer Center</h4>
-          <a href="tel:080-700-6000" class="footer_center_phone">080-700-6000</a>
-          <p class="footer_center_hours">평일 09:00–18:00 · 긴급출동 24시간 연중무휴</p>
-        </div>
-
-        <div class="footer-col">
-          <h4>Follow GENESIS</h4>
-          <div class="footer-sns">
-            <a href="#hero" aria-label="Instagram">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
-                <circle cx="12" cy="12" r="4.2" />
-                <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none" />
-              </svg>
-            </a>
-            <a href="#hero" aria-label="YouTube">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="5" width="20" height="14" rx="4" />
-                <polygon points="10,9.2 15.5,12 10,14.8" fill="currentColor" stroke="none" />
-              </svg>
-            </a>
-            <a href="#hero" aria-label="Facebook">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5h3l.7-3.5h-3.7V7.8c0-.8.5-1.3 1.4-1.3H15V3z" />
-              </svg>
-            </a>
-          </div>
-        </div>
-
-        <div class="footer-logo-box" id="footer_logo_top_btn" role="button" tabindex="0" aria-label="맨 위로 이동">
-          <img src="./asset/img/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img genesis-logo-img--footer" />
-        </div>
-      </div>
-
-      <div class="footer-divider"></div>
-
-      <div class="footer-bottom">
-        <ul class="footer-policy">
-          <li><a href="#hero">사이트맵</a></li>
-          <li><a href="#hero">쿠키 정책</a></li>
-          <li><a href="#hero">이용약관</a></li>
-          <li><a href="#hero" class="footer_policy_privacy"><strong>개인정보 처리방침</strong></a></li>
-          <li><a href="#hero">법적 고지</a></li>
-        </ul>
-        <p class="footer-copy">© Copyright 2026 Hyundai Motor Company. All Rights Reserved.</p>
-      </div>
     </div>
-  </footer>
-
+  </div>
   <!-- 독립 풀스크린 모달: 나에게 맞는 제네시스 찾기 (VEHICLE RECOMMENDATION) -->
   <div
     class="vehicle_modal_overlay"
@@ -1500,6 +1531,24 @@
     </div>
   </div>
 
+  <!-- 글로벌 Q&A 고객지원 플로팅 버튼 (전 페이지·전 스크롤 구간 고정) -->
+  <button
+    type="button"
+    class="global_qa_fab"
+    id="global_qa_fab"
+    aria-label="Q&A 고객지원 열기"
+    aria-controls="support_page_overlay"
+    aria-expanded="false"
+  >
+    <span class="global_qa_fab__label">Q&amp;A 고객지원</span>
+    <span class="global_qa_fab__icon" aria-hidden="true">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        <line x1="8.5" y1="10.5" x2="15.5" y2="10.5" />
+        <line x1="8.5" y1="14" x2="13" y2="14" />
+      </svg>
+    </span>
+  </button>
   <script src="./js/common.js"></script>
 </body>
 </html>
