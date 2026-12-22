@@ -1,0 +1,107 @@
+@font-face {
+  font-family: 'GenesisSans Text KR OTF';
+  src:
+    local('GenesisSans Text KR OTF Regular'),
+    local('GenesisSansTextKROTFRegular'),
+    url('../asset/font/GenesisSansTextKROTFRegular.otf') format('opentype');
+  font-weight: 300 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'GenesisSans Text KR OTF';
+  src:
+    local('GenesisSans Text KR OTF Medium'),
+    local('GenesisSansTextKROTFMedium'),
+    url('../asset/font/GenesisSansTextKROTFMedium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'GenesisSans Text KR OTF';
+  src:
+    local('GenesisSans Text KR OTF Bold'),
+    local('GenesisSansTextKROTFBold'),
+    url('../asset/font/GenesisSansTextKROTFBold.otf') format('opentype');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg-hero: #0b0b0c;
+  --bg-dark-deep: #1a1a1a;
+  --bg-dark-btn: #1c1b19;
+  --bg-dark-warm: #242321;
+  --bg-dark-card: #262421;
+  --bg-light-ivory: #f5f4f0;
+  --bg-light-panel: #f8f7f4;
+
+  --text-white: #ffffff;
+  --text-hero: #cfcfcf;
+  --text-muted-dark: #d6d1cb;
+  --text-sub-dark: #b7b4ae;
+  --text-dark-strong: #171717;
+  --text-dark-body: #242424;
+  --text-dark-sub: #625d54;
+  --text-dark-muted: #636363;
+
+  --accent-gold: #c6a477;
+  --accent-sand: #d9cbb8;
+  --accent-pill: #d8c7ae;
+  --accent-champagne: #e6d6b8;
+  --accent-bronze: #b7a88b;
+  --accent-bronze-deep: #b49a79;
+  --border-light: #ddd8ce;
+  --border-input: #d5d1c9;
+
+  --font-display: 'GenesisSans Text KR OTF', 'GenesisSans_Text_KR_OTF', 'Pretendard Variable', 'Noto Sans KR', 'Inter', sans-serif;
+  --font-body: 'GenesisSans Text KR OTF', 'GenesisSans_Text_KR_OTF', 'Noto Sans KR', 'Pretendard Variable', 'Inter', sans-serif;
+  --container-max: 1600px;
+  --content-max: 1472px;
+  --grid-left: clamp(24px, 13.5%, 257px);
+  --shadow-text: 0px 4px 4px #0000002b;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: #0b0b0c;
+  color: var(--text-white);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+main {
+  background-color: #0b0b0c;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+

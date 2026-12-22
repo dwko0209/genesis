@@ -1,0 +1,921 @@
+/* ==================== 반응형 ==================== */
+@media (max-width: 1200px) {
+  .brand-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .story-card--large {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 360px;
+  }
+
+  .story-card {
+    min-height: 280px;
+  }
+
+  .ownership-accordion {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .ownership-card,
+  .ownership-card:hover,
+  .ownership-card.is-active {
+    flex: none;
+    min-height: 260px;
+  }
+
+  .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .membership-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .support-panel {
+    flex-direction: column;
+    gap: 40px;
+    padding: 0;
+  }
+
+  .support-panel__left,
+  .support-panel__right {
+    flex: 1 1 auto;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .support-panel__right {
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 960px) {
+  .nav-drawer {
+    grid-template-columns: 1fr;
+    width: min(460px, 92vw);
+  }
+
+  .nav-drawer__models {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .container,
+  .ownership-wrap {
+    padding: 0 20px;
+  }
+
+  .site-header__nav {
+    display: none;
+  }
+
+  .section--vehicle {
+    aspect-ratio: auto;
+    min-height: auto;
+    padding: 80px 0;
+  }
+
+  .vehicle__photo {
+    height: 100%;
+  }
+
+  .vehicle__inner {
+    padding: 0 20px;
+  }
+
+  .vehicle__head {
+    position: static;
+    margin-bottom: 18px;
+  }
+
+  .vehicle-angle-toggle {
+    position: static;
+    margin-bottom: 18px;
+  }
+
+  .vehicle-stage-cars {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .stage-car {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  .vehicle-labels {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .vehicle-label {
+    position: static;
+  }
+
+  .vehicle-filter-panel {
+    position: static;
+    transform: none;
+    width: 100%;
+    padding: 24px 20px;
+  }
+
+  .vehicle-filter-groups {
+    flex-direction: column;
+  }
+
+  .vehicle-filter-panel__top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .service-grid,
+  .membership-tabs,
+  .form-row,
+  .compare-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .inquiry-type-pills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-top {
+    flex-direction: column;
+  }
+}
+
+
+/* ==================== 전면 반응형 레이아웃 (태블릿 768~1023px / 모바일 390~767px) ==================== */
+img,
+video {
+  max-width: 100%;
+}
+
+.login_mobile_header {
+  display: none;
+}
+
+.hero-sticky {
+  height: 100vh;
+  height: 100dvh;
+}
+
+@media (max-width: 1023px) {
+  .container,
+  .site-footer .container,
+  .ownership-wrap,
+  .ownership_fullscreen_bar_inner {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  /* GNB 헤더: 로고 좌측, 햄버거 버튼 우측 배치 + 유틸리티 숨김 */
+  .site-header__nav {
+    display: none !important;
+  }
+
+  .site-header__left {
+    width: 100%;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+  }
+
+  .nav-drawer {
+    width: 100vw;
+    max-width: 100vw;
+    background-color: #0d0d0d;
+  }
+
+  .nav-drawer__main {
+    width: 100%;
+  }
+
+  .nav-drawer__models {
+    display: none;
+  }
+
+  /* 히어로 섹션: 100dvh & 콤팩트 트랙 */
+  .hero-track {
+    height: 340vh;
+    height: 340dvh;
+  }
+
+  .hero_bg_video {
+    transform: scale(1.04);
+    transform-origin: center center;
+  }
+
+  .hero_bg_video--gv60 {
+    transform: translate3d(0, 0, 0) scale(1.04);
+    object-position: center center;
+  }
+
+  .hero__content {
+    left: 32px;
+    right: 32px;
+    max-width: calc(100% - 64px);
+    padding: 0;
+  }
+
+  .hero__cta-row {
+    flex-wrap: wrap;
+    gap: 14px 22px;
+  }
+
+  /* 스티키 머무름 섹션 -> 태블릿/모바일 부드러운 일반 스크롤 완화 */
+  .section--brand,
+  .section--vehicle,
+  .section--service,
+  .section--membership,
+  .section--news_journal,
+  .section--support,
+  .section--ownership {
+    height: auto !important;
+    min-height: auto !important;
+  }
+
+  .brand_sticky_viewport,
+  .vehicle_sticky_viewport,
+  .service_sticky_viewport,
+  .membership_sticky_viewport,
+  .news_journal_sticky_viewport,
+  .support_sticky_viewport,
+  .ownership_master_viewport {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: auto !important;
+    padding: 80px 0 !important;
+  }
+
+  /* 브랜드 스토리 2열 */
+  .brand-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .brand-sub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .brand-card--main {
+    min-height: 340px;
+  }
+
+  .brand-card {
+    min-height: 240px;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .brand-head {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* 오너십: 배너 + 아이보리 4열 그리드(태블릿 2열) 자연 스택 */
+  .ownership_master_viewport {
+    padding: 0 !important;
+  }
+
+  .ownership_hero_scene {
+    position: relative !important;
+    min-height: 54dvh;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    display: flex;
+    align-items: flex-end;
+    padding: 96px 32px 48px;
+  }
+
+  .ownership_hero_text {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    opacity: 1 !important;
+    transform: none !important;
+    max-width: 100%;
+  }
+
+  .ownership_hero_text .section-head__title,
+  .ownership_hero_text .section-head__desc {
+    white-space: normal;
+  }
+
+  .ownership-body.ownership_ivory_scene {
+    position: relative !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    padding: 64px 0 84px !important;
+  }
+
+  .ownership_fullscreen_bar {
+    display: none !important;
+  }
+
+  .ownership_watermark_wrap {
+    opacity: 1 !important;
+  }
+
+  .ownership-wrap {
+    position: relative !important;
+    height: auto !important;
+  }
+
+  .ownership-subhead {
+    position: static !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .ownership-accordion {
+    position: relative !important;
+    inset: auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    clip-path: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    height: auto !important;
+  }
+
+  .ownership-card,
+  .ownership-card.is-active,
+  .ownership-card:hover {
+    flex: none !important;
+    min-height: 300px;
+    padding: 28px !important;
+    border-radius: 8px;
+    border-right: 0 !important;
+    clip-path: none !important;
+    justify-content: flex-end !important;
+  }
+
+  .ownership-card__top {
+    text-align: left !important;
+  }
+
+  .ownership-card__detail {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    max-height: none !important;
+    min-width: 0 !important;
+  }
+
+  .ownership-card__detail p {
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+
+  .ownership-card__btn {
+    width: auto;
+    height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+
+  /* 고객 서비스 6카드 (태블릿 2열) */
+  .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .service-card {
+    opacity: 1 !important;
+    transform: none !important;
+    min-height: 260px;
+  }
+
+  /* 멤버십: 이미지 상단 배치 + 탭 2열 */
+  .membership-photo-wrap {
+    position: relative !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    height: 340px !important;
+    margin-bottom: 32px;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 84%, transparent 100%);
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+  }
+
+  .membership-bottom-info {
+    padding-top: 24px;
+  }
+
+  .membership-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .membership-tab:first-child {
+    margin-left: 0 !important;
+  }
+
+  /* 뉴스 & 저널 마키 */
+  .news_journal_head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .news_journal_all_link {
+    top: auto;
+  }
+
+  .news_marquee_viewport {
+    margin-top: 28px !important;
+    margin-bottom: 0 !important;
+  }
+
+  .news_marquee_vignette {
+    width: 7%;
+  }
+
+  .news_card {
+    flex: 0 0 320px;
+    width: 320px;
+    height: auto;
+  }
+
+  .news_card_media {
+    height: 230px;
+  }
+
+  .news_card_body {
+    padding: 16px 18px 20px;
+  }
+
+  .news_card_title {
+    font-size: 16px;
+    min-height: 48px;
+  }
+
+  .news_watermark_wrap {
+    bottom: 12px;
+    right: 20px;
+  }
+
+  .news_watermark_typo,
+  .ownership_watermark_typo {
+    font-size: clamp(44px, 10.5vw, 96px);
+  }
+
+  /* 고객 지원 2컬럼 -> 1컬럼 */
+  .support-panel {
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .support-panel__left,
+  .support-panel__right {
+    flex: 1 1 auto;
+    width: 100%;
+    gap: 28px;
+  }
+
+  .support-panel__right {
+    padding: 36px 28px;
+  }
+
+  /* 로그인 모달: 태블릿·모바일 통합 플로팅 카드 1열 전환 */
+  .login_overlay_modal {
+    height: 100dvh;
+    padding: 16px;
+  }
+
+  .login_floating_card {
+    width: min(100%, 520px);
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    grid-template-columns: 1fr;
+  }
+
+  .login_split_left {
+    display: none;
+  }
+
+  .login_split_right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 24px 36px;
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+
+  .login_close_btn--desktop {
+    display: none;
+  }
+
+  .login_mobile_header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0 16px;
+    background-color: #f5f2eb;
+    margin-bottom: 12px;
+  }
+
+  .login_mobile_logo {
+    height: 62px;
+    width: auto;
+    object-fit: contain;
+    filter: invert(1);
+    margin: -14px 0 -14px -6px;
+  }
+
+  .login_close_btn--mobile {
+    position: static;
+    top: auto;
+    right: auto;
+  }
+
+  .login_form_container {
+    margin: auto 0;
+  }
+
+  /* 푸터: 태블릿 2열 */
+  .footer-top {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 28px;
+    margin-bottom: 40px;
+  }
+
+  .footer-logo-box {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 767px) {
+  .container,
+  .site-footer .container,
+  .ownership-wrap,
+  .ownership_fullscreen_bar_inner {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .brand_sticky_viewport,
+  .vehicle_sticky_viewport,
+  .service_sticky_viewport,
+  .membership_sticky_viewport,
+  .news_journal_sticky_viewport,
+  .support_sticky_viewport {
+    padding: 64px 0 !important;
+  }
+
+  /* 모바일 히어로: 텍스트 블록 하단 배치(인디케이터 위) -> 차량 중앙 비간섭 */
+  .hero__content {
+    top: auto !important;
+    bottom: 108px !important;
+    left: 20px !important;
+    right: 20px !important;
+    max-width: calc(100% - 40px) !important;
+  }
+
+  .hero__eyebrow {
+    font-size: 13px;
+  }
+
+  .hero__subtitle {
+    font-size: 18px;
+  }
+
+  .hero__model {
+    font-size: clamp(44px, 14vw, 64px);
+    margin-bottom: 16px;
+  }
+
+  .hero__cta-row {
+    gap: 10px 18px;
+    font-size: 14px;
+  }
+
+  .hero-progress {
+    bottom: 24px;
+  }
+
+  .hero-progress__inner {
+    padding: 0 20px;
+  }
+
+  .hero-dots {
+    gap: 14px;
+  }
+
+  .hero-dot__name {
+    font-size: 11.5px;
+  }
+
+  /* 모바일 모든 그리드 1열 */
+  .brand-sub-grid,
+  .ownership-accordion,
+  .service-grid,
+  .form-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .section-head__title,
+  .support_title {
+    font-size: clamp(28px, 7.5vw, 36px) !important;
+    line-height: 1.25;
+  }
+
+  .section-head__desc,
+  .support_desc {
+    font-size: 15px !important;
+  }
+
+  .membership-photo-wrap {
+    height: 240px !important;
+  }
+
+  .membership-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .news_card {
+    flex: 0 0 280px;
+    width: 280px;
+  }
+
+  .news_card_media {
+    height: 205px;
+  }
+
+  .support-panel__right {
+    padding: 28px 20px;
+  }
+
+  .inquiry-type-pills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .type-pill {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+
+  .login_form_title {
+    font-size: 26px;
+  }
+
+  /* 모바일 푸터 1열 */
+  .site-footer {
+    padding: 56px 0 44px;
+  }
+
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footer-links {
+    gap: 14px 18px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .footer-policy {
+    gap: 12px 16px;
+    font-size: 13px;
+  }
+}
+
+/* ==================== BRAND STORY & 차량 비교 섹션 좁은 화면(<=1180px / 1024px / 768px / 390px) 정밀 대응 ==================== */
+@media (max-width: 1180px) {
+  /* 1) BRAND STORY (.brand-bento & .story-card): 태블릿/작은 데스크톱 2열, 고정폭·잘림 방지 */
+  .section--brand {
+    height: auto !important;
+    min-height: auto !important;
+  }
+
+  .brand_sticky_viewport {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: auto !important;
+    padding: 80px 0 !important;
+  }
+
+  .brand_head_reveal,
+  .brand_reveal_item {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  .brand-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: auto !important;
+    gap: 20px !important;
+    width: 100%;
+  }
+
+  .story-card--large {
+    grid-row: auto !important;
+    grid-column: 1 / -1 !important;
+    aspect-ratio: 16 / 9 !important;
+    height: auto !important;
+    min-height: 280px;
+    padding: 28px !important;
+  }
+
+  .story-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    aspect-ratio: 4 / 3 !important;
+    height: auto !important;
+    min-height: 230px;
+    padding: 24px !important;
+    overflow: hidden;
+  }
+
+  /* 2) 차량 비교 섹션 (#vehicle): position: absolute 해제 -> 일반 Flex/Grid 흐름으로 겹침 완전 차단 */
+  .section--vehicle {
+    height: auto !important;
+    min-height: auto !important;
+  }
+
+  .vehicle_sticky_viewport {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: auto !important;
+    padding: 80px 0 72px !important;
+    overflow: hidden;
+  }
+
+  .vehicle__inner {
+    position: relative !important;
+    z-index: 4;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 22px !important;
+    height: auto !important;
+    padding-left: 32px !important;
+    padding-right: 32px !important;
+  }
+
+  .vehicle__head {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    margin: 0 !important;
+    min-width: 0;
+    word-break: keep-all;
+  }
+
+  .vehicle-angle-toggle {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    align-self: flex-start;
+    margin: 0 !important;
+  }
+
+  .vehicle-stage-cars {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    align-items: end;
+    margin: 4px 0 0 !important;
+  }
+
+  .stage-car {
+    position: relative !important;
+    flex: none !important;
+    width: 100% !important;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .vehicle-labels {
+    position: static !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .vehicle-label,
+  .vehicle-label--left,
+  .vehicle-label--right {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    word-break: keep-all;
+  }
+
+  .vehicle-label__select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+  }
+
+  .vehicle-filter-panel {
+    position: static !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 24px !important;
+    margin: 0 !important;
+  }
+
+  .vehicle-filter-panel__top {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .vehicle-filter-groups {
+    flex-wrap: wrap;
+    gap: 18px 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .brand-bento {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .story-card,
+  .story-card--large {
+    grid-column: auto !important;
+    aspect-ratio: 4 / 3 !important;
+    min-height: 220px !important;
+    padding: 20px !important;
+  }
+
+  .vehicle__inner {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+
+  .vehicle-stage-cars {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .vehicle-filter-panel {
+    padding: 20px !important;
+  }
+
+  .vehicle-filter-groups {
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+}

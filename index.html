@@ -8,12 +8,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.min.css" />
-  <link rel="preload" href="./assets/fonts/GenesisSansTextKROTFRegular.otf" as="font" type="font/otf" crossorigin />
-  <link rel="preload" href="./assets/fonts/GenesisSansTextKROTFMedium.otf" as="font" type="font/otf" crossorigin />
-  <link rel="preload" href="./assets/images/door-showroom-a-dark-off.jpg" as="image" />
-  <link rel="preload" href="./assets/images/door-showroom-b-dark-on.jpg?v=4" as="image" />
-  <link rel="preload" href="./assets/images/door-showroom-full.jpg" as="image" />
-  <link rel="stylesheet" href="./styles.css?v=23" />
+  <link rel="preload" href="./asset/font/GenesisSansTextKROTFRegular.otf" as="font" type="font/otf" crossorigin />
+  <link rel="preload" href="./asset/font/GenesisSansTextKROTFMedium.otf" as="font" type="font/otf" crossorigin />
+  <link rel="preload" href="./asset/img/door-showroom-a-dark-off.jpg" as="image" />
+  <link rel="preload" href="./asset/img/door-showroom-b-dark-on.jpg?v=4" as="image" />
+  <link rel="preload" href="./asset/img/door-showroom-full.jpg" as="image" />
+  <link rel="stylesheet" href="./css/reset.css" />
+  <link rel="stylesheet" href="./css/common.css" />
+  <link rel="stylesheet" href="./css/main_style.css" />
+  <link rel="stylesheet" href="./css/media.css" />
 </head>
 <body>
   <!-- 전체 메뉴 드로어 (햄버거 버튼 클릭 시) -->
@@ -22,7 +25,7 @@
     <div class="nav-drawer__main">
       <div class="nav-drawer__header">
         <a href="#hero" class="brand-logo-box" aria-label="GENESIS 홈">
-          <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img" />
+          <img src="./asset/img/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img" />
         </a>
         <button type="button" class="drawer-close" id="drawerClose" aria-label="메뉴 닫기">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -78,19 +81,19 @@
       <div class="drawer-models__grid">
         <div class="drawer-model-card" role="button" tabindex="0" data-model-type="승용" data-model-fuel="가솔린" data-model-name="G90">
           <span class="drawer-model-card__name">G90</span>
-          <img src="./assets/images/model_g90.png" alt="G90" class="drawer-model-card__img" />
+          <img src="./asset/img/model_g90.png" alt="G90" class="drawer-model-card__img" />
           <div class="drawer-model-card__badges"><span class="fuel-badge">Gasoline</span></div>
         </div>
 
         <div class="drawer-model-card" role="button" tabindex="0" data-model-type="SUV" data-model-fuel="EV" data-model-name="GV90">
           <span class="drawer-model-card__name">GV90</span>
-          <img src="./assets/images/model_gv90.png" alt="GV90" class="drawer-model-card__img" />
+          <img src="./asset/img/model_gv90.png" alt="GV90" class="drawer-model-card__img" />
           <div class="drawer-model-card__badges"><span class="fuel-badge">EV</span></div>
         </div>
 
         <div class="drawer-model-card" role="button" tabindex="0" data-model-type="승용" data-model-fuel="가솔린" data-model-name="G80">
           <span class="drawer-model-card__name">G80</span>
-          <img src="./assets/images/model_g80.png" alt="G80" class="drawer-model-card__img" />
+          <img src="./asset/img/model_g80.png" alt="G80" class="drawer-model-card__img" />
           <div class="drawer-model-card__badges">
             <button type="button" class="fuel-badge fuel-badge--selectable" data-fuel-value="EV">EV</button>
             <button type="button" class="fuel-badge fuel-badge--selectable is-selected" data-fuel-value="가솔린">Gasoline</button>
@@ -99,7 +102,7 @@
 
         <div class="drawer-model-card" role="button" tabindex="0" data-model-type="SUV" data-model-fuel="HEV" data-model-name="GV80">
           <span class="drawer-model-card__name">GV80</span>
-          <img src="./assets/images/model_gv80.png" alt="GV80" class="drawer-model-card__img" />
+          <img src="./asset/img/model_gv80.png" alt="GV80" class="drawer-model-card__img" />
           <div class="drawer-model-card__badges">
             <button type="button" class="fuel-badge fuel-badge--selectable" data-fuel-value="가솔린">Gasoline</button>
             <button type="button" class="fuel-badge fuel-badge--selectable is-selected" data-fuel-value="HEV">HEV</button>
@@ -108,13 +111,13 @@
 
         <div class="drawer-model-card" role="button" tabindex="0" data-model-type="승용" data-model-fuel="가솔린" data-model-name="G70">
           <span class="drawer-model-card__name">G70</span>
-          <img src="./assets/images/model_g70.png" alt="G70" class="drawer-model-card__img" />
+          <img src="./asset/img/model_g70.png" alt="G70" class="drawer-model-card__img" />
           <div class="drawer-model-card__badges"><span class="fuel-badge">Gasoline</span></div>
         </div>
 
         <div class="drawer-model-card" role="button" tabindex="0" data-model-type="SUV" data-model-fuel="가솔린" data-model-name="GV70">
           <span class="drawer-model-card__name">GV70</span>
-          <img src="./assets/images/model_gv70.png" alt="GV70" class="drawer-model-card__img" />
+          <img src="./asset/img/model_gv70.png" alt="GV70" class="drawer-model-card__img" />
           <div class="drawer-model-card__badges">
             <button type="button" class="fuel-badge fuel-badge--selectable" data-fuel-value="EV">EV</button>
             <button type="button" class="fuel-badge fuel-badge--selectable is-selected" data-fuel-value="가솔린">Gasoline</button>
@@ -123,13 +126,13 @@
 
         <div class="drawer-model-card" role="button" tabindex="0" data-model-type="SUV" data-model-fuel="EV" data-model-name="GV60 MAGMA">
           <span class="drawer-model-card__name">GV60 MAGMA</span>
-          <img src="./assets/images/model_gv60_magma.png" alt="GV60 MAGMA" class="drawer-model-card__img" />
+          <img src="./asset/img/model_gv60_magma.png" alt="GV60 MAGMA" class="drawer-model-card__img" />
           <div class="drawer-model-card__badges"><span class="fuel-badge">EV</span></div>
         </div>
 
         <div class="drawer-model-card" role="button" tabindex="0" data-model-type="SUV" data-model-fuel="EV" data-model-name="GV60">
           <span class="drawer-model-card__name">GV60</span>
-          <img src="./assets/images/model_gv60.png" alt="GV60" class="drawer-model-card__img" />
+          <img src="./asset/img/model_gv60.png" alt="GV60" class="drawer-model-card__img" />
           <div class="drawer-model-card__badges"><span class="fuel-badge">EV</span></div>
         </div>
       </div>
@@ -141,10 +144,10 @@
     <div class="container site-header__inner">
       <div class="site-header__left">
         <button type="button" class="ham-btn" id="hamBtn" aria-label="전체 메뉴 열기" aria-expanded="false" aria-controls="navDrawer">
-          <img src="./assets/images/icon_hamburger.svg" alt="" width="28" height="19" />
+          <img src="./asset/img/icon_hamburger.svg" alt="" width="28" height="19" />
         </button>
         <a href="#hero" class="brand-logo-box" aria-label="GENESIS 홈">
-          <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img" />
+          <img src="./asset/img/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img" />
         </a>
       </div>
 
@@ -166,7 +169,7 @@
           <div class="hero__bg" aria-hidden="true">
             <video
               class="hero_bg_video"
-              src="./assets/images/hero_gv80_bg.mp4?v=3"
+              src="./asset/video/hero_gv80_bg.mp4?v=3"
               autoplay
               loop
               muted
@@ -192,7 +195,7 @@
           <div class="hero__bg" aria-hidden="true">
             <video
               class="hero_bg_video hero_bg_video--gv60"
-              src="./assets/images/hero_gv60_bg.mp4?v=3"
+              src="./asset/video/hero_gv60_bg.mp4?v=3"
               autoplay
               loop
               muted
@@ -218,7 +221,7 @@
           <div class="hero__bg" aria-hidden="true">
             <video
               class="hero_bg_video"
-              src="./assets/images/hero_gv90_bg.mp4?v=3"
+              src="./asset/video/hero_gv90_bg.mp4?v=3"
               autoplay
               loop
               muted
@@ -271,7 +274,7 @@
         <!-- 배경 씬: 3단계 픽셀 정합 이미지 크로스페이드 (Image A 어두운 OFF -> Image B 어두운 ON -> Image C 밝은 ON) -->
         <div class="intro_door_scene" id="intro_door_scene">
           <img
-            src="./assets/images/door-showroom-a-dark-off.jpg"
+            src="./asset/img/door-showroom-a-dark-off.jpg"
             alt="어두운 콘크리트 전시장과 제네시스 GV80 (헤드라이트 OFF)"
             class="intro_door_img intro_door_img--dark_off"
             id="intro_door_open"
@@ -279,7 +282,7 @@
             fetchpriority="high"
           />
           <img
-            src="./assets/images/door-showroom-b-dark-on.jpg?v=4"
+            src="./asset/img/door-showroom-b-dark-on.jpg?v=4"
             alt="어두운 콘크리트 전시장과 제네시스 GV80 (헤드라이트 ON)"
             class="intro_door_img intro_door_img--dark_on"
             id="intro_door_headlamps_on"
@@ -288,7 +291,7 @@
             aria-hidden="true"
           />
           <img
-            src="./assets/images/door-showroom-full.jpg"
+            src="./asset/img/door-showroom-full.jpg"
             alt="따뜻한 콘크리트 전시장과 제네시스 GV80 (실내 조명 ON)"
             class="intro_door_img intro_door_img--full_lit"
             id="intro_door_full_lit"
@@ -301,7 +304,7 @@
         <!-- 좌·우 물리적 슬라이딩 도어 패널 (door-close.png 문틈 경계 분할) -->
         <div class="intro_door_panel intro_door_panel--left" id="intro_door_left" aria-hidden="true">
           <img
-            src="./assets/images/door-close.png?v=2"
+            src="./asset/img/door-close.png?v=2"
             alt=""
             class="intro_door_img"
             decoding="async"
@@ -310,7 +313,7 @@
         </div>
         <div class="intro_door_panel intro_door_panel--right" id="intro_door_right" aria-hidden="true">
           <img
-            src="./assets/images/door-close.png?v=2"
+            src="./asset/img/door-close.png?v=2"
             alt=""
             class="intro_door_img"
             decoding="async"
@@ -338,7 +341,7 @@
     <section id="brand" class="section section--brand">
       <div class="brand_sticky_viewport" id="brand_sticky_viewport">
         <img
-          src="./assets/images/sec02_brand_bg.jpg?v=1"
+          src="./asset/img/sec02_brand_bg.jpg?v=1"
           alt=""
           class="brand_bg_img"
           decoding="async"
@@ -372,7 +375,7 @@
               <h3 class="story-card__title">제네시스의 탄생 배경</h3>
             </div>
             <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./assets/images/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
+              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./asset/img/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
             </div>
           </article>
 
@@ -384,7 +387,7 @@
               <h3 class="story-card__title">제네시스의 방향성</h3>
             </div>
             <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./assets/images/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
+              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./asset/img/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
             </div>
           </article>
 
@@ -396,7 +399,7 @@
               <h3 class="story-card__title">기술로 여는 감성</h3>
             </div>
             <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./assets/images/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
+              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./asset/img/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
             </div>
           </article>
 
@@ -408,7 +411,7 @@
               <h3 class="story-card__title">일상에 더 특별한 여정을</h3>
             </div>
             <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./assets/images/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
+              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./asset/img/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
             </div>
           </article>
 
@@ -420,7 +423,7 @@
               <h3 class="story-card__title">더 나은 미래를 향한 여정</h3>
             </div>
             <div class="story-card__bottom">
-              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./assets/images/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
+              <span class="story-card__more">자세히 보기 <span class="story-card__arrow_wrap" aria-hidden="true"><img src="./asset/img/icon_swap_right.svg" alt="" width="18" height="18" class="story-card__arrow_icon" /></span></span>
             </div>
           </article>
         </div>
@@ -454,14 +457,14 @@
           <div class="stage-car stage-car--left" id="stage-car-left">
             <div class="stage_car_motion" id="stageCarLeftMotion">
               <div class="stage-car__visual" id="stageCarLeftVisual">
-                <img src="./assets/images/gv70-left.png?v=2" alt="Electrified GV70 · 전동화 SUV" class="stage-car__img" id="stageCarLeftImg" data-flip="false" />
+                <img src="./asset/img/gv70-left.png?v=2" alt="Electrified GV70 · 전동화 SUV" class="stage-car__img" id="stageCarLeftImg" data-flip="false" />
               </div>
             </div>
           </div>
           <div class="stage-car stage-car--right" id="stage-car-right">
             <div class="stage_car_motion" id="stageCarRightMotion">
               <div class="stage-car__visual" id="stageCarRightVisual">
-                <img src="./assets/images/gv60-right.png" alt="GV60 · 럭셔리 전기 SUV" class="stage-car__img" id="stageCarRightImg" data-flip="false" />
+                <img src="./asset/img/gv60-right.png" alt="GV60 · 럭셔리 전기 SUV" class="stage-car__img" id="stageCarRightImg" data-flip="false" />
               </div>
             </div>
           </div>
@@ -504,7 +507,7 @@
             </div>
             <button type="button" class="text-arrow-btn" id="openCompareModal">
               <span>나에게 맞는 차량 비교하기</span>
-              <img src="./assets/images/icon_arrow_right_vehicle.svg" alt="" width="16" height="8" />
+              <img src="./asset/img/icon_arrow_right_vehicle.svg" alt="" width="16" height="8" />
             </button>
           </div>
 
@@ -546,7 +549,7 @@
         <!-- 1~3단계: sec03_ownership_banner_bg.png 풀스크린 노출 → 메인 텍스트 등장 → 함께 퇴장 -->
         <div class="ownership_hero_scene" id="ownership_hero_scene">
           <img
-            src="./assets/images/sec03_ownership_banner_bg.png?v=2"
+            src="./asset/img/sec03_ownership_banner_bg.png?v=2"
             alt=""
             class="ownership_hero_bg_img"
             id="ownership_hero_bg_img"
@@ -788,10 +791,10 @@
       <div class="membership_sticky_viewport">
       <!-- 피그마 원본: 순수 블랙 배경 우측에 4대 멤버십 이미지 자연스럽게 크로스페이드 -->
       <div class="membership-photo-wrap" id="membershipVisual" data-theme="01" aria-hidden="true">
-        <img src="./assets/images/sec03_membership_01_vehicle.png" alt="" class="membership-photo is-active" data-photo="01" />
-        <img src="./assets/images/sec03_membership_02_lifestyle.png" alt="" class="membership-photo" data-photo="02" />
-        <img src="./assets/images/sec03_membership_03_dining.png" alt="" class="membership-photo" data-photo="03" />
-        <img src="./assets/images/sec03_membership_04_exclusive.png" alt="" class="membership-photo" data-photo="04" />
+        <img src="./asset/img/sec03_membership_01_vehicle.png" alt="" class="membership-photo is-active" data-photo="01" />
+        <img src="./asset/img/sec03_membership_02_lifestyle.png" alt="" class="membership-photo" data-photo="02" />
+        <img src="./asset/img/sec03_membership_03_dining.png" alt="" class="membership-photo" data-photo="03" />
+        <img src="./asset/img/sec03_membership_04_exclusive.png" alt="" class="membership-photo" data-photo="04" />
         <div class="membership-photo-fade"></div>
       </div>
 
@@ -872,7 +875,7 @@
             <div class="news_marquee_set">
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/1_clean.png" alt="제네시스 마그마 GT 콘셉트" loading="lazy" />
+                  <img src="./asset/img/뉴스/1_clean.png" alt="제네시스 마그마 GT 콘셉트" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -886,7 +889,7 @@
 
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/2_clean.png" alt="제네시스 브랜드 거점 건축 미학" loading="lazy" />
+                  <img src="./asset/img/뉴스/2_clean.png" alt="제네시스 브랜드 거점 건축 미학" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -900,7 +903,7 @@
 
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/3_clean.png" alt="제네시스 디자인 철학 특별전 멈추지 않는 선" loading="lazy" />
+                  <img src="./asset/img/뉴스/3_clean.png" alt="제네시스 디자인 철학 특별전 멈추지 않는 선" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -914,7 +917,7 @@
 
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/4_clean.png" alt="제네시스 소셜아이어워드 2025 최고대상" class="news_card_img--award" loading="lazy" />
+                  <img src="./asset/img/뉴스/4_clean.png" alt="제네시스 소셜아이어워드 2025 최고대상" class="news_card_img--award" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -928,7 +931,7 @@
 
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/5_clean.png" alt="제네시스 플래그십 세단 더 뉴 G90" class="news_card_img--g90" loading="lazy" />
+                  <img src="./asset/img/뉴스/5_clean.png" alt="제네시스 플래그십 세단 더 뉴 G90" class="news_card_img--g90" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -942,7 +945,7 @@
 
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/6.jpg" alt="제네시스 마그마 레이싱 머신 및 드라이버 라인업" loading="lazy" />
+                  <img src="./asset/img/뉴스/6.jpg" alt="제네시스 마그마 레이싱 머신 및 드라이버 라인업" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -959,7 +962,7 @@
             <div class="news_marquee_set" aria-hidden="true">
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/1_clean.png" alt="" loading="lazy" />
+                  <img src="./asset/img/뉴스/1_clean.png" alt="" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -973,7 +976,7 @@
 
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/2_clean.png" alt="" loading="lazy" />
+                  <img src="./asset/img/뉴스/2_clean.png" alt="" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -987,7 +990,7 @@
 
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/3_clean.png" alt="" loading="lazy" />
+                  <img src="./asset/img/뉴스/3_clean.png" alt="" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -1001,7 +1004,7 @@
 
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/4_clean.png" alt="" class="news_card_img--award" loading="lazy" />
+                  <img src="./asset/img/뉴스/4_clean.png" alt="" class="news_card_img--award" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -1015,7 +1018,7 @@
 
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/5_clean.png" alt="" class="news_card_img--g90" loading="lazy" />
+                  <img src="./asset/img/뉴스/5_clean.png" alt="" class="news_card_img--g90" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -1029,7 +1032,7 @@
 
               <article class="news_card">
                 <div class="news_card_media">
-                  <img src="./assets/images/뉴스/6.jpg" alt="" loading="lazy" />
+                  <img src="./asset/img/뉴스/6.jpg" alt="" loading="lazy" />
                 </div>
                 <div class="news_card_body">
                   <div class="news_card_meta">
@@ -1252,7 +1255,7 @@
         </div>
 
         <div class="footer-logo-box" id="footer_logo_top_btn" role="button" tabindex="0" aria-label="맨 위로 이동">
-          <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img genesis-logo-img--footer" />
+          <img src="./asset/img/genesis_logo_header.png?v=3" alt="GENESIS" class="genesis-logo-img genesis-logo-img--footer" />
         </div>
       </div>
 
@@ -1318,18 +1321,18 @@
     aria-hidden="true"
   >
     <div class="login_bg_layer" aria-hidden="true">
-      <img src="./assets/images/login_bg_arch.jpg" alt="" class="login_bg_photo" />
+      <img src="./asset/img/login_bg_arch.jpg" alt="" class="login_bg_photo" />
       <div class="login_bg_gradient"></div>
     </div>
 
     <div class="login_floating_card">
       <div class="login_split_left">
-        <img src="./assets/images/log_in.png" alt="제네시스 GV80 전시장 전경" class="login_visual_img" />
+        <img src="./asset/img/log_in.png" alt="제네시스 GV80 전시장 전경" class="login_visual_img" />
         <div class="login_visual_overlay" aria-hidden="true"></div>
         <div class="login_visual_content">
           <div class="login_visual_top">
             <div class="login_visual_logo_wrap">
-              <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="login_visual_logo" />
+              <img src="./asset/img/genesis_logo_header.png?v=3" alt="GENESIS" class="login_visual_logo" />
             </div>
             <div class="login_visual_copy">
               <p class="login_visual_headline">위대한 여정의 시작,</p>
@@ -1342,7 +1345,7 @@
 
       <div class="login_split_right">
       <div class="login_mobile_header">
-        <img src="./assets/images/genesis_logo_header.png?v=3" alt="GENESIS" class="login_mobile_logo" />
+        <img src="./asset/img/genesis_logo_header.png?v=3" alt="GENESIS" class="login_mobile_logo" />
         <button type="button" class="login_close_btn login_close_btn--mobile" id="login_close_btn_mobile" aria-label="메인 페이지로 돌아가기">
           <span>MAIN PAGE</span>
           <span class="login_close_x" aria-hidden="true">×</span>
@@ -1481,6 +1484,6 @@
     </div>
   </div>
 
-  <script src="./script.js?v=18"></script>
+  <script src="./js/common.js"></script>
 </body>
 </html>
