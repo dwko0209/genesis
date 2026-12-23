@@ -1768,12 +1768,14 @@
           ownershipFullscreenBar.setAttribute('aria-hidden', 'true');
         }
 
-        // Zone C (2.65~3.55s): 특별한 케어 차량 풀스크린 배너 등장 (이미지 + 텍스트 일체 표시, 중간 텍스트 소멸 단계 없음)
+        // Zone C (2.65~3.55s): 특별한 케어 차량 풀스크린 배너 등장 (이미지 + 텍스트 일체 표시, 레이어 visibility 분리로 충돌 방지)
         const bannerT = easeInOutCubic(clamp01((t - TL_CARDS_END) / (TL_BANNER_END - TL_CARDS_END)));
-        ownershipBody.style.opacity = '1';
+        ownershipBody.style.opacity = (1 - bannerT).toFixed(3);
+        ownershipBody.style.visibility = bannerT < 0.995 ? 'visible' : 'hidden';
         ownershipBody.style.pointerEvents = bannerT < 0.5 ? 'auto' : 'none';
 
         ownershipHeroScene.style.opacity = bannerT.toFixed(3);
+        ownershipHeroScene.style.visibility = bannerT > 0.005 ? 'visible' : 'hidden';
         ownershipHeroScene.style.pointerEvents = bannerT >= 0.5 ? 'auto' : 'none';
         if (ownershipHeroTextScrim) {
           ownershipHeroTextScrim.style.opacity = '1';
@@ -1951,36 +1953,56 @@
       };
       initOwnershipState();
 
-      // 스크롤 진입 감지(Zone A 자동 재생) 및 섹션 이탈 시 재진입 초기화
+      // 외부 앵커 이동·최상단 복귀 시 Ownership 잠금·진행 상태를 인접 섹션과 충돌 없이 동기화
+      window.__syncGenesisOwnershipOnJump = () => {
+        stopTimelineLoop();
+        clearOwnershipActive();
+        document.body.classList.remove('is_ownership_locked');
+        const rect = ownershipSection.getBoundingClientRect();
+        if (rect.bottom <= 0) {
+          ownershipState = 'banner_shown';
+          renderOwnershipTimeline(TL_BANNER_END);
+        } else if (rect.top >= window.innerHeight * 0.85) {
+          ownershipState = 'idle';
+          renderOwnershipTimeline(0);
+        }
+      };
+
+      // 스크롤 진입 감지(Zone A 자동 재생) 및 섹션 이탈 시 재진입 초기화 (인접 섹션 경계 분리)
       window.addEventListener(
         'scroll',
         () => {
           if (!isOwnershipDesktopActive() || isOverlayModalActive()) return;
-          if (isOwnershipAnimating()) return;
           const rect = ownershipSection.getBoundingClientRect();
           const vh = Math.max(1, window.innerHeight);
 
-          // 위쪽 섹션(#brand)으로 충분히 이탈 시 idle(t=0)로 초기화 -> 재진입 시 Zone A 전체 자동 재생
-          if (rect.top >= vh * 0.88) {
-            if (ownershipState !== 'idle' || tlTime > 0) {
+          // 위쪽 섹션(#brand)으로 완전히 이탈 시 잠금 해제 및 idle(t=0) 초기화
+          if (rect.top >= vh * 0.92) {
+            if (isOwnershipAnimating() || ownershipState !== 'idle' || tlTime > 0) {
+              stopTimelineLoop();
               clearOwnershipActive();
               disableCardBgTransitions();
+              document.body.classList.remove('is_ownership_locked');
               ownershipState = 'idle';
               renderOwnershipTimeline(0);
             }
             return;
           }
 
-          // 아래쪽 섹션(#service 등)으로 이탈 시 banner_shown 유지 -> 역스크롤로 돌아와도 이미지+텍스트 그대로 표시
-          if (rect.bottom <= vh * 0.08) {
-            if (ownershipState !== 'banner_shown' || tlTime < TL_BANNER_END) {
+          // 아래쪽 섹션(#service 등)으로 완전히 이탈 시 잠금 해제 및 banner_shown 정착 (화면 내 카드 갑작 소실 방지)
+          if (rect.bottom <= 0) {
+            if (isOwnershipAnimating() || ownershipState !== 'banner_shown' || tlTime < TL_BANNER_END) {
+              stopTimelineLoop();
               clearOwnershipActive();
+              document.body.classList.remove('is_ownership_locked');
               ownershipState = 'banner_shown';
               renderOwnershipTimeline(TL_BANNER_END);
             }
             reverseBannerCooldownUntil = performance.now() + 260;
             return;
           }
+
+          if (isOwnershipAnimating()) return;
 
           // Brand Story에서 Ownership으로 진입 시 추가 스크롤 없이 Zone A(워터마크 -> 타이틀 -> 카드 -> 풀스크린) 자동 재생
           if (ownershipState === 'idle' && rect.top <= vh * 0.22 && rect.top >= -vh * 0.25) {
@@ -3534,4 +3556,309 @@
   };
 
   initLoginModal();
+
+  // ==================== P1: 인트로 2·3단계 이미지 백그라운드 프리디코딩 (초기 Step 0 디코딩 병목 최소화) ====================
+  const warmDecodeIntroDeferredAssets = () => {
+    const deferredIds = ['intro_door_headlamps_on', 'intro_door_full_lit'];
+    const runWarm = () => {
+      deferredIds.forEach((id) => {
+        const img = document.getElementById(id);
+        if (!img) return;
+        img.loading = 'eager';
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      });
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(runWarm, { timeout: 1200 });
+    } else {
+      window.setTimeout(runWarm, 600);
+    }
+  };
+  warmDecodeIntroDeferredAssets();
+
+  // ==================== P1: 최상단 복귀 버튼 (Back-to-Top) ====================
+  const initBackToTop = () => {
+    const topBtn = document.getElementById('global_top_btn');
+    if (!topBtn) return;
+
+    const updateTopBtn = () => {
+      const shouldShow = window.scrollY > 420 && !isOverlayModalActive();
+      topBtn.classList.toggle('is_visible', shouldShow);
+    };
+
+    window.addEventListener('scroll', updateTopBtn, { passive: true });
+    updateTopBtn();
+
+    topBtn.addEventListener('click', () => {
+      if (typeof window.__syncGenesisOwnershipOnJump === 'function') {
+        window.__syncGenesisOwnershipOnJump();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  };
+  initBackToTop();
+
+  // ==================== P1: 상단 빠른 검색 바 (모델·섹션·고객지원 통합 검색) ====================
+  const initHeaderQuickSearch = () => {
+    const wrap = document.getElementById('header_search_wrap');
+    const input = document.getElementById('header_search_input');
+    const clearBtn = document.getElementById('header_search_clear');
+    const dropdown = document.getElementById('header_search_dropdown');
+    if (!wrap || !input || !dropdown) return;
+
+    const SEARCH_ITEMS = [
+      { label: 'G90 · 플래그십 세단', meta: '차량 팝업 ↗', keywords: 'g90 세단 플래그십 승용 가솔린', action: () => openVehicleModal({ fromDrawer: false }) },
+      { label: 'GV90 · 플래그십 전기 SUV', meta: '차량 팝업 ↗', keywords: 'gv90 suv ev 전기 플래그십', action: () => openVehicleModal({ fromDrawer: false }) },
+      { label: 'G80 · 프리미엄 세단', meta: '차량 팝업 ↗', keywords: 'g80 세단 승용 ev 가솔린', action: () => openVehicleModal({ fromDrawer: false }) },
+      { label: 'GV80 · 럭셔리 SUV', meta: '차량 팝업 ↗', keywords: 'gv80 suv 하이브리드 hev 가솔린', action: () => openVehicleModal({ fromDrawer: false }) },
+      { label: 'G70 · 스포츠 세단', meta: '차량 팝업 ↗', keywords: 'g70 스포츠 세단 승용', action: () => openVehicleModal({ fromDrawer: false }) },
+      { label: 'GV70 · 미드사이즈 SUV', meta: '차량 팝업 ↗', keywords: 'gv70 suv ev 가솔린 전동화', action: () => openVehicleModal({ fromDrawer: false }) },
+      { label: 'GV60 / GV60 MAGMA', meta: '차량 팝업 ↗', keywords: 'gv60 magma 마그마 전기 suv ev', action: () => openVehicleModal({ fromDrawer: false }) },
+      { label: '나에게 맞는 제네시스 찾기', meta: '차량 팝업 ↗', keywords: '추천 비교 찾기 vehicle finder', action: () => openVehicleModal({ fromDrawer: false }) },
+      { label: '브랜드 스토리 · 전동화 비전', meta: '섹션 이동', keywords: '브랜드 스토리 철학 전동화 비전 디자인', action: () => document.getElementById('brand')?.scrollIntoView({ behavior: 'smooth' }) },
+      { label: '오너십 케어 · 차량 관리', meta: '섹션 이동', keywords: '오너십 케어 정비 예약 디지털 서비스', action: () => document.getElementById('ownership')?.scrollIntoView({ behavior: 'smooth' }) },
+      { label: '멤버십 · 라이프스타일 혜택', meta: '섹션 이동', keywords: '멤버십 부티크 다이닝 문화 혜택', action: () => document.getElementById('membership')?.scrollIntoView({ behavior: 'smooth' }) },
+      { label: '뉴스 & 저널 · 최신 소식', meta: '섹션 이동', keywords: '뉴스 저널 소식 어워드 마그마', action: () => document.getElementById('news_journal')?.scrollIntoView({ behavior: 'smooth' }) },
+      {
+        label: '고객지원 · FAQ / 시승 / 견적 상담',
+        meta: '지원 팝업 ↗',
+        keywords: '고객지원 faq 질문 문의 상담 보증 시승 견적 정비',
+        action: (rawQuery) => {
+          openSupportPage();
+          const faqInput = document.getElementById('faq_search_input');
+          if (faqInput && rawQuery) {
+            faqInput.value = rawQuery;
+            faqInput.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        },
+      },
+    ];
+
+    const closeDropdown = () => {
+      dropdown.hidden = true;
+    };
+
+    const renderResults = (query) => {
+      const q = query.trim().toLowerCase();
+      if (clearBtn) clearBtn.hidden = !q;
+
+      const matched = q
+        ? SEARCH_ITEMS.filter(
+            (item) =>
+              item.label.toLowerCase().includes(q) ||
+              item.keywords.toLowerCase().includes(q)
+          )
+        : SEARCH_ITEMS.slice(0, 6);
+
+      if (matched.length === 0) {
+        dropdown.innerHTML = `<button type="button" class="header_search_item" data-fallback-faq="true"><span class="header_search_item__label">‘${query.trim()}’ 고객지원 FAQ에서 검색</span><span class="header_search_item__meta">지원 팝업 ↗</span></button>`;
+        const fallbackBtn = dropdown.querySelector('[data-fallback-faq]');
+        if (fallbackBtn) {
+          fallbackBtn.addEventListener('click', () => {
+            const val = input.value.trim();
+            closeDropdown();
+            openSupportPage();
+            const faqInput = document.getElementById('faq_search_input');
+            if (faqInput) {
+              faqInput.value = val;
+              faqInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+          });
+        }
+      } else {
+        dropdown.innerHTML = '';
+        matched.slice(0, 6).forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'header_search_item';
+          btn.setAttribute('role', 'option');
+          btn.innerHTML = `<span class="header_search_item__label">${item.label}</span><span class="header_search_item__meta">${item.meta}</span>`;
+          btn.addEventListener('click', () => {
+            const val = input.value.trim();
+            closeDropdown();
+            if (typeof window.__syncGenesisOwnershipOnJump === 'function') {
+              window.__syncGenesisOwnershipOnJump();
+            }
+            item.action(val);
+          });
+          dropdown.appendChild(btn);
+        });
+      }
+      dropdown.hidden = false;
+    };
+
+    input.addEventListener('focus', () => renderResults(input.value));
+    input.addEventListener('input', () => renderResults(input.value));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDropdown();
+        input.blur();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const firstOpt = dropdown.querySelector('.header_search_item');
+        if (firstOpt) firstOpt.click();
+      }
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        renderResults('');
+        input.focus();
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+  };
+  initHeaderQuickSearch();
+
+  // ==================== P2: 뉴스 & 저널 수동 스와이프·드래그 & 좌우 버튼 컨트롤러 ====================
+  const initNewsManualSwipe = () => {
+    const viewport = document.getElementById('news_marquee_viewport');
+    const track = document.getElementById('news_marquee_track');
+    const prevBtn = document.getElementById('news_prev_btn');
+    const nextBtn = document.getElementById('news_next_btn');
+    if (!viewport || !track) return;
+
+    const firstSet = track.querySelector('.news_marquee_set');
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const AUTO_SPEED_PX_PER_SEC = isReduced ? 0 : 72; // 기존 ~42s/loop과 동일한 부드러운 자동 드리프트 속도
+    const CARD_STEP_PX = 496; // 카드 470px + gap 26px
+
+    let offsetX = 0;
+    let velocityX = 0;
+    let targetStepDelta = 0;
+    let isPointerDown = false;
+    let isHovered = false;
+    let lastPointerX = 0;
+    let lastMoveTs = 0;
+    let dragDistance = 0;
+    let lastFrameTs = null;
+
+    const getLoopWidth = () => {
+      if (!firstSet) return Math.max(1, track.scrollWidth / 2);
+      return Math.max(1, firstSet.getBoundingClientRect().width);
+    };
+
+    const normalizeOffset = (val, loopW) => {
+      if (loopW <= 1) return 0;
+      let next = val % loopW;
+      if (next > 0) next -= loopW;
+      return next;
+    };
+
+    const tick = (now) => {
+      if (lastFrameTs === null) lastFrameTs = now;
+      const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+      lastFrameTs = now;
+
+      const loopW = getLoopWidth();
+
+      if (!isPointerDown) {
+        if (Math.abs(targetStepDelta) > 0.4) {
+          const stepMove = targetStepDelta * Math.min(1, dt * 11);
+          offsetX += stepMove;
+          targetStepDelta -= stepMove;
+        } else {
+          targetStepDelta = 0;
+          if (Math.abs(velocityX) > 6) {
+            offsetX += velocityX * dt;
+            velocityX *= Math.pow(0.08, dt);
+          } else {
+            velocityX = 0;
+            if (!isHovered && AUTO_SPEED_PX_PER_SEC > 0) {
+              offsetX -= AUTO_SPEED_PX_PER_SEC * dt;
+            }
+          }
+        }
+      }
+
+      offsetX = normalizeOffset(offsetX, loopW);
+      track.style.transform = `translate3d(${offsetX.toFixed(2)}px, 0, 0)`;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    viewport.addEventListener('mouseenter', () => {
+      isHovered = true;
+    });
+    viewport.addEventListener('mouseleave', () => {
+      isHovered = false;
+    });
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      isPointerDown = true;
+      lastPointerX = e.clientX;
+      lastMoveTs = performance.now();
+      dragDistance = 0;
+      velocityX = 0;
+      targetStepDelta = 0;
+      viewport.classList.add('is_dragging');
+      if (typeof viewport.setPointerCapture === 'function') {
+        try {
+          viewport.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+    });
+
+    viewport.addEventListener('pointermove', (e) => {
+      if (!isPointerDown) return;
+      const now = performance.now();
+      const dx = e.clientX - lastPointerX;
+      const dtSec = Math.max(0.008, (now - lastMoveTs) / 1000);
+      lastPointerX = e.clientX;
+      lastMoveTs = now;
+      dragDistance += Math.abs(dx);
+      offsetX = normalizeOffset(offsetX + dx, getLoopWidth());
+      velocityX = Math.max(-1600, Math.min(1600, dx / dtSec));
+    });
+
+    const endDrag = (e) => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      viewport.classList.remove('is_dragging');
+      if (typeof viewport.releasePointerCapture === 'function' && e && e.pointerId !== undefined) {
+        try {
+          viewport.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+    };
+
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+
+    // 드래그 직후 오클릭 방지
+    viewport.addEventListener(
+      'click',
+      (e) => {
+        if (dragDistance > 8) {
+          e.preventDefault();
+          e.stopPropagation();
+          dragDistance = 0;
+        }
+      },
+      true
+    );
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        velocityX = 0;
+        targetStepDelta += CARD_STEP_PX;
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        velocityX = 0;
+        targetStepDelta -= CARD_STEP_PX;
+      });
+    }
+  };
+  initNewsManualSwipe();
 })();

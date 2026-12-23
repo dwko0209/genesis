@@ -683,9 +683,12 @@
 /* ==================== SECTION 02: 브랜드 스토리 (1901px 스티키 머무름 -> 자연 해제 후 다음 섹션) ==================== */
 .section--brand {
   position: relative;
+  z-index: 2;
+  isolation: isolate;
   height: auto;
   padding: 0;
   background-color: #0b0b0c;
+  overflow-x: clip;
 }
 
 .brand_sticky_viewport {
@@ -1204,14 +1207,20 @@
 /* ==================== SECTION 03: 오너십 (380vh GPU 가속 양방향 풀스크린 시퀀스) ==================== */
 .section--ownership {
   position: relative;
+  z-index: 3;
+  isolation: isolate;
   height: 100vh;
   background-color: #0b0b0c;
   color: var(--text-dark-body);
+  overflow: clip;
 }
 
 .ownership_master_viewport {
   position: sticky;
   top: 0;
+  z-index: 1;
+  isolation: isolate;
+  contain: layout paint;
   height: 100vh;
   width: 100%;
   overflow: hidden;
@@ -1226,6 +1235,7 @@
   overflow: hidden;
   background-color: #0b0b0c;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   will-change: opacity;
 }
@@ -1851,9 +1861,12 @@
 /* ==================== SECTION 04: 고객 서비스 (160vh 스티키 머무름) ==================== */
 .section--service {
   position: relative;
+  z-index: 4;
+  isolation: isolate;
   height: auto;
   padding: 0;
   background: #0b0b0c;
+  overflow-x: clip;
 }
 
 .service_sticky_viewport {
@@ -2562,13 +2575,49 @@
   color: #555555;
 }
 
-.news_journal_all_link {
+.news_journal_controls {
   position: relative;
   top: clamp(0px, 10.94vw, 210px);
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
+  gap: 18px;
+}
+
+.news_swipe_btns {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+}
+
+.news_swipe_btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(20, 20, 20, 0.2);
+  background: rgba(255, 255, 255, 0.72);
+  color: #141414;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.22s var(--ease), border-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.22s var(--ease);
+}
+
+.news_swipe_btn:hover,
+.news_swipe_btn:focus-visible {
+  background: #141414;
+  border-color: #141414;
+  color: #d6bc98;
+  outline: none;
+}
+
+.news_journal_all_link {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -2583,7 +2632,7 @@
   border-color: #9a7449;
 }
 
-/* 100vw 무한 루프 가로 마키 트랙 (섹션 세로 정중앙 정렬) */
+/* 100vw 무한 루프 가로 마키 트랙 (수동 마우스 드래그·터치 스와이프·좌우 버튼 지원) */
 .news_marquee_viewport {
   position: relative;
   z-index: 3;
@@ -2591,6 +2640,14 @@
   margin: clamp(96px, 14.06vw, 270px) 0 0;
   padding: 12px 0 16px;
   overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.news_marquee_viewport.is_dragging {
+  cursor: grabbing;
 }
 
 .news_marquee_vignette {
@@ -2622,24 +2679,10 @@
   );
 }
 
-@keyframes news_marquee_scroll {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
 .news_marquee_track {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: news_marquee_scroll 42s linear infinite;
-}
-
-.news_marquee_viewport:hover .news_marquee_track {
-  animation-play-state: paused;
 }
 
 .news_marquee_set {
@@ -2842,6 +2885,7 @@
 .support-panel__left {
   flex: 0 0 41%;
   width: 41%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -3018,9 +3062,11 @@
 
 .faq-item__trigger {
   width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 18px 0;
   background: none;
   border: 0;
@@ -3030,6 +3076,14 @@
   cursor: pointer;
   text-align: left;
   transition: color 0.2s var(--ease);
+}
+
+.faq_item_title {
+  min-width: 0;
+  flex: 1 1 auto;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
 }
 
 .faq-item__trigger:hover,
@@ -3079,6 +3133,7 @@
 
 .inquiry-item__btn {
   width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3097,6 +3152,7 @@
 
 .inquiry-item__info {
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .inquiry-item__title {
@@ -3104,6 +3160,9 @@
   font-weight: 500;
   color: #141414;
   margin-bottom: 5px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
 }
 
 .inquiry-item__date {
@@ -3169,6 +3228,8 @@
 .support-panel__right {
   flex: 1 1 54%;
   width: 54%;
+  min-width: 0;
+  max-width: 100%;
   background: #fcfbf9;
   border: 1px solid rgba(154, 116, 73, 0.2);
   border-radius: 12px;
@@ -3176,6 +3237,7 @@
   box-shadow: 0 20px 50px rgba(20, 20, 20, 0.045);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .consult-head {
@@ -3208,6 +3270,7 @@
 }
 
 .form-field {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -3263,19 +3326,33 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+  width: 100%;
+  min-width: 0;
 }
 
 .type-pill {
-  height: 46px;
-  padding: 0 14px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 46px;
+  height: auto;
+  padding: 10px 12px;
   border-radius: 999px;
   border: 1px solid rgba(20, 20, 20, 0.14);
   background: #f6f4f0;
   color: #4a4844;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
+  line-height: 1.3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  overflow: hidden;
   transition: all 0.2s var(--ease);
 }
 
