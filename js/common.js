@@ -781,6 +781,9 @@
       vehicleModalOverlay.classList.add('is_open');
       vehicleModalOverlay.setAttribute('aria-hidden', 'false');
       if (vehicleModalScroll) vehicleModalScroll.scrollTop = 0;
+      if (typeof window.__resizeGenesis2ViewStage === 'function') {
+        requestAnimationFrame(() => window.__resizeGenesis2ViewStage());
+      }
     };
 
     if (fromDrawer && navDrawer.classList.contains('is-open')) {
@@ -863,6 +866,7 @@
   const VEHICLE_DATA = [
     {
       id: 'g70',
+      motionId: 'g70',
       name: 'G70 · 스포츠 세단',
       threeQuarter: './asset/img/g70-left.png?v=2',
       defaultFacing: 'left',
@@ -879,6 +883,7 @@
     },
     {
       id: 'g70_shooting',
+      motionId: 'g70shooting',
       name: 'G70 슈팅 브레이크 · 스포츠 왜건',
       threeQuarter: './asset/img/g70shooting-right.png?v=2',
       defaultFacing: 'right',
@@ -895,6 +900,7 @@
     },
     {
       id: 'g80',
+      motionId: 'g80',
       name: 'G80 · 프리미엄 세단',
       threeQuarter: './asset/img/g80-left.png',
       defaultFacing: 'left',
@@ -921,6 +927,7 @@
     },
     {
       id: 'g90',
+      motionId: 'g90',
       name: 'G90 · 플래그십 세단',
       threeQuarter: './asset/img/g90-left.png',
       defaultFacing: 'left',
@@ -947,6 +954,7 @@
     },
     {
       id: 'gv70',
+      motionId: 'gv70',
       name: 'Electrified GV70 · 전동화 SUV',
       threeQuarter: './asset/img/gv70-left.png?v=2',
       defaultFacing: 'left',
@@ -973,6 +981,7 @@
     },
     {
       id: 'gv80',
+      motionId: 'gv90',
       name: 'GV80 · 준대형 HEV SUV',
       threeQuarter: './asset/img/gv90-left.png',
       defaultFacing: 'right',
@@ -999,6 +1008,7 @@
     },
     {
       id: 'gv90',
+      motionId: 'gv90_1',
       name: 'GV90 · 플래그십 EV SUV',
       threeQuarter: './asset/img/gv90_1-left.png?v=2',
       defaultFacing: 'left',
@@ -1015,6 +1025,7 @@
     },
     {
       id: 'gv60',
+      motionId: 'gv60',
       name: 'GV60 · 럭셔리 전기 SUV',
       threeQuarter: './asset/img/gv60-right.png',
       defaultFacing: 'right',
@@ -1041,6 +1052,7 @@
     },
     {
       id: 'gv60_magma',
+      motionId: 'gv60-magma',
       name: 'GV60 Magma · 고성능 럭셔리 전기 SUV',
       threeQuarter: './asset/img/gv60-magma-right.png',
       defaultFacing: 'right',
@@ -1075,13 +1087,14 @@
     fuel: 'HEV',
   };
 
-  let viewAngle = 'threeQuarter'; // 기본값: 정측면 보기 ('threeQuarter' | 'side')
+  let viewAngle = 'threeQuarter'; // 기본값: 전측면 통합 Canvas 모션 ('threeQuarter' -> 'three' | 'side' -> 'side')
   let leftCarId = 'gv80';         // 기본값: GV80 · 준대형 HEV SUV
   let rightCarId = 'gv70';        // 기본값: Electrified GV70 · 전동화 SUV
 
   const primaryCarName = document.getElementById('primaryCarName');
   const compareCarName = document.getElementById('compareCarName');
   const vehicleStageCars = document.getElementById('vehicleStageCars');
+  const vehicleMotionStageCanvas = document.getElementById('vehicleMotionStage');
   const stageCarLeft = document.getElementById('stage-car-left');
   const stageCarRight = document.getElementById('stage-car-right');
   const stageCarLeftVisual = document.getElementById('stageCarLeftVisual');
@@ -1093,6 +1106,82 @@
   const primarySelectMenu = document.getElementById('primarySelectMenu');
   const compareSelectTrigger = document.getElementById('compareSelectTrigger');
   const compareSelectMenu = document.getElementById('compareSelectMenu');
+
+  // 전측면·측면 통합 단일 전체 폭 투명 Canvas 스테이지 (Genesis-motion-2view.js)
+  const MOTION_2VIEW_BASE_URL = './asset/img/genesis-motion-2view/';
+  let motion2ViewStage = null;
+  let motion2ViewReady = false;
+  let motion2ViewFailed = false;
+  let isFirst2ViewRender = true;
+
+  const get2ViewLayoutOptions = () => {
+    const vw = window.innerWidth || 1920;
+    if (vw <= 767) {
+      return {
+        centers: [0.26, 0.74],
+        widthFraction: 0.43,
+        ground: 0.56,
+        travel: 260,
+      };
+    }
+    if (vw <= 1180) {
+      return {
+        centers: [0.28, 0.72],
+        widthFraction: 0.36,
+        ground: 0.575,
+        travel: 380,
+      };
+    }
+    return {
+      centers: [0.295, 0.705],
+      widthFraction: 0.315,
+      ground: 0.575,
+      travel: 480,
+    };
+  };
+
+  const init2ViewMotionStage = () => {
+    if (motion2ViewStage || motion2ViewFailed) return motion2ViewStage;
+    if (
+      !window.GenesisMotion2View ||
+      typeof window.GenesisMotion2View.mount !== 'function' ||
+      !vehicleMotionStageCanvas
+    ) {
+      motion2ViewFailed = true;
+      if (vehicleStageCars) vehicleStageCars.classList.remove('is_2view_stage_active');
+      return null;
+    }
+
+    try {
+      const layout = get2ViewLayoutOptions();
+      motion2ViewStage = window.GenesisMotion2View.mount(vehicleMotionStageCanvas, {
+        baseUrl: MOTION_2VIEW_BASE_URL,
+        direction: 'left',
+        duration: 2200,
+        travel: layout.travel,
+        centers: layout.centers,
+        widthFraction: layout.widthFraction,
+        ground: layout.ground,
+        delay: 110,
+        dust: true,
+        dustIntensity: 1.15,
+      });
+      motion2ViewReady = true;
+      window.__genesisMotionStage = motion2ViewStage;
+      if (vehicleStageCars) vehicleStageCars.classList.add('is_2view_stage_active');
+
+      window.__resizeGenesis2ViewStage = () => {
+        if (!motion2ViewStage) return;
+        motion2ViewStage.setOptions(get2ViewLayoutOptions());
+        motion2ViewStage.resize();
+      };
+    } catch (err) {
+      console.warn('GenesisMotion2View mount failed, using static fallback:', err);
+      motion2ViewFailed = true;
+      if (vehicleStageCars) vehicleStageCars.classList.remove('is_2view_stage_active');
+    }
+    return motion2ViewStage;
+  };
 
   const getCurrentRecommendation = () => ({
     primary: getVehicleById(leftCarId),
@@ -1137,22 +1226,43 @@
   let isTransitioning = false;
   let pendingTransitionSlot = null;
 
-  const applyCarToSlot = (visualEl, imgEl, car, targetDirection) => {
+  const applyCarToSlot = (visualEl, imgEl, car) => {
     if (!imgEl || !car) return;
     const isSide = viewAngle === 'side';
-    const src = isSide ? car.side : car.threeQuarter;
-    const naturalFacing = isSide ? car.sideFacing : car.defaultFacing;
-    const shouldFlip = naturalFacing !== targetDirection;
+    // 공통 2-view Canvas 스테이지가 정상 동작 중이면 불필요한 정적 폴백 요청을 생략하고, 폴백 시에만 200 OK base.webp 로드
+    if (motion2ViewFailed && car.motionId) {
+      imgEl.src = `${MOTION_2VIEW_BASE_URL}${car.motionId}/${isSide ? 'side' : 'three'}/base.webp`;
+    }
+    const naturalFacing = car.defaultFacing;
+    const shouldFlip = naturalFacing !== 'left';
     const normScale = isSide ? (car.normalizeScale?.side ?? 1) : (car.normalizeScale?.threeQuarter ?? 1);
     const shiftY = isSide ? (car.shiftY?.side ?? '0%') : (car.shiftY?.threeQuarter ?? '0%');
 
-    imgEl.src = src;
     imgEl.alt = car.name;
     imgEl.dataset.flip = String(shouldFlip);
     if (visualEl) {
       visualEl.style.setProperty('--car-scale', String(normScale));
       visualEl.style.setProperty('--car-shift-y', shiftY);
     }
+  };
+
+  const update2ViewMotionStage = (rec, animate) => {
+    const stage = init2ViewMotionStage();
+    if (!stage) return;
+    const viewKey = viewAngle === 'side' ? 'side' : 'three';
+    const shouldAnimate = Boolean(animate && !isFirst2ViewRender && !isVehicleReducedMotion);
+    isFirst2ViewRender = false;
+
+    stage
+      .setVehicles(rec.primary.motionId, rec.compare.motionId, {
+        view: viewKey,
+        animate: shouldAnimate,
+        ...get2ViewLayoutOptions(),
+      })
+      .catch((err) => {
+        console.warn('GenesisMotion2View setVehicles failed, falling back to static images:', err);
+        if (vehicleStageCars) vehicleStageCars.classList.remove('is_2view_stage_active');
+      });
   };
 
   const renderRecommendation = (animate = true, slot = 'both') => {
@@ -1166,22 +1276,41 @@
 
     const applyTarget = (targetSlot = slot) => {
       if (targetSlot === 'both' || targetSlot === 'left') {
-        applyCarToSlot(stageCarLeftVisual, stageCarLeftImg, rec.primary, 'left');
+        applyCarToSlot(stageCarLeftVisual, stageCarLeftImg, rec.primary);
       }
       if (targetSlot === 'both' || targetSlot === 'right') {
-        applyCarToSlot(stageCarRightVisual, stageCarRightImg, rec.compare, 'right');
+        applyCarToSlot(stageCarRightVisual, stageCarRightImg, rec.compare);
       }
       renderDropdownOptions(primarySelectMenu, leftCarId, (id) => {
+        if (id === leftCarId) {
+          setDropdownState('primary', false);
+          return;
+        }
         leftCarId = id;
         setDropdownState('primary', false);
         renderRecommendation(true, 'left');
       });
       renderDropdownOptions(compareSelectMenu, rightCarId, (id) => {
+        if (id === rightCarId) {
+          setDropdownState('compare', false);
+          return;
+        }
         rightCarId = id;
         setDropdownState('compare', false);
         renderRecommendation(true, 'right');
       });
     };
+
+    // 전측면·측면 통합 단일 Canvas 스테이지 활성화 시 직접 모션 업데이트
+    if (!motion2ViewFailed) {
+      clearTimeout(carExitTimer);
+      clearTimeout(carEnterTimer);
+      isTransitioning = false;
+      pendingTransitionSlot = null;
+      applyTarget(slot);
+      update2ViewMotionStage(rec, animate);
+      return;
+    }
 
     if (!animate || isVehicleReducedMotion) {
       applyTarget(slot);

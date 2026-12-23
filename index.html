@@ -1250,6 +1250,7 @@
       <div class="vehicle__gradient" aria-hidden="true"></div>
       <div class="section_edge_fade_top" aria-hidden="true"></div>
       <div class="section_edge_fade_bottom" aria-hidden="true"></div>
+      <canvas class="genesis-motion-stage" id="vehicleMotionStage" aria-label="제네시스 추천 차량 비교 모션"></canvas>
 
       <div class="container vehicle__inner">
         <div class="section-head vehicle__head">
@@ -1264,19 +1265,19 @@
           <button type="button" class="angle-toggle-btn" role="tab" aria-selected="false" data-angle="side">측면 보기</button>
         </div>
 
-        <!-- 분리된 좌·우 차량 스테이지 슬롯 (동일 전장·동일 수평 접지선 + 자연스러운 차량 전환) -->
-        <div class="vehicle-stage-cars" id="vehicleStageCars" data-angle="threeQuarter" aria-live="polite">
+        <!-- 폴백 전용 정적 슬롯 (공통 Canvas 모션 엔진 활성 시 숨김, 로드 오류 시에만 표시) -->
+        <div class="vehicle-stage-cars is_2view_stage_active" id="vehicleStageCars" data-angle="threeQuarter" aria-live="polite">
           <div class="stage-car stage-car--left" id="stage-car-left">
             <div class="stage_car_motion" id="stageCarLeftMotion">
               <div class="stage-car__visual" id="stageCarLeftVisual">
-                <img src="./asset/img/gv70-left.png?v=2" alt="Electrified GV70 · 전동화 SUV" class="stage-car__img" id="stageCarLeftImg" data-flip="false" loading="lazy" decoding="async" />
+                <img src="./asset/img/genesis-motion-2view/gv90/three/base.webp" alt="GV80 · 준대형 HEV SUV" class="stage-car__img" id="stageCarLeftImg" data-flip="false" loading="lazy" decoding="async" />
               </div>
             </div>
           </div>
           <div class="stage-car stage-car--right" id="stage-car-right">
             <div class="stage_car_motion" id="stageCarRightMotion">
               <div class="stage-car__visual" id="stageCarRightVisual">
-                <img src="./asset/img/gv60-right.png" alt="GV60 · 럭셔리 전기 SUV" class="stage-car__img" id="stageCarRightImg" data-flip="false" loading="lazy" decoding="async" />
+                <img src="./asset/img/genesis-motion-2view/gv70/three/base.webp" alt="Electrified GV70 · 전동화 SUV" class="stage-car__img" id="stageCarRightImg" data-flip="false" loading="lazy" decoding="async" />
               </div>
             </div>
           </div>
@@ -1600,6 +1601,8 @@
       </svg>
     </span>
   </button>
+  <script src="./js/genesis-motion-tire-v4-manifest.js"></script>
+  <script src="./js/Genesis-motion-2view-tire-v4.js"></script>
   <script src="./js/common.js"></script>
 </body>
 </html>

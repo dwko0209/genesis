@@ -1,0 +1,90 @@
+{
+  "id": "gv90",
+  "view": "three",
+  "source": "gv90-left.png",
+  "heading": 1,
+  "width": 2048,
+  "height": 1152,
+  "base": "base.webp",
+  "body": "body.webp",
+  "shadow": "shadow.webp",
+  "bounds": {
+    "minX": 160,
+    "minY": 178,
+    "maxX": 1890,
+    "maxY": 1017
+  },
+  "ground": 1014.4941176470588,
+  "wheels": [
+    {
+      "cx": 1018.3529411764706,
+      "cy": 821.0823529411765,
+      "a": 95.6739098407787,
+      "b": 7.905882352941177,
+      "ry": 154.72941176470587,
+      "hx": 1027.0117647058823,
+      "hy": 819.2,
+      "rx": 96,
+      "part": "front",
+      "rect": {
+        "x": 919,
+        "y": 663,
+        "w": 199,
+        "h": 316
+      },
+      "texture": "front-wheel.png",
+      "mask": "front-mask.png",
+      "projected": "front-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 1027.0117647058823,
+        "y": 819.2
+      },
+      "tireRy": 193.41176470588235,
+      "atlas": {
+        "file": "front-roll-v3.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 199,
+        "height": 316
+      }
+    },
+    {
+      "cx": 282.3529411764706,
+      "cy": 739.7647058823529,
+      "a": 58.60862390337919,
+      "b": 3.764705882352941,
+      "ry": 122.35294117647058,
+      "hx": 288.3764705882353,
+      "hy": 739.3882352941176,
+      "rx": 58.72941176470588,
+      "part": "rear",
+      "rect": {
+        "x": 220,
+        "y": 614,
+        "w": 125,
+        "h": 252
+      },
+      "texture": "rear-wheel.png",
+      "mask": "rear-mask.png",
+      "projected": "rear-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 288.3764705882353,
+        "y": 739.3882352941176
+      },
+      "tireRy": 152.94117647058823,
+      "atlas": {
+        "file": "rear-roll-v3.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 125,
+        "height": 252
+      }
+    }
+  ],
+  "path": "gv90/three/",
+  "rollingBody": "rolling-body-v3.webp"
+}

@@ -1,0 +1,90 @@
+{
+  "id": "gv60-magma",
+  "view": "side",
+  "source": "gv60-magma-side-right.png",
+  "heading": 1,
+  "width": 2048,
+  "height": 1152,
+  "base": "base.webp",
+  "body": "body.webp",
+  "shadow": "shadow.webp",
+  "bounds": {
+    "minX": 131,
+    "minY": 286,
+    "maxX": 1909,
+    "maxY": 922
+  },
+  "ground": 923.8588235294117,
+  "wheels": [
+    {
+      "cx": 1596.235294117647,
+      "cy": 777.035294117647,
+      "a": 117.45882352941176,
+      "b": 0,
+      "ry": 117.45882352941176,
+      "hx": 1596.235294117647,
+      "hy": 777.035294117647,
+      "rx": 117.45882352941176,
+      "part": "front",
+      "rect": {
+        "x": 1475,
+        "y": 656,
+        "w": 242,
+        "h": 242
+      },
+      "texture": "front-wheel.png",
+      "mask": "front-mask.png",
+      "projected": "front-projected.png",
+      "brake": "front-brake.png",
+      "hub": {
+        "x": 1596.235294117647,
+        "y": 777.035294117647
+      },
+      "tireRy": 146.8235294117647,
+      "atlas": {
+        "file": "front-roll-v3.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 242,
+        "height": 242
+      }
+    },
+    {
+      "cx": 430.6823529411765,
+      "cy": 777.035294117647,
+      "a": 117.45882352941176,
+      "b": 0,
+      "ry": 117.45882352941176,
+      "hx": 430.6823529411765,
+      "hy": 777.035294117647,
+      "rx": 117.45882352941176,
+      "part": "rear",
+      "rect": {
+        "x": 310,
+        "y": 656,
+        "w": 242,
+        "h": 242
+      },
+      "texture": "rear-wheel.png",
+      "mask": "rear-mask.png",
+      "projected": "rear-projected.png",
+      "brake": "rear-brake.png",
+      "hub": {
+        "x": 430.6823529411765,
+        "y": 777.035294117647
+      },
+      "tireRy": 146.8235294117647,
+      "atlas": {
+        "file": "rear-roll-v3.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 242,
+        "height": 242
+      }
+    }
+  ],
+  "path": "gv60-magma/side/",
+  "rollingBody": "rolling-body-v3.webp"
+}

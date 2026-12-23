@@ -1,0 +1,72 @@
+{
+  "id": "gv70",
+  "view": "side",
+  "source": "gv70-side-left.png",
+  "heading": -1,
+  "width": 2048,
+  "height": 1152,
+  "base": "base.webp",
+  "body": "body.webp",
+  "shadow": "shadow.webp",
+  "bounds": {
+    "minX": 114,
+    "minY": 250,
+    "maxX": 1934,
+    "maxY": 924
+  },
+  "ground": 914.4470588235293,
+  "wheels": [
+    {
+      "cx": 421.6470588235294,
+      "cy": 774.0235294117647,
+      "a": 109.92941176470588,
+      "b": 0,
+      "ry": 109.92941176470588,
+      "hx": 421.6470588235294,
+      "hy": 774.0235294117647,
+      "rx": 109.92941176470588,
+      "part": "front",
+      "rect": {
+        "x": 308,
+        "y": 661,
+        "w": 227,
+        "h": 226
+      },
+      "texture": "front-wheel.png",
+      "mask": "front-mask.png",
+      "projected": "front-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 421.6470588235294,
+        "y": 774.0235294117647
+      },
+      "tireRy": 137.41176470588235
+    },
+    {
+      "cx": 1593.2235294117647,
+      "cy": 777.035294117647,
+      "a": 109.92941176470588,
+      "b": 0,
+      "ry": 109.92941176470588,
+      "hx": 1593.2235294117647,
+      "hy": 777.035294117647,
+      "rx": 109.92941176470588,
+      "part": "rear",
+      "rect": {
+        "x": 1480,
+        "y": 664,
+        "w": 227,
+        "h": 226
+      },
+      "texture": "rear-wheel.png",
+      "mask": "rear-mask.png",
+      "projected": "rear-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 1593.2235294117647,
+        "y": 777.035294117647
+      },
+      "tireRy": 137.41176470588235
+    }
+  ]
+}

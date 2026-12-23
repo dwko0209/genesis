@@ -1,0 +1,90 @@
+{
+  "id": "g70",
+  "view": "side",
+  "source": "g70-side-left.webp",
+  "heading": -1,
+  "width": 2048,
+  "height": 1152,
+  "base": "base.webp",
+  "body": "body.webp",
+  "shadow": "shadow.webp",
+  "bounds": {
+    "minX": 164,
+    "minY": 353,
+    "maxX": 1883,
+    "maxY": 888
+  },
+  "ground": 891.1058823529412,
+  "wheels": [
+    {
+      "cx": 433.6941176470588,
+      "cy": 764.9882352941177,
+      "a": 99.38823529411765,
+      "b": 0,
+      "ry": 100.89411764705882,
+      "hx": 433.6941176470588,
+      "hy": 764.9882352941177,
+      "rx": 99.38823529411765,
+      "part": "front",
+      "rect": {
+        "x": 331,
+        "y": 661,
+        "w": 206,
+        "h": 208
+      },
+      "texture": "front-wheel.png",
+      "mask": "front-mask.png",
+      "projected": "front-projected.png",
+      "brake": "front-brake.png",
+      "hub": {
+        "x": 433.6941176470588,
+        "y": 764.9882352941177
+      },
+      "tireRy": 126.11764705882352,
+      "atlas": {
+        "file": "front-roll-v3.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 206,
+        "height": 208
+      }
+    },
+    {
+      "cx": 1532.9882352941177,
+      "cy": 764.9882352941177,
+      "a": 99.38823529411765,
+      "b": 0,
+      "ry": 100.89411764705882,
+      "hx": 1532.9882352941177,
+      "hy": 764.9882352941177,
+      "rx": 99.38823529411765,
+      "part": "rear",
+      "rect": {
+        "x": 1430,
+        "y": 661,
+        "w": 206,
+        "h": 208
+      },
+      "texture": "rear-wheel.png",
+      "mask": "rear-mask.png",
+      "projected": "rear-projected.png",
+      "brake": "rear-brake.png",
+      "hub": {
+        "x": 1532.9882352941177,
+        "y": 764.9882352941177
+      },
+      "tireRy": 126.11764705882352,
+      "atlas": {
+        "file": "rear-roll-v3.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 206,
+        "height": 208
+      }
+    }
+  ],
+  "path": "g70/side/",
+  "rollingBody": "rolling-body-v3.webp"
+}

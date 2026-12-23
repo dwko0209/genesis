@@ -1,0 +1,72 @@
+{
+  "id": "g90",
+  "view": "side",
+  "source": "g90-side-left.png",
+  "heading": -1,
+  "width": 2048,
+  "height": 1152,
+  "base": "base.webp",
+  "body": "body.webp",
+  "shadow": "shadow.webp",
+  "bounds": {
+    "minX": 137,
+    "minY": 329,
+    "maxX": 1917,
+    "maxY": 870
+  },
+  "ground": 864,
+  "wheels": [
+    {
+      "cx": 406.5882352941176,
+      "cy": 737.8823529411765,
+      "a": 100.89411764705882,
+      "b": 0,
+      "ry": 100.89411764705882,
+      "hx": 406.5882352941176,
+      "hy": 737.8823529411765,
+      "rx": 100.89411764705882,
+      "part": "front",
+      "rect": {
+        "x": 302,
+        "y": 633,
+        "w": 209,
+        "h": 209
+      },
+      "texture": "front-wheel.png",
+      "mask": "front-mask.png",
+      "projected": "front-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 406.5882352941176,
+        "y": 737.8823529411765
+      },
+      "tireRy": 126.11764705882352
+    },
+    {
+      "cx": 1551.0588235294117,
+      "cy": 737.8823529411765,
+      "a": 100.89411764705882,
+      "b": 0,
+      "ry": 100.89411764705882,
+      "hx": 1551.0588235294117,
+      "hy": 737.8823529411765,
+      "rx": 100.89411764705882,
+      "part": "rear",
+      "rect": {
+        "x": 1447,
+        "y": 633,
+        "w": 208,
+        "h": 209
+      },
+      "texture": "rear-wheel.png",
+      "mask": "rear-mask.png",
+      "projected": "rear-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 1551.0588235294117,
+        "y": 737.8823529411765
+      },
+      "tireRy": 126.11764705882352
+    }
+  ]
+}

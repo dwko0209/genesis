@@ -1,0 +1,98 @@
+{
+  "id": "gv90_1",
+  "view": "three",
+  "source": "gv90_1-left.png",
+  "heading": -1,
+  "width": 2048,
+  "height": 1152,
+  "base": "base.webp",
+  "body": "body.webp",
+  "shadow": "shadow.webp",
+  "bounds": {
+    "minX": 332,
+    "minY": 264,
+    "maxX": 1713,
+    "maxY": 968
+  },
+  "ground": 966.964705882353,
+  "wheels": [
+    {
+      "cx": 1138.4470588235295,
+      "cy": 796.6117647058824,
+      "a": 66.94405038801388,
+      "b": -3.011764705882353,
+      "ry": 136.28235294117647,
+      "hx": 1130.9176470588236,
+      "hy": 795.8588235294118,
+      "rx": 67.01176470588236,
+      "part": "front",
+      "rect": {
+        "x": 1028,
+        "y": 627,
+        "w": 196,
+        "h": 339
+      },
+      "texture": "front-wheel.png",
+      "mask": "front-mask.png",
+      "projected": "front-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 1130.9176470588236,
+        "y": 795.8588235294118
+      },
+      "tireRy": 170.35294117647058,
+      "atlas": {
+        "file": "front-tire-roll-v4.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 196,
+        "height": 339
+      },
+      "tireOuterRatio": 1.22,
+      "sidewallPixelCount": 13523,
+      "treadPixelCount": 7372,
+      "overlay": "feathered-rim-and-tire"
+    },
+    {
+      "cx": 1647.4352941176471,
+      "cy": 739.3882352941176,
+      "a": 41.40491922030689,
+      "b": 0.7529411764705882,
+      "ry": 109.92941176470588,
+      "hx": 1637.6470588235293,
+      "hy": 740.1411764705882,
+      "rx": 41.411764705882355,
+      "part": "rear",
+      "rect": {
+        "x": 1579,
+        "y": 604,
+        "w": 122,
+        "h": 271
+      },
+      "texture": "rear-wheel.png",
+      "mask": "rear-mask.png",
+      "projected": "rear-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 1637.6470588235293,
+        "y": 740.1411764705882
+      },
+      "tireRy": 137.41176470588235,
+      "atlas": {
+        "file": "rear-tire-roll-v4.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 122,
+        "height": 271
+      },
+      "tireOuterRatio": 1.2,
+      "sidewallPixelCount": 6060,
+      "treadPixelCount": 3589,
+      "overlay": "feathered-rim-and-tire"
+    }
+  ],
+  "path": "gv90_1/three/",
+  "rollingBody": "rolling-body-v4.webp"
+}

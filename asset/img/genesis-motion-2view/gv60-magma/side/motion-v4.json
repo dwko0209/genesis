@@ -1,0 +1,98 @@
+{
+  "id": "gv60-magma",
+  "view": "side",
+  "source": "gv60-magma-side-right.png",
+  "heading": 1,
+  "width": 2048,
+  "height": 1152,
+  "base": "base.webp",
+  "body": "body.webp",
+  "shadow": "shadow.webp",
+  "bounds": {
+    "minX": 131,
+    "minY": 286,
+    "maxX": 1909,
+    "maxY": 922
+  },
+  "ground": 923.8588235294117,
+  "wheels": [
+    {
+      "cx": 1596.235294117647,
+      "cy": 777.035294117647,
+      "a": 117.45882352941176,
+      "b": 0,
+      "ry": 117.45882352941176,
+      "hx": 1596.235294117647,
+      "hy": 777.035294117647,
+      "rx": 117.45882352941176,
+      "part": "front",
+      "rect": {
+        "x": 1451,
+        "y": 631,
+        "w": 291,
+        "h": 292
+      },
+      "texture": "front-wheel.png",
+      "mask": "front-mask.png",
+      "projected": "front-projected.png",
+      "brake": "front-brake.png",
+      "hub": {
+        "x": 1596.235294117647,
+        "y": 777.035294117647
+      },
+      "tireRy": 146.8235294117647,
+      "atlas": {
+        "file": "front-tire-roll-v4.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 291,
+        "height": 292
+      },
+      "tireOuterRatio": 1.21,
+      "sidewallPixelCount": 19465,
+      "treadPixelCount": 0,
+      "overlay": "feathered-rim-and-tire"
+    },
+    {
+      "cx": 430.6823529411765,
+      "cy": 777.035294117647,
+      "a": 117.45882352941176,
+      "b": 0,
+      "ry": 117.45882352941176,
+      "hx": 430.6823529411765,
+      "hy": 777.035294117647,
+      "rx": 117.45882352941176,
+      "part": "rear",
+      "rect": {
+        "x": 285,
+        "y": 631,
+        "w": 291,
+        "h": 292
+      },
+      "texture": "rear-wheel.png",
+      "mask": "rear-mask.png",
+      "projected": "rear-projected.png",
+      "brake": "rear-brake.png",
+      "hub": {
+        "x": 430.6823529411765,
+        "y": 777.035294117647
+      },
+      "tireRy": 146.8235294117647,
+      "atlas": {
+        "file": "rear-tire-roll-v4.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 291,
+        "height": 292
+      },
+      "tireOuterRatio": 1.21,
+      "sidewallPixelCount": 19466,
+      "treadPixelCount": 0,
+      "overlay": "feathered-rim-and-tire"
+    }
+  ],
+  "path": "gv60-magma/side/",
+  "rollingBody": "rolling-body-v4.webp"
+}

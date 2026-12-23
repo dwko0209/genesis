@@ -1,0 +1,98 @@
+{
+  "id": "g90",
+  "view": "three",
+  "source": "g90-left.png",
+  "heading": -1,
+  "width": 2048,
+  "height": 1152,
+  "base": "base.webp",
+  "body": "body.webp",
+  "shadow": "shadow.webp",
+  "bounds": {
+    "minX": 263,
+    "minY": 328,
+    "maxX": 1742,
+    "maxY": 926
+  },
+  "ground": 917.835294117647,
+  "wheels": [
+    {
+      "cx": 992,
+      "cy": 771.0117647058823,
+      "a": 71.8575753965336,
+      "b": -2.635294117647059,
+      "ry": 117.45882352941176,
+      "hx": 983.3411764705883,
+      "hy": 771.0117647058823,
+      "rx": 71.90588235294118,
+      "part": "front",
+      "rect": {
+        "x": 875,
+        "y": 625,
+        "w": 208,
+        "h": 292
+      },
+      "texture": "front-wheel.png",
+      "mask": "front-mask.png",
+      "projected": "front-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 983.3411764705883,
+        "y": 771.0117647058823
+      },
+      "tireRy": 146.8235294117647,
+      "atlas": {
+        "file": "front-tire-roll-v4.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 208,
+        "height": 292
+      },
+      "tireOuterRatio": 1.21,
+      "sidewallPixelCount": 11911,
+      "treadPixelCount": 6790,
+      "overlay": "feathered-rim-and-tire"
+    },
+    {
+      "cx": 1634.635294117647,
+      "cy": 721.3176470588235,
+      "a": 42.91104180336943,
+      "b": 0.7529411764705882,
+      "ry": 92.61176470588235,
+      "hx": 1625.6,
+      "hy": 719.8117647058823,
+      "rx": 42.917647058823526,
+      "part": "rear",
+      "rect": {
+        "x": 1563,
+        "y": 606,
+        "w": 127,
+        "h": 231
+      },
+      "texture": "rear-wheel.png",
+      "mask": "rear-mask.png",
+      "projected": "rear-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 1625.6,
+        "y": 719.8117647058823
+      },
+      "tireRy": 115.76470588235294,
+      "atlas": {
+        "file": "rear-tire-roll-v4.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 127,
+        "height": 231
+      },
+      "tireOuterRatio": 1.21,
+      "sidewallPixelCount": 5547,
+      "treadPixelCount": 3163,
+      "overlay": "feathered-rim-and-tire"
+    }
+  ],
+  "path": "g90/three/",
+  "rollingBody": "rolling-body-v4.webp"
+}

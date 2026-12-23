@@ -1,0 +1,98 @@
+{
+  "id": "g70shooting",
+  "view": "three",
+  "source": "g70shooting-right.png",
+  "heading": 1,
+  "width": 2048,
+  "height": 1152,
+  "base": "base.webp",
+  "body": "body.webp",
+  "shadow": "shadow.webp",
+  "bounds": {
+    "minX": 299,
+    "minY": 359,
+    "maxX": 1742,
+    "maxY": 923
+  },
+  "ground": 926.6823529411765,
+  "wheels": [
+    {
+      "cx": 1143.7176470588236,
+      "cy": 792.0941176470589,
+      "a": 78.35292704469047,
+      "b": 10.541176470588235,
+      "ry": 107.67058823529412,
+      "hx": 1149.7411764705882,
+      "hy": 791.3411764705883,
+      "rx": 79.05882352941177,
+      "part": "front",
+      "rect": {
+        "x": 1043,
+        "y": 656,
+        "w": 231,
+        "h": 272
+      },
+      "texture": "front-wheel.png",
+      "mask": "front-mask.png",
+      "projected": "front-projected.png",
+      "brake": "front-brake.png",
+      "hub": {
+        "x": 1149.7411764705882,
+        "y": 791.3411764705883
+      },
+      "tireRy": 134.58823529411765,
+      "atlas": {
+        "file": "front-tire-roll-v4.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 231,
+        "height": 272
+      },
+      "tireOuterRatio": 1.23,
+      "sidewallPixelCount": 12899,
+      "treadPixelCount": 6222,
+      "overlay": "feathered-rim-and-tire"
+    },
+    {
+      "cx": 431.81176470588235,
+      "cy": 738.2588235294118,
+      "a": 54.4829816926134,
+      "b": 3.388235294117647,
+      "ry": 91.10588235294118,
+      "hx": 437.45882352941175,
+      "hy": 736.3764705882353,
+      "rx": 54.588235294117645,
+      "part": "rear",
+      "rect": {
+        "x": 361,
+        "y": 623,
+        "w": 162,
+        "h": 231
+      },
+      "texture": "rear-wheel.png",
+      "mask": "rear-mask.png",
+      "projected": "rear-projected.png",
+      "brake": "rear-brake.png",
+      "hub": {
+        "x": 437.45882352941175,
+        "y": 736.3764705882353
+      },
+      "tireRy": 113.88235294117648,
+      "atlas": {
+        "file": "rear-tire-roll-v4.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 162,
+        "height": 231
+      },
+      "tireOuterRatio": 1.23,
+      "sidewallPixelCount": 7699,
+      "treadPixelCount": 3588,
+      "overlay": "feathered-rim-and-tire"
+    }
+  ],
+  "path": "g70shooting/three/",
+  "rollingBody": "rolling-body-v4.webp"
+}

@@ -1,0 +1,90 @@
+{
+  "id": "gv90",
+  "view": "side",
+  "source": "gv90-side-left.png",
+  "heading": -1,
+  "width": 2048,
+  "height": 1152,
+  "base": "base.webp",
+  "body": "body.webp",
+  "shadow": "shadow.webp",
+  "bounds": {
+    "minX": 139,
+    "minY": 263,
+    "maxX": 1914,
+    "maxY": 920
+  },
+  "ground": 921.9764705882353,
+  "wheels": [
+    {
+      "cx": 424.65882352941173,
+      "cy": 774.0235294117647,
+      "a": 115.95294117647059,
+      "b": 0,
+      "ry": 115.95294117647059,
+      "hx": 424.65882352941173,
+      "hy": 774.0235294117647,
+      "rx": 115.95294117647059,
+      "part": "front",
+      "rect": {
+        "x": 305,
+        "y": 655,
+        "w": 239,
+        "h": 238
+      },
+      "texture": "front-wheel.png",
+      "mask": "front-mask.png",
+      "projected": "front-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 424.65882352941173,
+        "y": 774.0235294117647
+      },
+      "tireRy": 144.94117647058823,
+      "atlas": {
+        "file": "front-roll-v3.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 239,
+        "height": 238
+      }
+    },
+    {
+      "cx": 1551.0588235294117,
+      "cy": 777.035294117647,
+      "a": 115.95294117647059,
+      "b": 0,
+      "ry": 115.95294117647059,
+      "hx": 1551.0588235294117,
+      "hy": 777.035294117647,
+      "rx": 115.95294117647059,
+      "part": "rear",
+      "rect": {
+        "x": 1432,
+        "y": 658,
+        "w": 239,
+        "h": 238
+      },
+      "texture": "rear-wheel.png",
+      "mask": "rear-mask.png",
+      "projected": "rear-projected.png",
+      "brake": null,
+      "hub": {
+        "x": 1551.0588235294117,
+        "y": 777.035294117647
+      },
+      "tireRy": 144.94117647058823,
+      "atlas": {
+        "file": "rear-roll-v3.webp",
+        "frames": 48,
+        "cols": 8,
+        "rows": 6,
+        "width": 239,
+        "height": 238
+      }
+    }
+  ],
+  "path": "gv90/side/",
+  "rollingBody": "rolling-body-v3.webp"
+}
